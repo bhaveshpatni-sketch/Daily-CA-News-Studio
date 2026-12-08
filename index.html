@@ -4795,7 +4795,7 @@
     // Block list -> date + articles. Nothing is rewritten or added.
     function parseNewsBlocks(blocks) {
       const numbered = /^\d{1,2}\s*[.)]\s+(.*)$/;
-      const isGkMark = t => t.length < 45 && /static\s*(gk|general knowledge)/i.test(t);
+      const isGkMark = t => t.length < 55 && /static\s*(gk|general\s*knowledge|points?|facts?)/i.test(t);
       const isHeadline = i => {
         const b = blocks[i];
         if (!b || b.type !== "text" || isGkMark(b.text)) return false;
@@ -5757,7 +5757,7 @@
           : "px-2.5 py-1 rounded text-[11px] font-bold text-slate-300 hover:text-white transition";
       }
       if (magPreviewLang === "hi") {
-        const needsTranslation = magState.articles.some(a => !a.titleHI) || magState.mcqs.some(q => !q.questionHI);
+        const needsTranslation = hasPendingHindiTranslations();
         if (needsTranslation) {
           await translateMagazineToHindi(true);
         }
@@ -6307,78 +6307,185 @@
       return parts.map(p => MONTH_HINDI_MAP[p.toLowerCase()] || p).join(" ");
     }
 
+    function isPendingHi(val) {
+      if (!val || !String(val).trim()) return true;
+      const s = String(val).trim();
+      return s.startsWith("[अनुवाद बाकी]") || (typeof TRANSLATE_FLAG !== "undefined" && s.startsWith(TRANSLATE_FLAG));
+    }
+
+    function collectPendingHindiJobs() {
+      const jobs = [];
+      (magState.coverSlots || []).forEach(slot => {
+        if (slot.caption && isPendingHi(slot.captionHI)) jobs.push({ text: slot.caption, set: v => { slot.captionHI = v; } });
+      });
+      (magState.articles || []).forEach(art => {
+        if (art.title && isPendingHi(art.titleHI)) jobs.push({ text: art.title, set: v => { art.titleHI = v; } });
+        if (!Array.isArray(art.bulletsHI) || art.bulletsHI.length !== (art.bullets || []).length) {
+          art.bulletsHI = (art.bullets || []).map((_, i) => (art.bulletsHI && art.bulletsHI[i]) || "");
+        }
+        (art.bullets || []).forEach((b, i) => {
+          if (b && isPendingHi(art.bulletsHI[i])) jobs.push({ text: b, set: v => { art.bulletsHI[i] = v; } });
+        });
+        if (!Array.isArray(art.gkHI) || art.gkHI.length !== (art.gk || []).length) {
+          art.gkHI = (art.gk || []).map((_, i) => (art.gkHI && art.gkHI[i]) || "");
+        }
+        (art.gk || []).forEach((g, i) => {
+          if (g && isPendingHi(art.gkHI[i])) jobs.push({ text: g, set: v => { art.gkHI[i] = v; } });
+        });
+      });
+      (magState.mcqs || []).forEach(q => {
+        if (q.question && isPendingHi(q.questionHI)) jobs.push({ text: q.question, set: v => { q.questionHI = v; } });
+        if (!Array.isArray(q.statementsHI) || q.statementsHI.length !== (q.statements || []).length) {
+          q.statementsHI = (q.statements || []).map((_, i) => (q.statementsHI && q.statementsHI[i]) || "");
+        }
+        (q.statements || []).forEach((s, i) => {
+          if (s && isPendingHi(q.statementsHI[i])) jobs.push({ text: s, set: v => { q.statementsHI[i] = v; } });
+        });
+        if (!Array.isArray(q.optionsHI) || q.optionsHI.length !== (q.options || []).length) {
+          q.optionsHI = (q.options || []).map((_, i) => (q.optionsHI && q.optionsHI[i]) || "");
+        }
+        (q.options || []).forEach((o, i) => {
+          if (o && isPendingHi(q.optionsHI[i])) jobs.push({ text: o, set: v => { q.optionsHI[i] = v; } });
+        });
+      });
+      return jobs;
+    }
+
+    function hasPendingHindiTranslations() {
+      return collectPendingHindiJobs().length > 0;
+    }
+
+    async function fetchGoogleTranslateRaw(text, attempt = 0) {
+      const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&q=" + encodeURIComponent(text);
+      try {
+        const res = await fetch(url);
+        if (res.status === 429 || res.status >= 500) {
+          if (attempt < 3) {
+            await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+            return fetchGoogleTranslateRaw(text, attempt + 1);
+          }
+          throw new Error("HTTP " + res.status);
+        }
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          return data[0].map(seg => (Array.isArray(seg) ? seg[0] : "")).join("").trim();
+        }
+      } catch (e) {
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+          return fetchGoogleTranslateRaw(text, attempt + 1);
+        }
+      }
+      return null;
+    }
+
+    async function fetchMyMemoryFallback(line) {
+      try {
+        const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(line.slice(0, 480)) + "&langpair=en|hi";
+        const res = await fetch(url);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const t = data && data.responseData && data.responseData.translatedText;
+        if (t && !/MYMEMORY WARNING/i.test(t)) return t.trim();
+      } catch (e) {}
+      return null;
+    }
+
+    // Translates a batch of lines in ONE single HTTP call (~15x fewer requests -> avoids 429 rate-limit!)
+    async function translateLinesBatchToHindi(lines) {
+      if (!lines.length) return [];
+      if (lines.length === 1) {
+        let out = await fetchGoogleTranslateRaw(lines[0]);
+        if (!out) out = await fetchMyMemoryFallback(lines[0]);
+        return [out];
+      }
+
+      const SEP = "\n<<<999>>>\n";
+      const joined = lines.join(SEP);
+      const translated = await fetchGoogleTranslateRaw(joined);
+      if (translated) {
+        const parts = translated.split(/\s*<<<\s*999\s*>>>\s*/).map(s => s.trim());
+        if (parts.length === lines.length && parts.every(Boolean)) {
+          return parts;
+        }
+      }
+
+      // Split batch in half if delimiter got altered or batch failed
+      const mid = Math.ceil(lines.length / 2);
+      const left = await translateLinesBatchToHindi(lines.slice(0, mid));
+      await new Promise(r => setTimeout(r, 200));
+      const right = await translateLinesBatchToHindi(lines.slice(mid));
+      return left.concat(right);
+    }
+
     async function translateMagazineToHindi(silentSwitch) {
       const modal = document.getElementById("exportProgressModal");
       const titleEl = document.getElementById("exportModalTitle");
       const statusEl = document.getElementById("exportModalStatus");
       const barEl = document.getElementById("exportProgressBar");
 
-      // Collect all untranslated strings with setters
-      const jobs = [];
-      (magState.coverSlots || []).forEach(slot => {
-        if (slot.caption && !slot.captionHI) jobs.push({ text: slot.caption, set: v => { slot.captionHI = v; } });
-      });
-      (magState.articles || []).forEach(art => {
-        if (art.title && !art.titleHI) jobs.push({ text: art.title, set: v => { art.titleHI = v; } });
-        if (!Array.isArray(art.bulletsHI) || art.bulletsHI.length !== (art.bullets || []).length) {
-          art.bulletsHI = (art.bullets || []).map(() => "");
-        }
-        (art.bullets || []).forEach((b, i) => {
-          if (b && !art.bulletsHI[i]) jobs.push({ text: b, set: v => { art.bulletsHI[i] = v; } });
-        });
-        if (!Array.isArray(art.gkHI) || art.gkHI.length !== (art.gk || []).length) {
-          art.gkHI = (art.gk || []).map(() => "");
-        }
-        (art.gk || []).forEach((g, i) => {
-          if (g && !art.gkHI[i]) jobs.push({ text: g, set: v => { art.gkHI[i] = v; } });
-        });
-      });
-      (magState.mcqs || []).forEach(q => {
-        if (q.question && !q.questionHI) jobs.push({ text: q.question, set: v => { q.questionHI = v; } });
-        if (!Array.isArray(q.statementsHI) || q.statementsHI.length !== (q.statements || []).length) {
-          q.statementsHI = (q.statements || []).map(() => "");
-        }
-        (q.statements || []).forEach((s, i) => {
-          if (s && !q.statementsHI[i]) jobs.push({ text: s, set: v => { q.statementsHI[i] = v; } });
-        });
-        if (!Array.isArray(q.optionsHI) || q.optionsHI.length !== (q.options || []).length) {
-          q.optionsHI = (q.options || []).map(() => "");
-        }
-        (q.options || []).forEach((o, i) => {
-          if (o && !q.optionsHI[i]) jobs.push({ text: o, set: v => { q.optionsHI[i] = v; } });
-        });
-      });
-
+      const jobs = collectPendingHindiJobs();
       if (!jobs.length) {
         if (!silentSwitch) {
           magPreviewLang = "hi";
-          setMagPreviewLang("hi");
-          showToast("Hindi edition is already up-to-date!");
+          const btnE = document.getElementById("btnMagLangEN");
+          const btnH = document.getElementById("btnMagLangHI");
+          if (btnE && btnH) {
+            btnE.className = "px-2.5 py-1 rounded text-[11px] font-bold text-slate-300 hover:text-white transition";
+            btnH.className = "px-2.5 py-1 rounded text-[11px] font-bold bg-amber-600 text-white transition";
+          }
+          renderMagPreview();
+          showToast("100% Hindi translation is already complete!");
         }
         return;
       }
 
-      modal.classList.remove("hidden");
-      titleEl.textContent = "Translating Monthly Magazine to Hindi (हिंदी)...";
-      barEl.style.width = "5%";
+      // Group jobs into ~1,100-char / max-12-line batches to prevent Google Translate 429 rate-limits
+      const batches = [];
+      let curBatch = [], curLen = 0;
+      for (const job of jobs) {
+        const len = job.text.length + 14;
+        if (curBatch.length >= 12 || (curBatch.length > 0 && curLen + len > 1150)) {
+          batches.push(curBatch);
+          curBatch = [];
+          curLen = 0;
+        }
+        curBatch.push(job);
+        curLen += len;
+      }
+      if (curBatch.length) batches.push(curBatch);
 
+      modal.classList.remove("hidden");
+      titleEl.textContent = "Translating Monthly Magazine to Hindi (Batched)...";
+      barEl.style.width = "4%";
+
+      let done = 0, failed = 0;
       try {
-        const CONCURRENCY = 6;
-        let done = 0;
-        for (let i = 0; i < jobs.length; i += CONCURRENCY) {
-          const batch = jobs.slice(i, i + CONCURRENCY);
-          await Promise.all(batch.map(async job => {
-            try {
-              const res = await translateTextToHindi(job.text);
-              job.set(res || job.text);
-            } catch (e) {
-              job.set(job.text);
+        for (let bi = 0; bi < batches.length; bi++) {
+          const batch = batches[bi];
+          statusEl.textContent = `Batch ${bi + 1}/${batches.length} — Translated ${done} of ${jobs.length} lines...`;
+          barEl.style.width = Math.max(5, Math.round((done / jobs.length) * 100)) + "%";
+
+          const results = await translateLinesBatchToHindi(batch.map(j => j.text));
+          batch.forEach((job, idx) => {
+            const val = results[idx];
+            if (val && !isPendingHi(val)) {
+              job.set(val);
+            } else {
+              // Leave empty (never lock in [अनुवाद बाकी]) so retry picks it up cleanly
+              job.set("");
+              failed++;
             }
             done++;
-          }));
-          statusEl.textContent = `Translating ${done} of ${jobs.length} lines to Hindi...`;
-          barEl.style.width = Math.max(8, Math.round((done / jobs.length) * 100)) + "%";
+          });
+
+          // Save progress incrementally every 5 batches
+          if (bi % 5 === 4 || bi === batches.length - 1) saveMagState();
+          // Polite pacing to avoid Google Translate rate-limits on 100-page magazines
+          await new Promise(r => setTimeout(r, 260));
         }
+
         saveMagState();
         if (!silentSwitch) {
           magPreviewLang = "hi";
@@ -6390,7 +6497,11 @@
           }
           renderMagPreview();
         }
-        showToast(`Translated ${jobs.length} lines to Hindi! Switch between EN & HI anytime.`);
+        if (failed > 0) {
+          showToast(`Translated ${done - failed}/${jobs.length} lines. Click 'Translate HI' once more to finish remaining ${failed} lines.`);
+        } else {
+          showToast(`100% Translated (${done} lines) to Hindi! Ready to preview & export HI PDF.`);
+        }
       } finally {
         modal.classList.add("hidden");
       }
@@ -7385,7 +7496,7 @@
     async function exportMonthlyMagazinePDF(lang) {
       const targetLang = lang === "hi" ? "hi" : "en";
       if (targetLang === "hi") {
-        const needsTranslation = magState.articles.some(a => !a.titleHI) || magState.mcqs.some(q => !q.questionHI);
+        const needsTranslation = hasPendingHindiTranslations();
         if (needsTranslation) {
           await translateMagazineToHindi(true);
         }
