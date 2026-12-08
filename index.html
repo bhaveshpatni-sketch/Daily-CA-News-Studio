@@ -262,6 +262,585 @@
         page-break-after: always;
       }
     }
+  
+    /* ======================================================================
+       MONTHLY MAGAZINE STUDIO ("THE SPECTRUM — CURRENT AFFAIRS") STYLES
+       ====================================================================== */
+    .mag-page {
+      width: 794px;
+      height: 1123px;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      margin-bottom: 24px;
+      box-sizing: border-box;
+      color: #111827;
+      font-family: 'Tinos', 'Times New Roman', Times, serif;
+      flex-shrink: 0;
+    }
+
+    /* --- COVER PAGE --- */
+    .mag-cover-page {
+      background: #1862a0;
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+    }
+    .mag-cover-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 794px;
+      height: 1123px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .mag-cover-badge {
+      position: absolute;
+      top: 46px;
+      left: 52px;
+      width: 224px;
+      height: 224px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid #ffd54f;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 14px;
+      box-sizing: border-box;
+    }
+    .mag-cover-badge img {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .mag-cover-badge-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+      color: #111827;
+      font-weight: 900;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+      text-align: left;
+    }
+    .mag-cover-title-block {
+      position: absolute;
+      top: 52px;
+      right: 36px;
+      width: 455px;
+      text-align: center;
+      z-index: 4;
+    }
+    .mag-cover-the {
+      font-size: 38px;
+      font-weight: 900;
+      color: #ffe600;
+      line-height: 1.0;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .mag-cover-spectrum {
+      font-size: 66px;
+      font-weight: 900;
+      color: #ffe600;
+      line-height: 0.98;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .mag-cover-ca {
+      font-size: 35px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    .mag-cover-month-wrap {
+      margin-top: 14px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mag-cover-month-rule {
+      position: absolute;
+      left: -30px;
+      right: -36px;
+      bottom: 2px;
+      height: 3px;
+      background: rgba(230, 126, 34, 0.55);
+      z-index: 1;
+    }
+    .mag-cover-month-pill {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+      background: #ffde38;
+      color: #0e2439;
+      font-size: 29px;
+      font-weight: 800;
+      padding: 6px 26px 8px 26px;
+      border-radius: 14px 14px 0 0;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+    .mag-cover-callout {
+      position: absolute;
+      z-index: 6;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.28;
+      color: #111827;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      max-width: 380px;
+    }
+    .mag-cover-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      background: #e65100;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 28px;
+      text-align: center;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+    }
+
+    /* --- AUTHOR'S NOTE PAGE --- */
+    .mag-cream-page {
+      background: #fceee5;
+    }
+    .mag-author-pill {
+      width: 650px;
+      margin: 44px auto 24px auto;
+      background: #12456b;
+      color: #ffffff;
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 38px;
+      font-weight: 700;
+      text-align: center;
+      padding: 13px 24px;
+      border-radius: 14px;
+      letter-spacing: 0.01em;
+    }
+    .mag-author-sheet {
+      width: 650px;
+      height: 920px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 24px 26px;
+      box-sizing: border-box;
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: #1f2937;
+      text-align: justify;
+    }
+    .mag-author-sheet p {
+      margin: 0 0 14px 0;
+    }
+
+    /* --- CONTENTS PAGE --- */
+    .mag-toc-top-navy {
+      height: 132px;
+      background: linear-gradient(180deg, #164f7a 0%, #104268 100%);
+      position: relative;
+    }
+    .mag-toc-white-band {
+      height: 62px;
+      background: #ffffff;
+      position: relative;
+    }
+    .mag-toc-oval {
+      position: absolute;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 470px;
+      height: 148px;
+      background: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+    .mag-toc-oval-title {
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 62px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: #231f20;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-top: 4px;
+    }
+    .mag-toc-list {
+      margin: 56px 56px 0 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+      z-index: 4;
+    }
+    .mag-toc-row {
+      background: #ffffff;
+      padding: 6px 14px;
+      display: flex;
+      align-items: baseline;
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 17.5px;
+      line-height: 1.2;
+    }
+    .mag-toc-num {
+      color: #d32f2f;
+      font-weight: 700;
+      width: 34px;
+      flex-shrink: 0;
+    }
+    .mag-toc-title {
+      color: #1f2937;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .mag-toc-dots {
+      flex: 1;
+      border-bottom: 2.5px dotted #1f2937;
+      margin: 0 7px;
+      transform: translateY(-3px);
+      min-width: 16px;
+    }
+    .mag-toc-pg {
+      color: #d32f2f;
+      font-weight: 700;
+      flex-shrink: 0;
+      min-width: 24px;
+      text-align: right;
+    }
+
+    /* --- CHAPTER OPENER HEADER --- */
+    .mag-chap-header {
+      position: relative;
+      height: 168px;
+      width: 794px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .mag-chap-title-text {
+      position: absolute;
+      top: 66px;
+      left: 52px;
+      width: 440px;
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 31px;
+      font-weight: 800;
+      color: #1e1e1e;
+      line-height: 1.15;
+      z-index: 4;
+    }
+    .mag-chap-badge-wrap {
+      position: absolute;
+      top: 56px;
+      right: 24px;
+      width: 255px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      z-index: 4;
+      color: #ffffff;
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+    }
+    .mag-chap-word {
+      font-size: 25px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .mag-chap-number {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* --- 2-COLUMN BODY --- */
+    .mag-two-col {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 28px;
+      box-sizing: border-box;
+      z-index: 3;
+    }
+    .mag-two-col-divider {
+      position: absolute;
+      left: 50%;
+      width: 1px;
+      background: #475569;
+      transform: translateX(-0.5px);
+      z-index: 3;
+    }
+    .mag-col {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* --- ARTICLE ELEMENTS --- */
+    .mag-art-headline {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #e04a1f;
+      margin: 0 0 8px 0;
+    }
+    .mag-art-img-wrap {
+      text-align: center;
+      margin: 0 0 9px 0;
+    }
+    .mag-art-img {
+      max-width: 100%;
+      max-height: 162px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: inline-block;
+      border-radius: 2px;
+    }
+    .mag-bullet-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-family: 'Tinos', 'Times New Roman', Times, serif;
+      font-size: 12.8px;
+      line-height: 1.36;
+      color: #111827;
+      margin-bottom: 5px;
+    }
+    .mag-bullet-dot {
+      font-size: 14px;
+      line-height: 1.25;
+      color: #111827;
+      flex-shrink: 0;
+    }
+    .mag-bullet-text {
+      flex: 1;
+      text-align: left;
+      word-break: break-word;
+    }
+    .mag-gk-heading {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #006d77;
+      margin: 7px 0 4px 0;
+    }
+    .mag-art-spacer {
+      height: 12px;
+    }
+
+    /* --- PRACTICE QUESTIONS --- */
+    .mag-pq-header {
+      padding: 46px 44px 12px 44px;
+      text-align: center;
+      position: relative;
+      z-index: 3;
+    }
+    .mag-pq-title {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      color: #262626;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px 0;
+    }
+    .mag-pq-bars {
+      width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .mag-pq-bar-navy {
+      height: 6px;
+      width: 470px;
+      background: #12456b;
+    }
+    .mag-pq-bar-orange {
+      height: 6px;
+      width: 470px;
+      background: #f58220;
+      margin-left: auto;
+    }
+    .mag-mcq-item {
+      margin-bottom: 9px;
+      font-family: 'Tinos', 'Times New Roman', Times, serif;
+      font-size: 12.6px;
+      line-height: 1.35;
+      color: #111827;
+    }
+    .mag-mcq-stem-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+    .mag-mcq-num {
+      font-weight: 700;
+      min-width: 22px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .mag-mcq-stem {
+      flex: 1;
+    }
+    .mag-mcq-stmts {
+      margin: 3px 0 4px 29px;
+      padding: 0;
+      list-style: none;
+    }
+    .mag-mcq-stmt-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .mag-mcq-opts {
+      margin-left: 29px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mag-mcq-opts.two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 10px;
+      row-gap: 2px;
+    }
+    .mag-mcq-opt {
+      display: flex;
+      gap: 5px;
+      align-items: flex-start;
+    }
+    .mag-mcq-opt-lbl {
+      font-style: italic;
+      flex-shrink: 0;
+    }
+
+    /* --- ANSWER KEY GRID --- */
+    .mag-ans-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px 12px;
+      padding: 16px 48px;
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 13px;
+    }
+    .mag-ans-cell {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .mag-ans-q { font-weight: 700; color: #12456b; }
+    .mag-ans-a { font-weight: 700; color: #e04a1f; }
+
+    /* --- FOOTERS (CHAPTER OPENER, EVEN, ODD) --- */
+    .mag-footer-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 82px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .mag-footer-brand {
+      position: absolute;
+      bottom: 26px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 12.5px;
+      z-index: 6;
+    }
+    .mag-footer-brand.right { right: 34px; }
+    .mag-footer-brand.left { left: 34px; }
+    .mag-footer-ca {
+      color: #007782;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .mag-footer-sep {
+      color: #1e293b;
+      font-weight: 700;
+    }
+    .mag-footer-month {
+      color: #111827;
+      font-weight: 800;
+    }
+    .mag-footer-pw {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      object-fit: contain;
+    }
+    .mag-footer-pg-circle {
+      position: absolute;
+      bottom: 18px;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: #12456b;
+      color: #ffffff;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      z-index: 7;
+    }
+    .mag-footer-pg-circle.left { left: 54px; }
+    .mag-footer-pg-circle.right { right: 54px; }
+
+    @media print {
+      .mag-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      #magPrintContainer {
+        display: block !important;
+      }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -273,16 +852,23 @@
       <div class="flex items-center gap-2.5">
         <img id="topAppBarLogo" src="" alt="BW Logo" class="w-9 h-9 rounded-full border border-sky-400/40 bg-white p-0.5" />
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">Daily Current Affairs PDF Studio</h1>
-            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Exact-Date Calendar + Topic Search</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="studioMainTitle" class="text-sm sm:text-base font-bold text-white tracking-tight">Banking Wallah CA Studio</h1>
+            <div class="inline-flex items-center bg-slate-800 border border-slate-700 rounded-lg p-0.5">
+              <button id="btnModeDaily" onclick="setAppMode('daily')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white">
+                📰 Daily CA (EN &amp; HI)
+              </button>
+              <button id="btnModeMagazine" onclick="setAppMode('magazine')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-orange-600 text-white shadow">
+                📘 Monthly Magazine (The Spectrum — EN)
+              </button>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-400">Pick any date on the Calendar • Filter by Banking/PIB/Economy Topics • Auto-build EN &amp; HI Sub-Pointers (❖)</p>
+          <p id="studioSubTitle" class="text-[11px] text-slate-400">Compile Weekly CA Docs + 100 MCQs • Dynamic Cover Collage • Auto 17-Chapter TOC &amp; A4 PDF</p>
         </div>
       </div>
 
-      <!-- Top Calendar Date Picker + Quick Exact-Date Switcher + Export Controls -->
-      <div class="flex flex-wrap items-center gap-2">
+      <!-- Top Calendar Date Picker + Quick Exact-Date Switcher + Export Controls (Daily CA Mode) -->
+      <div id="dailyHeaderControls" class="hidden flex flex-wrap items-center gap-2">
         <!-- Direct Calendar Date Picker in Header -->
         <div class="flex items-center gap-1.5 bg-slate-800/90 border border-sky-500/40 rounded-lg px-2 py-1">
           <span class="text-xs font-bold text-sky-300">📅 Date:</span>
@@ -328,11 +914,29 @@
           <span>⚡ Export Both (EN + HI)</span>
         </button>
       </div>
+
+      <!-- Top Controls (Monthly Magazine Mode) -->
+      <div id="magHeaderControls" class="flex flex-wrap items-center gap-2">
+        <input id="magQuickUploadWeekly" type="file" accept=".docx,.doc,.pdf" multiple style="display:none" onchange="handleMagWeeklyFilesUpload(this)" />
+        <button onclick="document.getElementById('magQuickUploadWeekly').click()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white flex items-center gap-1 transition">
+          <span>📂 Upload Weekly CA</span>
+        </button>
+        <input id="magQuickUploadMcq" type="file" accept=".docx,.doc,.pdf,.txt" style="display:none" onchange="handleMagMcqFileUpload(this)" />
+        <button onclick="document.getElementById('magQuickUploadMcq').click()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-1 transition">
+          <span>❓ Upload 100 MCQs</span>
+        </button>
+        <button onclick="printMonthlyMagazine()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 transition" title="Instant vector-sharp browser Print / Save as PDF (best for 70+ page magazines)">
+          <span>🖨 Print / Save PDF</span>
+        </button>
+        <button id="btnExportMagazinePDF" onclick="exportMonthlyMagazinePDF()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-400 hover:to-amber-500 text-white shadow-md flex items-center gap-1 transition">
+          <span>⬇ Export Magazine PDF</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <!-- Main Responsive Split Workspace -->
-  <main class="no-print flex-1 max-w-[1640px] w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-4 p-3 sm:p-4">
+  <main id="dailyWorkspace" class="hidden no-print flex-1 max-w-[1640px] w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-4 p-3 sm:p-4">
 
     <!-- LEFT / EDITOR & CALENDAR COLUMN (5 cols on XL) -->
     <section class="xl:col-span-5 flex flex-col gap-3">
@@ -646,6 +1250,257 @@
     </section>
 
   </main>
+
+  <!-- ======================================================================
+       MONTHLY MAGAZINE STUDIO WORKSPACE ("THE SPECTRUM — ENGLISH")
+       ====================================================================== -->
+  <main id="magazineWorkspace" class="no-print flex-1 max-w-[1640px] w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-4 p-3 sm:p-4">
+
+    <!-- LEFT: MAGAZINE EDITOR & COMPILER PANEL (5 cols) -->
+    <section class="xl:col-span-5 flex flex-col gap-3">
+      <!-- Magazine Sub-Tabs -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-2 flex flex-wrap items-center gap-1.5">
+        <button id="magTabBtnCompile" onclick="setMagTab('compile')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 text-white transition">
+          📂 1. Upload &amp; Compile
+        </button>
+        <button id="magTabBtnCover" onclick="setMagTab('cover')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+          🎨 2. Cover Page
+        </button>
+        <button id="magTabBtnChapters" onclick="setMagTab('chapters')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+          📚 3. Chapters (<span id="magTabArticleCount">0</span>)
+        </button>
+        <button id="magTabBtnMcqs" onclick="setMagTab('mcqs')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+          ❓ 4. MCQs (<span id="magTabMcqCount">0</span>)
+        </button>
+      </div>
+
+      <!-- TAB 1: UPLOAD & COMPILE WEEKLY FILES + 100 MCQs -->
+      <div id="magPanelCompile" class="flex flex-col gap-3">
+        <!-- Weekly Compiled CA Files Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Step 1: Upload Week-on-Week Compiled CA Files (English)</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Upload 1 or multiple weekly <code class="text-sky-300">.docx</code> or <code class="text-sky-300">.pdf</code> files. Articles &amp; photos are extracted and auto-sorted into the 17 Spectrum chapters.</p>
+            </div>
+            <span id="magTotalArticlesBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30 whitespace-nowrap">0 Articles</span>
+          </div>
+
+          <div class="border-2 border-dashed border-slate-700 hover:border-orange-500/60 rounded-xl p-4 bg-slate-950/50 text-center transition">
+            <input id="magWeeklyFileInput" type="file" accept=".docx,.doc,.pdf" multiple class="hidden" onchange="handleMagWeeklyFilesUpload(this)" />
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button onclick="document.getElementById('magWeeklyFileInput').click()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white transition">
+                📂 Select Weekly .DOCX / .PDF Files (Multi-Select)
+              </button>
+              <button onclick="importFromDailyStudioToMag()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+                ↙ Import Current Daily CA Articles
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 mt-2.5 text-[11px] text-slate-400">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="magChkAppendMode" type="checkbox" checked class="accent-orange-500" />
+                <span>Append to existing articles (week-on-week merge)</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                <input id="magChkDedupe" type="checkbox" checked class="accent-orange-500" />
+                <span>Auto-skip duplicate headlines</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Uploaded Files Log -->
+          <div id="magUploadedFilesList" class="flex flex-col gap-1.5 text-xs"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+            <div class="flex items-center gap-1.5">
+              <button onclick="loadSampleMagazineEdition()" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700">
+                ✨ Load Sample Edition
+              </button>
+              <button onclick="clearMagArticles()" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-red-900/50 text-red-300 border border-slate-700">
+                🗑 Clear Articles
+              </button>
+            </div>
+            <span class="text-[11px] text-slate-400">Images extracted automatically from Word/PDF</span>
+          </div>
+        </div>
+
+        <!-- Objective Questions (100 MCQs) Upload / Paste Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Step 2: Upload or Paste 100 Objective Questions (MCQs)</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Supports numbered MCQs (<code class="text-sky-300">1.</code> / <code class="text-sky-300">Q1.</code>), options <code class="text-sky-300">(a)-(e)</code>, statement-based sub-points, and inline or end-of-file Answer Keys.</p>
+            </div>
+            <span id="magMcqCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap">0 MCQs</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="magMcqFileInput" type="file" accept=".docx,.doc,.pdf,.txt" class="hidden" onchange="handleMagMcqFileUpload(this)" />
+            <button onclick="document.getElementById('magMcqFileInput').click()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white transition">
+              📄 Upload MCQ File (.docx / .pdf / .txt)
+            </button>
+            <button onclick="parsePastedMagMcqs(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition">
+              ⚡ Parse Pasted MCQs (Replace)
+            </button>
+            <button onclick="parsePastedMagMcqs(true)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              ＋ Append MCQs
+            </button>
+          </div>
+
+          <textarea id="magMcqPasteBox" rows="5" placeholder="Paste 100 Objective Questions here...&#10;Example:&#10;1. The Union Cabinet approved ₹10,000 crore for which fund?&#10;(a) National Startup Growth Fund&#10;(b) SME Growth Fund&#10;(c) MSME Credit Expansion Fund&#10;(d) Enterprise Development Fund&#10;(e) Small Business Investment Fund&#10;Ans: (b)" class="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-100 font-mono focus:outline-none focus:border-sky-500"></textarea>
+        </div>
+
+        <!-- Quick Magazine Settings Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Edition Month &amp; Year</label>
+            <input id="magMonthYearQuick" type="text" value="NOVEMBER 2026" oninput="updateMagMeta('monthYear', this.value)" class="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300 uppercase" />
+          </div>
+          <div class="flex flex-col justify-end gap-1.5 text-xs text-slate-300">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="magChkIncludeAuthorNote" type="checkbox" checked onchange="updateMagMeta('includeAuthorNote', this.checked)" class="accent-orange-500" />
+              <span>Include Author’s Note Page</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="magChkIncludeAnswerKey" type="checkbox" checked onchange="updateMagMeta('includeAnswerKey', this.checked)" class="accent-orange-500" />
+              <span>Include MCQ Answer Key Page</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: COVER PAGE DESIGNER (4 DYNAMIC INCIDENT IMAGES & CALLOUTS) -->
+      <div id="magPanelCover" class="hidden flex flex-col gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Cover Page Title &amp; Edition Branding</h2>
+            <p class="text-[11px] text-slate-400">Matches “THE SPECTRUM — CURRENT AFFAIRS” cover layout. Updates reflect live in preview.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Top Word</label>
+              <input id="magCovTopWord" type="text" value="THE" oninput="updateMagMeta('topWord', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Magazine Name</label>
+              <input id="magCovMainWord" type="text" value="SPECTRUM" oninput="updateMagMeta('mainWord', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Sub Heading</label>
+              <input id="magCovSubWord" type="text" value="CURRENT AFFAIRS" oninput="updateMagMeta('subWord', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Month &amp; Year Pill</label>
+              <input id="magCovMonthYear" type="text" value="NOVEMBER 2026" oninput="updateMagMeta('monthYear', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-amber-300 font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Bottom Orange Banner Text</label>
+            <input id="magCovFooterText" type="text" value="For IBPS, SBI, RBI OTHER BANKING &amp; INSURANCE EXAMS" oninput="updateMagMeta('coverFooter', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- 4 Highlighted Monthly Incident Slots -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-white">4 Highlighted Monthly Incidents (Cover Photo Wave)</h2>
+              <p class="text-[11px] text-slate-400">Change images &amp; captions every month based on top headlines. Upload custom photos or pick from uploaded CA article images.</p>
+            </div>
+          </div>
+          <div id="magCoverSlotsContainer" class="flex flex-col gap-2.5"></div>
+        </div>
+
+        <!-- Author's Note Editor -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold text-white">Author’s Note Text</h2>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <input id="magChkShowEmptyToc" type="checkbox" onchange="updateMagMeta('showEmptyInToc', this.checked)" class="accent-orange-500" />
+              <span>Show empty chapters in TOC</span>
+            </label>
+          </div>
+          <textarea id="magAuthorNoteText" rows="4" oninput="updateMagMeta('authorNote', this.value)" class="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 3: 17 CHAPTERS & ARTICLES MANAGER -->
+      <div id="magPanelChapters" class="hidden flex flex-col gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold text-white">Select Chapter (17 Standard Spectrum Chapters)</h2>
+            <button onclick="addNewMagArticle()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-600 hover:bg-orange-500 text-white">
+              ＋ Add Article Here
+            </button>
+          </div>
+          <div id="magChapterPills" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div id="magChapterArticlesEditor" class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-3 max-h-[calc(100vh-340px)] overflow-y-auto"></div>
+      </div>
+
+      <!-- TAB 4: PRACTICE QUESTIONS (MCQs) EDITOR -->
+      <div id="magPanelMcqs" class="hidden flex flex-col gap-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input id="magMcqSearch" type="text" placeholder="Filter questions..." oninput="renderMagMcqList()" class="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-white w-44" />
+            <span id="magMcqStatsText" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="addNewMagMcq()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white">＋ Add MCQ</button>
+            <button onclick="clearMagMcqs()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 hover:bg-red-900/50 text-red-300 border border-slate-700">Clear All</button>
+          </div>
+        </div>
+        <div id="magMcqEditorList" class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5 max-h-[calc(100vh-250px)] overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE A4 MONTHLY MAGAZINE PREVIEW (7 cols) -->
+    <section class="xl:col-span-7 flex flex-col gap-2.5">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-orange-300">📘 Live A4 Magazine Preview</span>
+          <span id="magPageCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">0 Pages</span>
+          <select id="magJumpSelect" onchange="jumpToMagPage(this.value)" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 max-w-[230px]">
+            <option value="0">Jump to section...</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="adjustMagZoom(-0.08)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">−</button>
+          <span id="magZoomLabel" class="text-[11px] font-mono text-slate-300 w-10 text-center">62%</span>
+          <button onclick="adjustMagZoom(0.08)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">+</button>
+          <button onclick="resetMagZoom()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Fit</button>
+        </div>
+      </div>
+
+      <div id="magPreviewViewport" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 overflow-auto max-h-[calc(100vh-145px)] flex flex-col items-center">
+        <div id="magPreviewScaleWrapper" class="origin-top transition-transform duration-150">
+          <div id="magVisiblePagesContainer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Print-Only Container for Vector-Sharp Monthly Magazine Printing -->
+  <div id="magPrintContainer" class="hidden"></div>
+
+  <!-- Offscreen 2-Column Measurement Box for Accurate Magazine Pagination -->
+  <div id="magMeasureCol" style="position:fixed; left:-9999px; top:0; width:339px; visibility:hidden; pointer-events:none; font-family:'Tinos','Times New Roman',serif;"></div>
+
+  <!-- MODAL: Magazine Cover / Article Image Picker -->
+  <div id="magImagePickerModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full p-5 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 id="magImgPickerTitle" class="text-sm font-bold text-white">Select Image from Uploaded Articles or Built-in Gallery</h3>
+          <p class="text-[11px] text-slate-400">Pick any photo extracted from your weekly files or built-in Banking Wallah visuals.</p>
+        </div>
+        <button onclick="closeMagImagePicker()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="magImagePickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[60vh] overflow-y-auto p-1"></div>
+    </div>
+  </div>
+
 
   <!-- Offscreen Full-Scale Render Staging Container for High-DPI PDF Generation -->
   <div id="pdfOffscreenStage" style="position:fixed; left:-9999px; top:0; width:794px; z-index:-50; pointer-events:none;"></div>
@@ -2599,7 +3454,7 @@
       showToast("Filtered to Core Banking, RBI, SEBI & Economy topics");
     }
 
-    function onDateMatchModeChange(mode, skipSearch) {
+    function onDateMatchModeChange(mode) {
       dateMatchMode = mode === "prev_day" ? "prev_day" : "exact";
       const hint = document.getElementById("dateMatchModeHint");
       const targetNewsIso = dateMatchMode === "prev_day"
@@ -2610,7 +3465,7 @@
           ? `Morning Digest Mode: ${formatHumanDate(selectedCalendarIsoDate)} PDF cover will load strictly ${formatHumanDate(targetNewsIso)} news.`
           : `Strict Mode: ${formatHumanDate(selectedCalendarIsoDate)} PDF contains ONLY news that occurred on ${formatHumanDate(selectedCalendarIsoDate)}.`;
       }
-      if (!skipSearch) searchNewsForSelectedDateAndTopics("mode_change");
+      searchNewsForSelectedDateAndTopics("mode_change");
     }
 
     function onCalendarDatePick(isoDate, autoSearch) {
@@ -2628,7 +3483,7 @@
 
       updateQuickDatePillsUI();
       renderVisualCalendarGrid();
-      onDateMatchModeChange(dateMatchMode, true);
+      onDateMatchModeChange(dateMatchMode);
 
       if (autoSearch) {
         searchNewsForSelectedDateAndTopics("calendar");
@@ -2700,33 +3555,6 @@
       const ms = Date.parse(v);
       return isNaN(ms) ? "" : new Date(ms + 330 * 60000).toISOString().slice(0, 10);
     }
-
-    // fetch that gives up instead of hanging on a dead service
-    async function fetchWithTimeout(url, ms) {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), ms);
-      try { return await fetch(url, { signal: ctl.signal }); }
-      finally { clearTimeout(timer); }
-    }
-
-    // GDELT accepts one request every 5 seconds: space calls out and retry once
-    let lastGdeltCall = 0;
-    async function fetchGdelt(url, isStale) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const wait = lastGdeltCall + 6000 - Date.now();
-        if (wait > 0) await new Promise(r => setTimeout(r, wait));
-        if (isStale()) return null;
-        lastGdeltCall = Date.now();
-        try {
-          const res = await fetchWithTimeout(url, 20000);
-          if (res.ok) return await res.json(); // a limit notice is plain text and throws here
-        } catch (e) {
-          console.warn("GDELT attempt failed:", e);
-        }
-      }
-      return null;
-    }
-    const GDELT_TERMS = { RBI: '"Reserve Bank"', MoU: "memorandum" };
 
     // Leave the current draft untouched and say plainly that nothing was found
     function showNoNews(humanDate, reason) {
@@ -2870,11 +3698,6 @@
       }
 
       const seq = ++searchSeq;
-      const todayIst = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
-      if (targetNewsIso > todayIst) {
-        showNoNews(humanDate, "This date has not arrived yet.");
-        return;
-      }
       const activeTopicsList = EXAM_TOPICS.filter(t => selectedTopics.has(t.key));
       const customKw = (document.getElementById("inpCustomTopics")?.value || "").trim();
       const terms = customKw
@@ -2900,7 +3723,7 @@
 
       // Attempt 1: rss2json CORS bridge
       try {
-        const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, 8000);
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items)) {
@@ -2919,7 +3742,7 @@
       // Attempt 2: AllOrigins XML parser fallback
       if (rawItems.length === 0) {
         try {
-          const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`, 8000);
+          const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`);
           if (res.ok) {
             const data = await res.json();
             if (data && data.contents) {
@@ -2942,13 +3765,13 @@
         try {
           const start = prevIso.replace(/-/g, "") + "183000";
           const end = targetNewsIso.replace(/-/g, "") + "182959";
-          const gTerms = terms.map(t => GDELT_TERMS[t] || t);
-          const q = (gTerms.length > 1 ? `(${gTerms.join(" OR ")})` : gTerms[0]) + " sourcecountry:IN sourcelang:english";
+          const q = (terms.length > 1 ? `(${topicQueryTerms})` : topicQueryTerms) + " sourcecountry:IN sourcelang:english";
           const gdeltUrl = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q)}&mode=artlist&maxrecords=25&format=json&STARTDATETIME=${start}&ENDDATETIME=${end}`;
-          const data = await fetchGdelt(gdeltUrl, () => seq !== searchSeq);
-          if (data) {
+          const res = await fetch(gdeltUrl);
+          if (res.ok) {
+            const data = await res.json();
             feedReached = true;
-            if (Array.isArray(data.articles)) {
+            if (data && Array.isArray(data.articles)) {
               rawItems = usable(data.articles.map(a => ({
                 title: a.title || "",
                 description: "",
@@ -2965,7 +3788,7 @@
       if (rawItems.length === 0) {
         showNoNews(humanDate, feedReached
           ? "The news feeds returned nothing published on this date for your topics."
-          : "The free news services are busy or down. Wait a minute and try once, or use Upload News File.");
+          : "None of the news feeds could be reached. Check the connection and try again.");
         return;
       }
 
@@ -3945,7 +4768,7 @@
       if (!file) return;
       const ext = file.name.split(".").pop().toLowerCase();
       if (ext !== "pdf" && ext !== "docx") {
-        window.alert("Please upload a .docx or .pdf file. For an old .doc file, open it and use Save As > .docx.");
+        showToast("Please upload a .docx or .pdf file (re-save legacy .doc as .docx).");
         return;
       }
       const modal = document.getElementById("exportProgressModal");
@@ -3984,7 +4807,7 @@
         if (parsed.badImages) issues.push(`${parsed.badImages} image(s) in an unsupported format were skipped`);
         const failed = hindi.filter(t => t.startsWith(TRANSLATE_FLAG)).length;
         if (failed) issues.push(`${failed} line(s) could not be translated to Hindi`);
-        if (!window.confirm(`Found ${parsed.articles.length} articles for ${formatHumanDate(iso)}.\n${issues.join("\n")}\n\nReplace the current draft with them?`)) return;
+        if (issues.length) showToast(`Imported ${parsed.articles.length} articles (${issues.join("; ")})`);
 
         searchSeq++; // stop any running search from overwriting the upload
         const p = parseIsoDateParts(iso);
@@ -4017,7 +4840,7 @@
         showToast(`Loaded ${state.articles.length} articles from ${file.name}`);
       } catch (err) {
         modal.classList.add("hidden");
-        window.alert("Could not convert the file: " + (err && err.message ? err.message : err));
+        showToast("Could not convert the file: " + (err && err.message ? err.message : err));
       }
     }
 
@@ -4438,7 +5261,7 @@
       });
       const dates = [...new Set(state.articles.map(a => a.exactDate).filter(Boolean))];
       if (dates.length > 1) problems.push(`Articles come from different dates: ${dates.map(formatHumanDate).join(", ")}`);
-      return !problems.length || window.confirm(`Check before publishing:\n\n${problems.join("\n")}\n\nExport anyway?`);
+      if (problems.length) showToast("Exporting with note: " + problems[0]); return true;
     }
 
     async function exportSinglePDF(lang) {
@@ -4504,6 +5327,1695 @@
       try {
         localStorage.setItem("dca_pdf_studio_state_v3", JSON.stringify(state));
       } catch (e) {}
+    };
+
+
+    // =========================================================================
+    // MONTHLY MAGAZINE STUDIO ("THE SPECTRUM — CURRENT AFFAIRS", ENGLISH ONLY)
+    // =========================================================================
+    const SPECTRUM_CHAPTERS = [
+      { id: 1,  name: "News Related to RBI",              keys: ["rbi", "reserve bank", "monetary policy", "repo rate", "nbfc", "payments bank", "scheduled bank", "account aggregator", "forex", "upi", "cbdc", "e-rupee", "fema", "pca framework"] },
+      { id: 2,  name: "Banking and Financial Awareness",  keys: ["banking", "financial", "bank", "sebi", "irdai", "pfrda", "nabard", "sidbi", "exim", "sbi", "hdfc", "icici", "axis", "kotak", "pnb", "bob", "lic", "insurance", "credit card", "mutual fund", "stock", "ipo", "npa", "fintech", "loan", "deposit"] },
+      { id: 3,  name: "Business and Economy",             keys: ["business", "economy", "economic", "gdp", "inflation", "cpi", "wpi", "gst", "tax", "trade", "export", "import", "fta", "merger", "amalgamation", "acquisition", "pfc", "rec", "msme", "startup", "budget", "fiscal", "imf", "world bank", "adb", "oecd", "unicorns", "corporate", "oil", "refinery", "energy", "power"] },
+      { id: 4,  name: "National Affairs",                 keys: ["national", "union cabinet", "parliament", "prime minister", "president", "supreme court", "ministry", "yojana", "scheme", "mission", "india", "pib", "railway", "highway", "airport", "census", "education", "health", "agriculture", "solar", "green hydrogen"] },
+      { id: 5,  name: "International Affairs",            keys: ["international", "global", "world", "un ", "united nations", "unesco", "who", "wto", "nato", "g7", "g20", "brics", "asean", "eu ", "usa", "china", "japan", "russia", "uk ", "france", "germany", "greenland", "denmark", "bhutan", "nepal", "sri lanka", "israel", "iran", "diplomatic"] },
+      { id: 6,  name: "State Affairs",                    keys: ["state", "uttar pradesh", "maharashtra", "rajasthan", "gujarat", "karnataka", "tamil nadu", "kerala", "madhya pradesh", "bihar", "west bengal", "odisha", "assam", "punjab", "haryana", "telangana", "andhra pradesh", "delhi", "jaipur", "mumbai", "bengaluru", "chief minister", "governor"] },
+      { id: 7,  name: "Defence and Securities",           keys: ["defence", "defense", "security", "drdo", "army", "navy", "air force", "coast guard", "missile", "exercise", "sarex", "submarine", "frigate", "fighter", "hal ", "bel ", "border", "bsf", "crpf", "isro defence", "radar", "hypersonic"] },
+      { id: 8,  name: "Science and Tech",                 keys: ["science", "tech", "technology", "isro", "nasa", "space", "satellite", "ai ", "artificial intelligence", "quantum", "cyber", "5g", "6g", "semiconductor", "biotech", "vaccine", "genome", "agrivoltaic", "supercomputer", "robot"] },
+      { id: 9,  name: "Summit and Conference",            keys: ["summit", "conference", "conclave", "forum", "symposium", "cop2", "cop3", "davos", "assembly", "meet", "dialogue", "convention"] },
+      { id: 10, name: "Agreement & MoU",                  keys: ["mou", "agreement", "pact", "memorandum", "partnership", "tie-up", "accord", "treaty", "joint venture", "collaboration", "signed with", "signs with"] },
+      { id: 11, name: "Reports and Ranking",              keys: ["report", "ranking", "index", "survey", "outlook", "henley", "qs ", "forbes", "fortune", "happiness", "hunger", "competitiveness", "innovation index", "climate performance"] },
+      { id: 12, name: "Awards and Honours",               keys: ["award", "honour", "honor", "nobel", "padma", "bharat ratna", "prize", "medal", "booker", "pulitzer", "grammy", "oscar", "sahitya", "jnanpith", "arjuna", "khel ratna", "laureate"] },
+      { id: 13, name: "Books and Authors",                keys: ["book", "author", "authored", "memoir", "biography", "autobiography", "novel", "penned", "published by", "book titled"] },
+      { id: 14, name: "Appointments",                     keys: ["appointment", "appointed", "ceo", "md ", "chairman", "chairperson", "director general", "governor appointed", "ambassador", "president elected", "sworn in", "takes charge", "resigns", "succeeds"] },
+      { id: 15, name: "Obituaries",                       keys: ["obituary", "obituaries", "passed away", "passes away", "dies at", "died at", "demise", "veteran", "condolence", "tribute"] },
+      { id: 16, name: "Important Days",                   keys: ["important day", "world day", "national day", "international day", "observed on", "celebrated on", "theme for", "diwas", "anniversary"] },
+      { id: 17, name: "Sports Affairs",                   keys: ["sport", "cricket", "icc", "bcci", "football", "fifa", "hockey", "tennis", "badminton", "chess", "olympic", "asian games", "commonwealth", "world cup", "grand slam", "gold medal", "championship", "ipl", "wpl", "paralympic"] }
+    ];
+
+    const DEFAULT_AUTHOR_NOTE = "The authors’ views and opinions are their own, and they don’t necessarily reflect those of CURRENT AFFAIRS Magazine or Physicswallah Private Limited. They should be seen as the author’s or writers’ individual viewpoints. Physicswallah Private Limited does not endorse the views and ideas stated in the magazine’s advertising, nor does it attest to the veracity of any claims made in them. Although great care has been taken to ensure the correctness and legitimacy of the information published in the Magazine, neither the Publisher, Editor, nor any of its employees assume any liability for any erroneous, shortened, cancelled, omitted, or incorrectly inserted data.\n\n©All rights reserved by Physicswallah Private Limited. Without the previous written consent of the Publisher, no portion of this publication may be duplicated, saved in a retrieval system, or transmitted in any way, whether it be electronically, mechanically, photocopying, recording, or otherwise.";
+
+    let appMode = "magazine";
+    let magTab = "compile";
+    let magActiveChapterId = 1;
+    let magZoom = 0.62;
+    let magRenderTimer = null;
+    let magPickerCallback = null;
+    let magState = null;
+
+    function createDefaultMagazineState() {
+      return {
+        topWord: "THE",
+        mainWord: "SPECTRUM",
+        subWord: "CURRENT AFFAIRS",
+        monthYear: "NOVEMBER 2026",
+        coverFooter: "For IBPS, SBI, RBI OTHER BANKING & INSURANCE EXAMS",
+        includeAuthorNote: true,
+        includeAnswerKey: true,
+        showEmptyInToc: false,
+        authorNote: DEFAULT_AUTHOR_NOTE,
+        uploadedFiles: [],
+        coverSlots: [
+          {
+            caption: "RBI Approves Major NBFC & Account Aggregator Reforms",
+            image: ASSETS.art1_rbi,
+            bg: "#b8dff5",
+            pos: "center"
+          },
+          {
+            caption: "India & Global Partners Advance Strategic Trade Agreements",
+            image: ASSETS.art4_fta,
+            bg: "#ffd966",
+            pos: "center"
+          },
+          {
+            caption: "India Shines in International Cricket & Multi-Sport Championships",
+            image: ASSETS.art10_iccu19,
+            bg: "#f6f28a",
+            pos: "top"
+          },
+          {
+            caption: "UNESCO & Global Heritage Recognitions Highlight Cultural Milestones",
+            image: ASSETS.art7_unesco,
+            bg: "#ffd480",
+            pos: "center"
+          }
+        ],
+        articles: [
+          {
+            id: "m_art_1",
+            chapterId: 1,
+            title: "Reserve Bank of India Approves Core Investment Company Status for Indiabulls Limited",
+            image: ASSETS.art1_rbi,
+            bullets: [
+              "The Reserve Bank of India has granted a Certificate of Registration to Indiabulls Limited to operate as a Core Investment Company (CIC) under regulatory guidelines.",
+              "A Core Investment Company is a specialized Non-Banking Financial Company (NBFC) that primarily holds investments and provides funding within its own group entities.",
+              "Under regulatory compliance frameworks, a CIC must hold at least 90 percent of its net assets in group investments or loans.",
+              "At least 60 percent of a CIC’s net assets must strictly comprise equity investments in group companies."
+            ],
+            gk: [
+              "RBI Headquarters: Mumbai; Established: 1 April 1935.",
+              "Core Investment Companies are regulated under RBI Act provisions."
+            ]
+          },
+          {
+            id: "m_art_2",
+            chapterId: 1,
+            title: "RBI Strips Paytm Payments Bank of Scheduled Bank Status",
+            image: ASSETS.art3_paytm,
+            bullets: [
+              "The Reserve Bank of India officially excluded Paytm Payments Bank Limited from the Second Schedule to the Reserve Bank of India Act, 1934.",
+              "This exclusion follows the central bank’s prior revocation of the entity’s banking licence due to persistent supervisory concerns and regulatory non-compliance.",
+              "The regulatory body highlighted that the institution conducted operations in a manner detrimental to the interests of its depositors.",
+              "While the banking entity undergoes winding up, Paytm’s digital payment mechanisms, including UPI and QR payment tools, continue standard operations."
+            ],
+            gk: [
+              "RBI Act, 1934: Governs the inclusion of scheduled banks under Section 42(6).",
+              "Paytm Payments Bank: Established in 2017 with headquarters in Noida.",
+              "Payments Bank Limits: Maximum balance cap per individual customer is ₹2 lakh."
+            ]
+          },
+          {
+            id: "m_art_3",
+            chapterId: 1,
+            title: "RBI Introduces Interoperability Among Account Aggregators and Integrates Bank Deposits with CAS",
+            image: ASSETS.art1_rbi,
+            bullets: [
+              "The Reserve Bank of India (RBI) has announced the implementation of interoperability among Non-Banking Financial Company-Account Aggregators (NBFC-AAs).",
+              "This interoperability allows customers to access and share financial information across different providers by onboarding onto a single account aggregator of their choice.",
+              "The central bank has also enabled the integration of bank deposit data into the Consolidated Account Statement (CAS) managed by SEBI-regulated depositories.",
+              "Operating on a strict consent-based architecture, these structural reforms aim to enhance customer convenience, streamline open finance, and simplify asset tracking."
+            ],
+            gk: [
+              "RBI Governor: Sanjay Malhotra.",
+              "Account Aggregators Regulated As: NBFC-AA."
+            ]
+          },
+          {
+            id: "m_art_4",
+            chapterId: 3,
+            title: "India Accelerates Free Trade Agreement Negotiations to Boost Export Competitiveness",
+            image: ASSETS.art4_fta,
+            bullets: [
+              "India has stepped up bilateral trade negotiations with key partner economies to diversify export destinations and strengthen supply chain resilience.",
+              "The discussions prioritize tariff reductions in textiles, pharmaceuticals, engineering goods, and digital services.",
+              "Officials emphasized balanced market access alongside safeguards for domestic MSMEs and agricultural producers."
+            ],
+            gk: [
+              "Ministry of Commerce and Industry: Headquartered in Udyog Bhawan, New Delhi.",
+              "Foreign Trade Policy 2023: Targets $2 trillion in combined goods and services exports by 2030."
+            ]
+          },
+          {
+            id: "m_art_5",
+            chapterId: 6,
+            title: "Rajasthan Launches Urban Heritage & Tourism Infrastructure Upgrade in Jaipur",
+            image: ASSETS.art5_jaipur,
+            bullets: [
+              "The Rajasthan State Government has rolled out an integrated urban conservation and smart-mobility corridor across Jaipur’s historic walled city.",
+              "The initiative combines heritage facade restoration, digital tourist facilitation, and clean-energy public transit links."
+            ],
+            gk: [
+              "Rajasthan Capital: Jaipur (UNESCO World Heritage City, inscribed in 2019).",
+              "State Formation Day: 30 March."
+            ]
+          },
+          {
+            id: "m_art_6",
+            chapterId: 8,
+            title: "India Expands Agrivoltaics Pilot Projects Combining Solar Power and Crop Cultivation",
+            image: ASSETS.art8_agrivoltaics,
+            bullets: [
+              "Clean energy researchers and state power utilities have scaled up agrivoltaics installations that co-locate elevated solar panels with shade-tolerant crops.",
+              "Dual land use enhances farmer income stability while generating decentralized renewable electricity for rural feeders."
+            ],
+            gk: [
+              "MNRE: Ministry of New and Renewable Energy.",
+              "National Target: 500 GW of non-fossil fuel electricity capacity by 2030."
+            ]
+          },
+          {
+            id: "m_art_7",
+            chapterId: 13,
+            title: "New Analytical Book Chronicles Evolution of Indian Broadcast Media & Public Discourse",
+            image: ASSETS.art9_tvbook,
+            bullets: [
+              "A newly published non-fiction work examines the transformation of Indian television journalism, digital newsrooms, and audience engagement over the past three decades.",
+              "The book traces regulatory milestones, satellite expansion, and the transition toward mobile-first news consumption."
+            ],
+            gk: [
+              "Prasar Bharati: India’s public service broadcaster, established in 1997.",
+              "TRAI: Telecom Regulatory Authority of India, established in 1997."
+            ]
+          },
+          {
+            id: "m_art_8",
+            chapterId: 17,
+            title: "India Clinches Major Victory in ICC Under-19 Championship Campaign",
+            image: ASSETS.art10_iccu19,
+            bullets: [
+              "India’s Under-19 cricket squad delivered a commanding all-round performance to top the tournament standings with disciplined bowling and aggressive batting.",
+              "Young batters and pace bowlers earned Player of the Match accolades across successive knockout fixtures."
+            ],
+            gk: [
+              "ICC Headquarters: Dubai, United Arab Emirates.",
+              "BCCI Headquarters: Wankhede Stadium, Mumbai."
+            ]
+          }
+        ],
+        mcqs: [
+          {
+            id: "mcq_1",
+            question: "The Union Cabinet approved a commitment of ₹10,000 crore for establishing which of the following funds?",
+            statements: [],
+            options: ["National Startup Growth Fund", "SME Growth Fund", "MSME Credit Expansion Fund", "Enterprise Development Fund", "Small Business Investment Fund"],
+            answer: "b"
+          },
+          {
+            id: "mcq_2",
+            question: "India and Japan jointly launched the Operational Manual for which mechanism in New Delhi?",
+            statements: [],
+            options: ["Paris Climate Mechanism", "Green Technology Partnership", "Joint Crediting Mechanism", "Indo-Japan Carbon Exchange", "Climate Investment Mechanism"],
+            answer: "c"
+          },
+          {
+            id: "mcq_3",
+            question: "The 2026 Nobel Prize in Physics was awarded to which scientist as the sole recipient?",
+            statements: [],
+            options: ["Karl Deisseroth", "Peter Hegemann", "Georg Nagel", "Francis Halzen", "Alain Aspect"],
+            answer: "d"
+          },
+          {
+            id: "mcq_4",
+            question: "Which authority was proposed to be created as an SPV to streamline India’s national transport network?",
+            statements: [],
+            options: ["Integrated Transport and Logistics Authority", "National Transport Coordination Authority", "National Logistics Development Authority", "Integrated Mobility Management Authority", "National Infrastructure Logistics Authority"],
+            answer: "a"
+          },
+          {
+            id: "mcq_5",
+            question: "Adani Power signed a formal shareholders agreement with which Bhutanese organisation for the 770 MW Chamkharchhu-I hydroelectric project?",
+            statements: [],
+            options: ["Bhutan Power Corporation", "Bhutan Hydropower Authority", "Druk Green Power Corporation", "Bhutan Renewable Energy Corporation", "Druk Energy Development Authority"],
+            answer: "c"
+          },
+          {
+            id: "mcq_6",
+            question: "The National Maritime Search and Rescue Exercise (SAREX-2026) is being conducted by which organisation?",
+            statements: [],
+            options: ["Indian Navy", "Indian Coast Guard", "Border Security Force", "National Disaster Response Force", "Indian Maritime Safety Authority"],
+            answer: "b"
+          },
+          {
+            id: "mcq_7",
+            question: "Under RBI guidelines, a Core Investment Company (CIC) must hold at least what percentage of its net assets in group investments or loans?",
+            statements: [],
+            options: ["60 percent", "75 percent", "80 percent", "90 percent", "95 percent"],
+            answer: "d"
+          },
+          {
+            id: "mcq_8",
+            question: "Consider the following statements:",
+            statements: [
+              "The SME Growth Fund has a proposed commitment of ₹10,000 crore and is intended to provide patient equity capital to high-potential enterprises.",
+              "The Integrated Transport and Logistics Authority is proposed to be established as a Special Purpose Vehicle.",
+              "The Joint Crediting Mechanism was jointly launched by India and Bhutan to promote low-carbon technology investments."
+            ],
+            options: ["Only 1 and 2", "Only 2 and 3", "Only 1 and 3", "All 1, 2 and 3", "Only 1"],
+            answer: "a"
+          }
+        ]
+      };
+    }
+
+    function saveMagState() {
+      try {
+        localStorage.setItem("bw_spectrum_mag_state_v1", JSON.stringify(magState));
+      } catch (e) {}
+    }
+
+    function loadMagState() {
+      try {
+        const raw = localStorage.getItem("bw_spectrum_mag_state_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.articles) && Array.isArray(parsed.coverSlots)) {
+            magState = Object.assign(createDefaultMagazineState(), parsed);
+            return;
+          }
+        }
+      } catch (e) {}
+      magState = createDefaultMagazineState();
+    }
+
+    // --- APP MODE SWITCHER (Daily CA vs Monthly Magazine) ---
+    function setAppMode(mode) {
+      appMode = mode === "daily" ? "daily" : "magazine";
+      const isMag = appMode === "magazine";
+
+      document.getElementById("dailyWorkspace").classList.toggle("hidden", isMag);
+      document.getElementById("dailyHeaderControls").classList.toggle("hidden", isMag);
+      document.getElementById("magazineWorkspace").classList.toggle("hidden", !isMag);
+      document.getElementById("magHeaderControls").classList.toggle("hidden", !isMag);
+
+      const btnD = document.getElementById("btnModeDaily");
+      const btnM = document.getElementById("btnModeMagazine");
+      if (isMag) {
+        btnM.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-orange-600 text-white shadow";
+        btnD.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white";
+        document.getElementById("studioSubTitle").textContent = "Compile Weekly CA Docs + 100 MCQs • Dynamic Cover Collage • Auto 17-Chapter TOC & A4 PDF";
+        renderMagAll();
+      } else {
+        btnD.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-sky-600 text-white shadow";
+        btnM.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white";
+        document.getElementById("studioSubTitle").textContent = "Pick any date on the Calendar • Filter by Banking/PIB/Economy Topics • Auto-build EN & HI Sub-Pointers (❖)";
+        schedulePreviewRender();
+      }
+    }
+
+    function setMagTab(tab) {
+      magTab = tab;
+      ["compile", "cover", "chapters", "mcqs"].forEach(t => {
+        const panel = document.getElementById("magPanel" + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById("magTabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (panel) panel.classList.toggle("hidden", t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange-600 text-white transition"
+            : "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition";
+        }
+      });
+      if (tab === "cover") renderMagCoverEditor();
+      if (tab === "chapters") renderMagChaptersEditor();
+      if (tab === "mcqs") renderMagMcqList();
+    }
+
+    // --- AUTO-CATEGORIZER INTO THE 17 SPECTRUM CHAPTERS ---
+    function mapToSpectrumChapter(categoryText, headlineText, bulletsText) {
+      const cat = (categoryText || "").toLowerCase().trim();
+      const full = ((categoryText || "") + " " + (headlineText || "") + " " + (bulletsText || "")).toLowerCase();
+
+      // 1. Direct match on category name first
+      for (const ch of SPECTRUM_CHAPTERS) {
+        if (cat && (cat === ch.name.toLowerCase() || cat.includes(ch.name.toLowerCase()))) {
+          return ch.id;
+        }
+      }
+      if (cat.includes("rbi")) return 1;
+      if (cat.includes("banking") || cat.includes("financ")) return 2;
+      if (cat.includes("economy") || cat.includes("business")) return 3;
+      if (cat.includes("national")) return 4;
+      if (cat.includes("international")) return 5;
+      if (cat.includes("state")) return 6;
+      if (cat.includes("defence") || cat.includes("defense")) return 7;
+      if (cat.includes("science") || cat.includes("tech")) return 8;
+      if (cat.includes("summit") || cat.includes("conference")) return 9;
+      if (cat.includes("mou") || cat.includes("agreement")) return 10;
+      if (cat.includes("report") || cat.includes("rank") || cat.includes("index")) return 11;
+      if (cat.includes("award") || cat.includes("honour") || cat.includes("prize")) return 12;
+      if (cat.includes("book") || cat.includes("author")) return 13;
+      if (cat.includes("appoint")) return 14;
+      if (cat.includes("obituar")) return 15;
+      if (cat.includes("day")) return 16;
+      if (cat.includes("sport")) return 17;
+
+      // 2. Keyword score on headline + bullets
+      let bestId = 4; // Default: National Affairs
+      let bestScore = 0;
+      const headLower = (headlineText || "").toLowerCase();
+      for (const ch of SPECTRUM_CHAPTERS) {
+        let score = 0;
+        for (const kw of ch.keys) {
+          if (headLower.includes(kw)) score += 3;
+          else if (full.includes(kw)) score += 1;
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          bestId = ch.id;
+        }
+      }
+      return bestId;
+    }
+
+    // --- MULTI-FILE WEEKLY CA UPLOAD (.docx / .pdf) ---
+    async function handleMagWeeklyFilesUpload(inputEl) {
+      const files = Array.from(inputEl.files || []);
+      inputEl.value = "";
+      if (!files.length) return;
+
+      const appendMode = document.getElementById("magChkAppendMode")?.checked !== false;
+      const dedupeMode = document.getElementById("magChkDedupe")?.checked !== false;
+
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+      modal.classList.remove("hidden");
+      titleEl.textContent = "Compiling Weekly Current Affairs Files...";
+
+      const progress = (msg, frac) => {
+        statusEl.textContent = msg;
+        barEl.style.width = Math.max(8, Math.round(frac * 100)) + "%";
+      };
+
+      try {
+        if (!appendMode) {
+          magState.articles = [];
+          magState.uploadedFiles = [];
+        }
+        const existingNormTitles = new Set(
+          magState.articles.map(a => (a.title || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60))
+        );
+
+        let totalAdded = 0;
+        let totalSkipped = 0;
+
+        for (let fi = 0; fi < files.length; fi++) {
+          const file = files[fi];
+          const baseFrac = fi / files.length;
+          progress(`Reading ${file.name} (${fi + 1}/${files.length})...`, baseFrac + 0.1 / files.length);
+
+          const ext = (file.name.split(".").pop() || "").toLowerCase();
+          if (ext === "doc") {
+            showToast(`Skipped ${file.name}: please re-save legacy .doc as .docx`);
+            continue;
+          }
+          const buffer = await file.arrayBuffer();
+          const blocks = ext === "pdf"
+            ? await readPdfBlocks(buffer, (m, f) => progress(`${file.name}: ${m}`, baseFrac + (f / files.length)))
+            : await readDocxBlocks(buffer, (m, f) => progress(`${file.name}: ${m}`, baseFrac + (f / files.length)));
+
+          const parsed = parseNewsBlocks(blocks);
+          let fileAdded = 0;
+
+          for (const item of parsed.articles) {
+            const norm = (item.title || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60);
+            if (dedupeMode && norm && existingNormTitles.has(norm)) {
+              totalSkipped++;
+              continue;
+            }
+            if (norm) existingNormTitles.add(norm);
+            const chId = mapToSpectrumChapter(item.category, item.title, (item.bullets || []).join(" "));
+            magState.articles.push({
+              id: "m_art_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+              chapterId: chId,
+              title: item.title,
+              image: item.img ? item.img.uri : "",
+              bullets: (item.bullets || []).filter(Boolean),
+              gk: (item.gk || []).filter(Boolean),
+              sourceFile: file.name
+            });
+            fileAdded++;
+            totalAdded++;
+          }
+
+          magState.uploadedFiles.push({
+            name: file.name,
+            count: fileAdded,
+            addedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+        }
+
+        // Auto-populate cover slots with freshly uploaded article images if user wants fresh ones
+        const uploadedImgs = magState.articles.filter(a => a.image).slice(0, 4);
+        if (!appendMode && uploadedImgs.length > 0) {
+          uploadedImgs.forEach((art, idx) => {
+            if (magState.coverSlots[idx]) {
+              magState.coverSlots[idx].image = art.image;
+              magState.coverSlots[idx].caption = art.title.length > 68 ? art.title.slice(0, 65) + "..." : art.title;
+            }
+          });
+        }
+
+        saveMagState();
+        renderMagAll();
+        showToast(`Compiled ${totalAdded} articles from ${files.length} file(s)` + (totalSkipped ? ` (${totalSkipped} duplicates skipped)` : ""));
+      } catch (err) {
+        console.error(err);
+        showToast("Error reading file: " + (err.message || err));
+      } finally {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function importFromDailyStudioToMag() {
+      if (!state || !Array.isArray(state.articles) || !state.articles.length) {
+        showToast("No articles found in Daily CA Studio.");
+        return;
+      }
+      const existingNorm = new Set(magState.articles.map(a => (a.title || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60)));
+      let added = 0;
+      for (const a of state.articles) {
+        const title = (a.titleEN || "").trim();
+        if (!title) continue;
+        const norm = title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 60);
+        if (existingNorm.has(norm)) continue;
+        existingNorm.add(norm);
+        const chId = mapToSpectrumChapter(a.categoryEN, title, (a.bulletsEN || []).join(" "));
+        magState.articles.push({
+          id: "m_art_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          chapterId: chId,
+          title: title,
+          image: a.image || "",
+          bullets: (a.bulletsEN || []).slice(),
+          gk: (a.staticGkEN || []).slice(),
+          sourceFile: "Daily CA Studio"
+        });
+        added++;
+      }
+      saveMagState();
+      renderMagAll();
+      showToast(`Imported ${added} English articles from Daily CA Studio.`);
+    }
+
+    function loadSampleMagazineEdition() {
+      magState = createDefaultMagazineState();
+      saveMagState();
+      renderMagAll();
+      showToast("Loaded Sample Monthly Magazine Edition (November 2026).");
+    }
+
+    function clearMagArticles() {
+      magState.articles = [];
+      magState.uploadedFiles = [];
+      saveMagState();
+      renderMagAll();
+      showToast("Cleared all magazine articles.");
+    }
+
+    // --- OBJECTIVE QUESTIONS (100 MCQs) PARSER ---
+    function parseMcqText(rawText) {
+      const text = (rawText || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      const lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+
+      const mcqs = [];
+      const answerKeyMap = {};
+      let inAnswerKeySection = false;
+      let cur = null;
+
+      const optStartRe = /^(?:\(([a-eA-E])\)|([a-eA-E])[.)])\s+(.*)$/;
+      const qStartRe = /^(?:Q\.?\s*)?(\d{1,3})\s*[.)]\s+(.*)$/i;
+      const ansInlineRe = /^(?:Ans(?:wer)?|Correct\s*Answer)\s*[:\-]?\s*\(?([a-eA-E])\)?/i;
+      const ansKeyHeaderRe = /^(?:Answer\s*Key|Answers|Solutions?)\s*:?$/i;
+
+      function pushInlineOptions(lineStr, targetMcq) {
+        // Handles multiple options on a single line: "(a) Foo  (b) Bar"
+        const parts = lineStr.split(/(?=\([a-eA-E]\)\s+)/);
+        if (parts.length > 1) {
+          for (const p of parts) {
+            const m = p.trim().match(optStartRe);
+            if (m) targetMcq.options.push(m[3].trim());
+          }
+          return true;
+        }
+        const m = lineStr.match(optStartRe);
+        if (m) {
+          targetMcq.options.push(m[3].trim());
+          return true;
+        }
+        return false;
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+
+        if (ansKeyHeaderRe.test(line)) {
+          inAnswerKeySection = true;
+          continue;
+        }
+
+        if (inAnswerKeySection) {
+          const pairs = [...line.matchAll(/(\d{1,3})\s*[.\-):]?\s*\(?([a-eA-E])\)?/g)];
+          for (const p of pairs) {
+            answerKeyMap[parseInt(p[1], 10)] = p[2].toLowerCase();
+          }
+          continue;
+        }
+
+        // Check inline Answer line
+        const am = line.match(ansInlineRe);
+        if (am && cur) {
+          cur.answer = am[1].toLowerCase();
+          continue;
+        }
+
+        // Check option line
+        if (cur && optStartRe.test(line)) {
+          pushInlineOptions(line, cur);
+          continue;
+        }
+
+        // Check numbered question vs numbered statement inside a "Consider the following statements" question
+        const qm = line.match(qStartRe);
+        if (qm) {
+          const num = parseInt(qm[1], 10);
+          const body = qm[2].trim();
+          const isStatementSubItem = cur && cur.options.length === 0 &&
+            (/consider the following|which of the following statements|statements? given below/i.test(cur.question) || cur.statements.length > 0) &&
+            num <= 5 && num === cur.statements.length + 1;
+
+          if (isStatementSubItem) {
+            cur.statements.push(body);
+            continue;
+          }
+
+          cur = {
+            id: "mcq_" + Date.now() + "_" + mcqs.length,
+            origNum: num,
+            question: body,
+            statements: [],
+            options: [],
+            answer: ""
+          };
+          mcqs.push(cur);
+          continue;
+        }
+
+        // Continuation line
+        if (cur) {
+          if (cur.options.length > 0) {
+            cur.options[cur.options.length - 1] += " " + line;
+          } else if (cur.statements.length > 0) {
+            cur.statements[cur.statements.length - 1] += " " + line;
+          } else {
+            cur.question += " " + line;
+          }
+        }
+      }
+
+      // Apply separate Answer Key if found
+      mcqs.forEach((q, idx) => {
+        if (!q.answer) {
+          const mapped = answerKeyMap[q.origNum] || answerKeyMap[idx + 1];
+          if (mapped) q.answer = mapped;
+        }
+        delete q.origNum;
+      });
+
+      return mcqs.filter(q => q.question && (q.options.length >= 2 || q.statements.length > 0));
+    }
+
+    async function handleMagMcqFileUpload(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      inputEl.value = "";
+      if (!file) return;
+
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+      modal.classList.remove("hidden");
+      titleEl.textContent = "Parsing Objective Questions (MCQs)...";
+
+      const progress = (msg, frac) => {
+        statusEl.textContent = msg;
+        barEl.style.width = Math.max(10, Math.round(frac * 100)) + "%";
+      };
+
+      try {
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        let rawText = "";
+        if (ext === "txt") {
+          rawText = await file.text();
+        } else if (ext === "pdf") {
+          const blocks = await readPdfBlocks(await file.arrayBuffer(), progress);
+          rawText = blocks.filter(b => b.text).map(b => b.text).join("\n");
+        } else {
+          const blocks = await readDocxBlocks(await file.arrayBuffer(), progress);
+          rawText = blocks.filter(b => b.text).map(b => b.text).join("\n");
+        }
+        const parsed = parseMcqText(rawText);
+        if (!parsed.length) {
+          showToast("No formatted MCQs detected. Try pasting into the MCQ box to inspect.");
+          document.getElementById("magMcqPasteBox").value = rawText.slice(0, 6000);
+        } else {
+          magState.mcqs = parsed;
+          saveMagState();
+          renderMagAll();
+          showToast(`Loaded ${parsed.length} Objective Questions from ${file.name}!`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Error reading MCQ file: " + (err.message || err));
+      } finally {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function parsePastedMagMcqs(append) {
+      const raw = document.getElementById("magMcqPasteBox").value || "";
+      const parsed = parseMcqText(raw);
+      if (!parsed.length) {
+        showToast("Could not detect numbered MCQs with (a)-(e) options in pasted text.");
+        return;
+      }
+      magState.mcqs = append ? magState.mcqs.concat(parsed) : parsed;
+      saveMagState();
+      renderMagAll();
+      showToast(`${append ? "Appended" : "Loaded"} ${parsed.length} MCQs (Total: ${magState.mcqs.length}).`);
+    }
+
+    // --- META & COVER EDITOR ---
+    function updateMagMeta(field, val) {
+      magState[field] = val;
+      if (field === "monthYear") {
+        const q = document.getElementById("magMonthYearQuick");
+        const c = document.getElementById("magCovMonthYear");
+        if (q && q.value !== val) q.value = val;
+        if (c && c.value !== val) c.value = val;
+      }
+      saveMagState();
+      scheduleMagPreviewRender();
+    }
+
+    function syncMagMetaInputs() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+      setVal("magMonthYearQuick", magState.monthYear);
+      setVal("magCovTopWord", magState.topWord);
+      setVal("magCovMainWord", magState.mainWord);
+      setVal("magCovSubWord", magState.subWord);
+      setVal("magCovMonthYear", magState.monthYear);
+      setVal("magCovFooterText", magState.coverFooter);
+      setVal("magAuthorNoteText", magState.authorNote);
+      setChk("magChkIncludeAuthorNote", magState.includeAuthorNote);
+      setChk("magChkIncludeAnswerKey", magState.includeAnswerKey);
+      setChk("magChkShowEmptyToc", magState.showEmptyInToc);
+    }
+
+    function renderMagCoverEditor() {
+      const wrap = document.getElementById("magCoverSlotsContainer");
+      if (!wrap) return;
+      const slotLabels = [
+        "Incident 1 (Left Panel • Top-Left Blue Callout)",
+        "Incident 2 (Center-Left Panel • Top-Right Yellow Callout)",
+        "Incident 3 (Center-Right Panel • Bottom-Left Pale Yellow Callout)",
+        "Incident 4 (Right Panel • Bottom-Right Amber Callout)"
+      ];
+      wrap.innerHTML = magState.coverSlots.map((slot, idx) => `
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex gap-3 items-start">
+          <div class="w-20 h-20 rounded-lg overflow-hidden bg-slate-800 border border-slate-700 flex-shrink-0 flex items-center justify-center">
+            ${slot.image ? `<img src="${escapeAttr(slot.image)}" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-slate-500">No photo</span>`}
+          </div>
+          <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-orange-300">${slotLabels[idx]}</span>
+              <select onchange="updateCoverSlot(${idx}, 'pos', this.value)" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-slate-300">
+                <option value="center" ${slot.pos === "center" ? "selected" : ""}>Crop: Center</option>
+                <option value="top" ${slot.pos === "top" ? "selected" : ""}>Crop: Top (Faces)</option>
+              </select>
+            </div>
+            <input type="text" value="${escapeAttr(slot.caption)}" oninput="updateCoverSlot(${idx}, 'caption', this.value)" placeholder="Highlight caption..." class="w-full px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-white" />
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label class="px-2 py-1 rounded text-[11px] font-semibold bg-violet-600 hover:bg-violet-500 text-white cursor-pointer">
+                📤 Upload Photo
+                <input type="file" accept="image/*" class="hidden" onchange="uploadCoverSlotImage(${idx}, this)" />
+              </label>
+              <button onclick="openMagImagePicker(uri => updateCoverSlot(${idx}, 'image', uri))" class="px-2 py-1 rounded text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">
+                🖼 Pick from Articles / Gallery
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateCoverSlot(idx, field, val) {
+      if (!magState.coverSlots[idx]) return;
+      magState.coverSlots[idx][field] = val;
+      saveMagState();
+      if (field === "image") renderMagCoverEditor();
+      scheduleMagPreviewRender();
+    }
+
+    function uploadCoverSlotImage(idx, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      inputEl.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        updateCoverSlot(idx, "image", reader.result);
+        showToast(`Updated Cover Incident ${idx + 1} photo.`);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // --- IMAGE PICKER MODAL (Uploaded Article Photos + Built-in Gallery) ---
+    function openMagImagePicker(onSelect) {
+      magPickerCallback = onSelect;
+      const grid = document.getElementById("magImagePickerGrid");
+      const items = [];
+      const seen = new Set();
+
+      // 1. Photos from current magazine articles
+      magState.articles.forEach((a, i) => {
+        if (a.image && !seen.has(a.image)) {
+          seen.add(a.image);
+          items.push({ label: `Article: ${a.title.slice(0, 38)}`, uri: a.image });
+        }
+      });
+      // 2. Built-in gallery assets
+      const builtin = [
+        ["RBI Building", ASSETS.art1_rbi],
+        ["Paytm Payments Bank", ASSETS.art3_paytm],
+        ["Trade / FTA", ASSETS.art4_fta],
+        ["Jaipur Heritage", ASSETS.art5_jaipur],
+        ["Defence / Naval", ASSETS.art6_shamonda],
+        ["UNESCO Heritage", ASSETS.art7_unesco],
+        ["Agrivoltaics / Solar", ASSETS.art8_agrivoltaics],
+        ["Media / Book", ASSETS.art9_tvbook],
+        ["ICC U19 Sports", ASSETS.art10_iccu19]
+      ];
+      builtin.forEach(([label, uri]) => {
+        if (uri && !seen.has(uri)) {
+          seen.add(uri);
+          items.push({ label, uri });
+        }
+      });
+
+      grid.innerHTML = items.map((it, idx) => `
+        <button onclick="selectMagPickerImage(${idx})" class="group bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-orange-500 rounded-xl overflow-hidden text-left transition flex flex-col">
+          <div class="h-24 w-full bg-slate-950 overflow-hidden">
+            <img src="${escapeAttr(it.uri)}" class="w-full h-full object-cover group-hover:scale-105 transition" />
+          </div>
+          <div class="p-1.5 text-[10px] text-slate-200 font-semibold truncate">${escapeHtml(it.label)}</div>
+        </button>
+      `).join("");
+      window.__magPickerItems = items;
+      document.getElementById("magImagePickerModal").classList.remove("hidden");
+    }
+
+    function selectMagPickerImage(idx) {
+      const it = window.__magPickerItems && window.__magPickerItems[idx];
+      if (it && magPickerCallback) magPickerCallback(it.uri);
+      closeMagImagePicker();
+    }
+
+    function closeMagImagePicker() {
+      document.getElementById("magImagePickerModal").classList.add("hidden");
+      magPickerCallback = null;
+    }
+
+    // --- CHAPTERS & ARTICLES EDITOR ---
+    function renderMagChaptersEditor() {
+      const pills = document.getElementById("magChapterPills");
+      const editor = document.getElementById("magChapterArticlesEditor");
+      if (!pills || !editor) return;
+
+      const counts = {};
+      magState.articles.forEach(a => { counts[a.chapterId] = (counts[a.chapterId] || 0) + 1; });
+
+      pills.innerHTML = SPECTRUM_CHAPTERS.map(ch => {
+        const c = counts[ch.id] || 0;
+        const active = ch.id === magActiveChapterId;
+        return `
+          <button onclick="selectMagChapter(${ch.id})" class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${active ? "bg-orange-600 text-white border-orange-500" : (c > 0 ? "bg-slate-800 text-slate-100 border-slate-700 hover:border-orange-500/50" : "bg-slate-950 text-slate-500 border-slate-800 hover:text-slate-300")}">
+            <span class="font-mono text-[10px]">${String(ch.id).padStart(2, "0")}.</span>
+            <span>${escapeHtml(ch.name)}</span>
+            <span class="px-1.5 rounded-full text-[10px] ${active ? "bg-white/20 text-white" : (c > 0 ? "bg-orange-500/20 text-orange-300" : "bg-slate-800 text-slate-500")}">${c}</span>
+          </button>
+        `;
+      }).join("");
+
+      const chObj = SPECTRUM_CHAPTERS.find(c => c.id === magActiveChapterId) || SPECTRUM_CHAPTERS[0];
+      const chArts = magState.articles.filter(a => a.chapterId === magActiveChapterId);
+
+      if (!chArts.length) {
+        editor.innerHTML = `
+          <div class="text-center py-8 text-slate-400 text-xs">
+            <p class="font-bold text-slate-300 mb-1">Chapter ${chObj.id}: ${escapeHtml(chObj.name)}</p>
+            <p class="mb-3">No articles in this chapter yet. Upload weekly CA files or add one manually.</p>
+            <button onclick="addNewMagArticle()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold text-xs">＋ Add Article to ${escapeHtml(chObj.name)}</button>
+          </div>
+        `;
+        return;
+      }
+
+      editor.innerHTML = chArts.map((art, idx) => `
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-orange-400">Article #${idx + 1}</span>
+            <div class="flex items-center gap-1.5">
+              <select onchange="updateMagArticleField('${art.id}', 'chapterId', parseInt(this.value, 10))" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-slate-200">
+                ${SPECTRUM_CHAPTERS.map(c => `<option value="${c.id}" ${c.id === art.chapterId ? "selected" : ""}>${String(c.id).padStart(2, "0")}. ${escapeHtml(c.name)}</option>`).join("")}
+              </select>
+              <button onclick="deleteMagArticle('${art.id}')" class="px-2 py-0.5 rounded bg-red-950/70 hover:bg-red-800 text-red-300 text-[10px] font-bold">✕</button>
+            </div>
+          </div>
+
+          <input type="text" value="${escapeAttr(art.title)}" oninput="updateMagArticleField('${art.id}', 'title', this.value)" placeholder="Article Headline..." class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs font-bold text-white" />
+
+          <div class="flex items-center gap-2">
+            ${art.image ? `<img src="${escapeAttr(art.image)}" class="w-14 h-10 object-cover rounded border border-slate-700" />` : `<div class="w-14 h-10 rounded bg-slate-800 border border-slate-700 flex items-center justify-center text-[9px] text-slate-500">No Img</div>`}
+            <label class="px-2 py-1 rounded text-[10px] font-semibold bg-violet-600 hover:bg-violet-500 text-white cursor-pointer">
+              📤 Upload
+              <input type="file" accept="image/*" class="hidden" onchange="uploadMagArticleImg('${art.id}', this)" />
+            </label>
+            <button onclick="openMagImagePicker(uri => updateMagArticleField('${art.id}', 'image', uri))" class="px-2 py-1 rounded text-[10px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">🖼 Gallery</button>
+            ${art.image ? `<button onclick="updateMagArticleField('${art.id}', 'image', '')" class="px-2 py-1 rounded text-[10px] text-red-300 hover:bg-slate-800">Remove</button>` : ""}
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 mb-0.5">News Bullet Points (1 per line)</label>
+            <textarea rows="4" oninput="updateMagArticleLines('${art.id}', 'bullets', this.value)" class="w-full p-2 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">${escapeHtml((art.bullets || []).join("\n"))}</textarea>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-teal-400 mb-0.5">Static GK Facts (1 per line — text before ':' is bolded)</label>
+            <textarea rows="2" oninput="updateMagArticleLines('${art.id}', 'gk', this.value)" class="w-full p-2 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">${escapeHtml((art.gk || []).join("\n"))}</textarea>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectMagChapter(id) {
+      magActiveChapterId = id;
+      renderMagChaptersEditor();
+    }
+
+    function addNewMagArticle() {
+      magState.articles.push({
+        id: "m_art_" + Date.now(),
+        chapterId: magActiveChapterId,
+        title: "New Current Affairs Headline",
+        image: "",
+        bullets: ["Enter key exam-oriented pointer here."],
+        gk: ["Key Fact: Add Static GK detail here."]
+      });
+      saveMagState();
+      renderMagAll();
+    }
+
+    function updateMagArticleField(id, field, val) {
+      const a = magState.articles.find(x => x.id === id);
+      if (!a) return;
+      a[field] = val;
+      saveMagState();
+      if (field === "chapterId" || field === "image") renderMagChaptersEditor();
+      scheduleMagPreviewRender();
+    }
+
+    function updateMagArticleLines(id, field, raw) {
+      const a = magState.articles.find(x => x.id === id);
+      if (!a) return;
+      a[field] = raw.split("\n").map(s => s.trim()).filter(Boolean);
+      saveMagState();
+      scheduleMagPreviewRender();
+    }
+
+    function uploadMagArticleImg(id, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      inputEl.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => updateMagArticleField(id, "image", reader.result);
+      reader.readAsDataURL(file);
+    }
+
+    function deleteMagArticle(id) {
+      magState.articles = magState.articles.filter(x => x.id !== id);
+      saveMagState();
+      renderMagAll();
+    }
+
+    // --- MCQs EDITOR ---
+    function renderMagMcqList() {
+      const wrap = document.getElementById("magMcqEditorList");
+      const stats = document.getElementById("magMcqStatsText");
+      if (!wrap) return;
+      const qFilter = (document.getElementById("magMcqSearch")?.value || "").toLowerCase().trim();
+      const withAns = magState.mcqs.filter(q => q.answer).length;
+      if (stats) stats.textContent = `${magState.mcqs.length} total • ${withAns} with answers`;
+
+      const filtered = magState.mcqs
+        .map((q, idx) => ({ q, idx }))
+        .filter(({ q }) => !qFilter || q.question.toLowerCase().includes(qFilter) || q.options.some(o => o.toLowerCase().includes(qFilter)));
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No MCQs yet. Upload a .docx/.pdf/.txt file or paste 100 objective questions in Tab 1.</div>`;
+        return;
+      }
+
+      // Show up to 120 editable items smoothly
+      wrap.innerHTML = filtered.map(({ q, idx }) => `
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-sky-400">Q${idx + 1}.</span>
+            <div class="flex items-center gap-1.5">
+              <label class="text-[10px] text-slate-400">Ans:</label>
+              <select onchange="updateMagMcq(${idx}, 'answer', this.value)" class="bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                <option value="">None</option>
+                ${["a","b","c","d","e"].map(l => `<option value="${l}" ${q.answer === l ? "selected" : ""}>(${l})</option>`).join("")}
+              </select>
+              <button onclick="deleteMagMcq(${idx})" class="px-1.5 py-0.5 rounded bg-red-950/70 hover:bg-red-800 text-red-300 text-[10px] font-bold">✕</button>
+            </div>
+          </div>
+          <textarea rows="2" oninput="updateMagMcq(${idx}, 'question', this.value)" class="w-full p-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-white">${escapeHtml(q.question)}</textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+            ${[0,1,2,3,4].map(oi => `
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] italic text-slate-400 w-5">(${String.fromCharCode(97 + oi)})</span>
+                <input type="text" value="${escapeAttr(q.options[oi] || "")}" oninput="updateMagMcqOpt(${idx}, ${oi}, this.value)" placeholder="Option ${String.fromCharCode(97 + oi)}" class="flex-1 px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] text-slate-200" />
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addNewMagMcq() {
+      magState.mcqs.push({
+        id: "mcq_" + Date.now(),
+        question: "Enter objective question stem here?",
+        statements: [],
+        options: ["Option A", "Option B", "Option C", "Option D", "Option E"],
+        answer: "a"
+      });
+      saveMagState();
+      renderMagAll();
+    }
+
+    function updateMagMcq(idx, field, val) {
+      if (!magState.mcqs[idx]) return;
+      magState.mcqs[idx][field] = val;
+      saveMagState();
+      scheduleMagPreviewRender();
+    }
+
+    function updateMagMcqOpt(idx, optIdx, val) {
+      if (!magState.mcqs[idx]) return;
+      while (magState.mcqs[idx].options.length <= optIdx) magState.mcqs[idx].options.push("");
+      magState.mcqs[idx].options[optIdx] = val;
+      // trim trailing empty options beyond 4
+      while (magState.mcqs[idx].options.length > 4 && !magState.mcqs[idx].options[magState.mcqs[idx].options.length - 1].trim()) {
+        magState.mcqs[idx].options.pop();
+      }
+      saveMagState();
+      scheduleMagPreviewRender();
+    }
+
+    function deleteMagMcq(idx) {
+      magState.mcqs.splice(idx, 1);
+      saveMagState();
+      renderMagAll();
+    }
+
+    function clearMagMcqs() {
+      magState.mcqs = [];
+      saveMagState();
+      renderMagAll();
+      showToast("Cleared all MCQs.");
+    }
+
+    // =========================================================================
+    // PIXEL-ACCURATE MONTHLY MAGAZINE PAGE BUILDERS
+    // =========================================================================
+    function formatGkBulletHTML(text) {
+      const idx = text.indexOf(":");
+      if (idx > 0 && idx < 48) {
+        return `<strong>${escapeHtml(text.slice(0, idx + 1))}</strong>${escapeHtml(text.slice(idx + 1))}`;
+      }
+      return escapeHtml(text);
+    }
+
+    function formatFooterMonthLabel(monthYear) {
+      const s = (monthYear || "November 2026").trim();
+      return s.split(/\s+/).map(w => w ? (w[0].toUpperCase() + w.slice(1).toLowerCase()) : "").join(" ");
+    }
+
+    function buildMagCoverPageHTML() {
+      const slots = magState.coverSlots || [];
+      const s0 = slots[0] || { caption: "", image: "", bg: "#b8dff5", pos: "center" };
+      const s1 = slots[1] || { caption: "", image: "", bg: "#ffd966", pos: "center" };
+      const s2 = slots[2] || { caption: "", image: "", bg: "#f6f28a", pos: "center" };
+      const s3 = slots[3] || { caption: "", image: "", bg: "#ffd480", pos: "center" };
+
+      const imgPreserve = s => s.pos === "top" ? "xMidYMin slice" : "xMidYMid slice";
+
+      return `
+        <div class="mag-page mag-cover-page" data-section="Cover Page">
+          <!-- Low-Poly Faceted Royal Blue Background + Top-Left Orange/Navy Swoosh + Curved 4-Photo Wave Collage + Dotted Leader Lines -->
+          <svg class="mag-cover-bg-svg" viewBox="0 0 794 1123" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="covBlueBase" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1d6eb0"/>
+                <stop offset="55%" stop-color="#1a63a0"/>
+                <stop offset="100%" stop-color="#144f84"/>
+              </linearGradient>
+              <!-- Master S-Wave Strip Clip -->
+              <clipPath id="covWavePanel0">
+                <path d="M 0,654 Q 65,616 112,605 L 188,832 Q 95,866 0,938 Z"/>
+              </clipPath>
+              <clipPath id="covWavePanel1">
+                <path d="M 112,605 Q 250,578 395,595 L 462,812 Q 305,802 188,832 Z"/>
+              </clipPath>
+              <clipPath id="covWavePanel2">
+                <path d="M 395,595 Q 520,602 612,580 L 686,796 Q 585,816 462,812 Z"/>
+              </clipPath>
+              <clipPath id="covWavePanel3">
+                <path d="M 612,580 Q 715,556 794,500 L 794,772 Q 745,786 686,796 Z"/>
+              </clipPath>
+            </defs>
+
+            <!-- Base Gradient -->
+            <rect width="794" height="1123" fill="url(#covBlueBase)"/>
+            <!-- Subtle Low-Poly Facets -->
+            <polygon points="0,0 410,0 260,320 0,250" fill="#2178be" opacity="0.38"/>
+            <polygon points="410,0 794,0 640,260 260,320" fill="#1b68a8" opacity="0.42"/>
+            <polygon points="794,0 794,390 640,260" fill="#257bc0" opacity="0.32"/>
+            <polygon points="0,250 260,320 340,560 0,590" fill="#155992" opacity="0.45"/>
+            <polygon points="260,320 640,260 510,550 340,560" fill="#2377bc" opacity="0.35"/>
+            <polygon points="640,260 794,390 794,540 510,550" fill="#165a94" opacity="0.4"/>
+            <polygon points="0,910 310,830 430,1047 0,1047" fill="#1963a0" opacity="0.48"/>
+            <polygon points="310,830 794,775 794,1047 430,1047" fill="#1e6fb2" opacity="0.35"/>
+
+            <!-- Top-Left Dark Navy Outer Curve -->
+            <path d="M 0,0 L 245,0 C 330,105 340,250 265,335 C 195,412 85,375 0,265 Z" fill="#0d436b"/>
+            <!-- Top-Left Orange Inner Swoosh -->
+            <path d="M 0,0 L 210,0 C 295,88 320,210 250,290 C 185,362 85,318 0,212 Z" fill="#e65100"/>
+
+            <!-- 4 Clipped Incident Photos inside S-Wave -->
+            <g clip-path="url(#covWavePanel0)">
+              <rect x="0" y="590" width="200" height="360" fill="#0f2942"/>
+              ${s0.image ? `<image href="${escapeAttr(s0.image)}" x="-10" y="598" width="215" height="342" preserveAspectRatio="${imgPreserve(s0)}"/>` : ""}
+            </g>
+            <g clip-path="url(#covWavePanel1)">
+              <rect x="108" y="575" width="360" height="270" fill="#102a44"/>
+              ${s1.image ? `<image href="${escapeAttr(s1.image)}" x="108" y="578" width="358" height="258" preserveAspectRatio="${imgPreserve(s1)}"/>` : ""}
+            </g>
+            <g clip-path="url(#covWavePanel2)">
+              <rect x="390" y="575" width="305" height="250" fill="#162e47"/>
+              ${s2.image ? `<image href="${escapeAttr(s2.image)}" x="392" y="578" width="298" height="240" preserveAspectRatio="${imgPreserve(s2)}"/>` : ""}
+            </g>
+            <g clip-path="url(#covWavePanel3)">
+              <rect x="608" y="495" width="190" height="310" fill="#0d253b"/>
+              ${s3.image ? `<image href="${escapeAttr(s3.image)}" x="610" y="498" width="186" height="302" preserveAspectRatio="${imgPreserve(s3)}"/>` : ""}
+            </g>
+
+            <!-- Diagonal Panel Dividers -->
+            <line x1="112" y1="605" x2="188" y2="832" stroke="#ffe600" stroke-width="3.5"/>
+            <line x1="395" y1="595" x2="462" y2="812" stroke="#ffe600" stroke-width="3.5"/>
+            <line x1="612" y1="580" x2="686" y2="796" stroke="#ffe600" stroke-width="3.5"/>
+
+            <!-- Top & Bottom Thick Yellow Wave Borders -->
+            <path d="M -4,655 Q 160,572 395,595 T 798,498" fill="none" stroke="#ffe600" stroke-width="6"/>
+            <path d="M -4,938 Q 160,810 462,812 T 798,771" fill="none" stroke="#ffe600" stroke-width="6"/>
+
+            <!-- Dotted Yellow Leader Lines + Terminal Dots for 4 Callouts -->
+            <!-- Leader 1 (Top-Left to Panel 1) -->
+            <path d="M 92,436 L 42,436 L 42,630" fill="none" stroke="#ffe600" stroke-width="2.2" stroke-dasharray="4,5"/>
+            <circle cx="92" cy="436" r="4" fill="#ffe600"/>
+            <!-- Leader 2 (Top-Center to Panel 2) -->
+            <path d="M 332,502 L 280,502 L 280,588" fill="none" stroke="#ffe600" stroke-width="2.2" stroke-dasharray="4,5"/>
+            <circle cx="332" cy="502" r="4" fill="#ffe600"/>
+            <!-- Leader 3 (Bottom-Left to Panel 3) -->
+            <path d="M 412,914 L 570,914 L 570,812" fill="none" stroke="#ffe600" stroke-width="2.2" stroke-dasharray="4,5"/>
+            <circle cx="412" cy="914" r="4" fill="#ffe600"/>
+            <!-- Leader 4 (Bottom-Right to Panel 4) -->
+            <path d="M 638,958 L 730,958 L 730,786" fill="none" stroke="#ffe600" stroke-width="2.2" stroke-dasharray="4,5"/>
+            <circle cx="638" cy="958" r="4" fill="#ffe600"/>
+          </svg>
+
+          <!-- Top-Left Circular PW Banking Wallah Badge -->
+          <div class="mag-cover-badge">
+            <img src="${ASSETS.bwLogo}" alt="PW Logo"/>
+            <div class="mag-cover-badge-text">
+              <span>BANKING</span>
+              <span>WALLAH</span>
+            </div>
+          </div>
+
+          <!-- Top-Right Title Stack -->
+          <div class="mag-cover-title-block">
+            <div class="mag-cover-the">${escapeHtml(magState.topWord || "THE")}</div>
+            <div class="mag-cover-spectrum">${escapeHtml(magState.mainWord || "SPECTRUM")}</div>
+            <div class="mag-cover-ca">${escapeHtml(magState.subWord || "CURRENT AFFAIRS")}</div>
+            <div class="mag-cover-month-wrap">
+              <div class="mag-cover-month-rule"></div>
+              <div class="mag-cover-month-pill">${escapeHtml(magState.monthYear || "NOVEMBER 2026")}</div>
+            </div>
+          </div>
+
+          <!-- 4 Callout Boxes -->
+          ${s0.caption ? `<div class="mag-cover-callout" style="top:418px; left:104px; background:${s0.bg || '#b8dff5'};">${escapeHtml(s0.caption)}</div>` : ""}
+          ${s1.caption ? `<div class="mag-cover-callout" style="top:476px; left:344px; max-width:340px; background:${s1.bg || '#ffd966'};">${escapeHtml(s1.caption)}</div>` : ""}
+          ${s2.caption ? `<div class="mag-cover-callout" style="top:890px; left:204px; max-width:200px; background:${s2.bg || '#f6f28a'};">${escapeHtml(s2.caption)}</div>` : ""}
+          ${s3.caption ? `<div class="mag-cover-callout" style="top:936px; left:402px; max-width:228px; background:${s3.bg || '#ffd480'};">${escapeHtml(s3.caption)}</div>` : ""}
+
+          <!-- Bottom Orange Exam Footer -->
+          <div class="mag-cover-footer">${escapeHtml(magState.coverFooter || "For IBPS, SBI, RBI OTHER BANKING & INSURANCE EXAMS")}</div>
+        </div>
+      `;
+    }
+
+    function buildMagAuthorNotePageHTML() {
+      const paras = (magState.authorNote || DEFAULT_AUTHOR_NOTE).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      return `
+        <div class="mag-page mag-cream-page" data-section="Author's Note">
+          <div class="mag-author-pill">Author’s Note</div>
+          <div class="mag-author-sheet">
+            ${paras.map(p => `<p>${escapeHtml(p)}</p>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMagTocPageHTML(tocEntries) {
+      return `
+        <div class="mag-page mag-cream-page" data-section="Contents (TOC)">
+          <div class="mag-toc-top-navy"></div>
+          <div class="mag-toc-white-band"></div>
+          <div class="mag-toc-oval">
+            <div class="mag-toc-oval-title">CONTENTS</div>
+          </div>
+          <div class="mag-toc-list">
+            ${tocEntries.map(e => `
+              <div class="mag-toc-row">
+                ${e.num ? `<span class="mag-toc-num">${escapeHtml(e.num)}</span>` : ""}
+                <span class="mag-toc-title">${escapeHtml(e.title)}</span>
+                <span class="mag-toc-dots"></span>
+                <span class="mag-toc-pg">${escapeHtml(String(e.page))}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMagChapterHeaderHTML(chapterNum, chapterName) {
+      return `
+        <div class="mag-chap-header">
+          <svg viewBox="0 0 794 168" width="794" height="168" style="position:absolute;inset:0;z-index:1;">
+            <defs>
+              <linearGradient id="chapOrangeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f58220"/>
+                <stop offset="100%" stop-color="#e85d1a"/>
+              </linearGradient>
+              <linearGradient id="chapNavyGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#19639c"/>
+                <stop offset="100%" stop-color="#0f3c60"/>
+              </linearGradient>
+            </defs>
+            <!-- Top Navy Bar with Left Curve -->
+            <path d="M 0,0 L 794,0 L 794,28 L 88,28 C 30,28 12,58 10,118 L 0,132 Z" fill="url(#chapNavyGrad)"/>
+            <!-- Dark Navy Pill Bar Left of Orange Tab -->
+            <path d="M 332,162 C 332,145 344,142 362,142 L 545,142 L 545,162 Z" fill="url(#chapNavyGrad)"/>
+            <!-- Right Sweeping Orange Chapter Tab -->
+            <path d="M 520,162 C 520,90 562,40 645,40 L 794,40 L 794,162 Z" fill="url(#chapOrangeGrad)"/>
+          </svg>
+          <div class="mag-chap-title-text">${escapeHtml(chapterName)}</div>
+          <div class="mag-chap-badge-wrap">
+            <span class="mag-chap-word">Chapter</span>
+            <span class="mag-chap-number">${chapterNum}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMagFooterHTML(pageNum, isChapterOpener) {
+      const monthLabel = formatFooterMonthLabel(magState.monthYear);
+      if (isChapterOpener) {
+        return `
+          <div class="mag-footer-wrap">
+            <svg viewBox="0 0 794 82" width="794" height="82" style="position:absolute;inset:0;">
+              <defs>
+                <linearGradient id="opFootOrange" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f58220"/>
+                  <stop offset="100%" stop-color="#eb691c"/>
+                </linearGradient>
+              </defs>
+              <path d="M 0,62 L 665,62 C 718,62 728,38 740,18 C 750,2 770,0 794,0 L 794,82 L 0,82 Z" fill="url(#opFootOrange)"/>
+            </svg>
+          </div>
+        `;
+      }
+
+      const isEven = (pageNum % 2 === 0);
+      if (isEven) {
+        return `
+          <div class="mag-footer-wrap">
+            <svg viewBox="0 0 794 82" width="794" height="82" style="position:absolute;inset:0;">
+              <path d="M 0,0 C 28,0 44,14 58,36 C 72,56 96,64 135,64 L 794,64 L 794,82 L 0,82 Z" fill="#f58220"/>
+              <path d="M 74,40 L 580,40 C 605,40 618,48 625,64 L 74,64 Z" fill="#12456b"/>
+            </svg>
+            <div class="mag-footer-pg-circle left">${pageNum}</div>
+            <div class="mag-footer-brand right">
+              <span class="mag-footer-ca">CURRENT AFFAIRS</span>
+              <span class="mag-footer-sep">|</span>
+              <span class="mag-footer-month">${escapeHtml(monthLabel)}</span>
+              <img src="${ASSETS.bwLogo}" class="mag-footer-pw" alt="PW"/>
+            </div>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="mag-footer-wrap">
+            <svg viewBox="0 0 794 82" width="794" height="82" style="position:absolute;inset:0;">
+              <path d="M 794,0 C 766,0 750,14 736,36 C 722,56 698,64 659,64 L 0,64 L 0,82 L 794,82 Z" fill="#f58220"/>
+              <path d="M 720,40 L 214,40 C 189,40 176,48 169,64 L 720,64 Z" fill="#12456b"/>
+            </svg>
+            <div class="mag-footer-brand left">
+              <img src="${ASSETS.bwLogo}" class="mag-footer-pw" alt="PW"/>
+              <span class="mag-footer-ca">CURRENT AFFAIRS</span>
+              <span class="mag-footer-sep">|</span>
+              <span class="mag-footer-month">${escapeHtml(monthLabel)}</span>
+            </div>
+            <div class="mag-footer-pg-circle right">${pageNum}</div>
+          </div>
+        `;
+      }
+    }
+
+    // --- DOM-MEASURED 2-COLUMN PAGINATION ENGINE ---
+    function measureMagHtmlHeight(htmlStr) {
+      const box = document.getElementById("magMeasureCol");
+      if (!box) return 40;
+      box.innerHTML = htmlStr;
+      return Math.ceil(box.getBoundingClientRect().height);
+    }
+
+    function buildArticleAtoms(art) {
+      const atoms = [];
+      // Keep Headline + Image (or Headline + first bullet if no image) together to prevent orphan headlines
+      const headHtml = `<div class="mag-art-headline">${escapeHtml(art.title || "")}</div>`;
+      if (art.image) {
+        atoms.push({
+          html: headHtml + `<div class="mag-art-img-wrap"><img class="mag-art-img" src="${escapeAttr(art.image)}" /></div>`,
+          approxImg: true
+        });
+      } else if (art.bullets && art.bullets.length) {
+        atoms.push({
+          html: headHtml + `<div class="mag-bullet-row"><span class="mag-bullet-dot">•</span><span class="mag-bullet-text">${escapeHtml(art.bullets[0])}</span></div>`
+        });
+      } else {
+        atoms.push({ html: headHtml });
+      }
+
+      const startIdx = (!art.image && art.bullets && art.bullets.length) ? 1 : 0;
+      for (let i = startIdx; i < (art.bullets || []).length; i++) {
+        atoms.push({
+          html: `<div class="mag-bullet-row"><span class="mag-bullet-dot">•</span><span class="mag-bullet-text">${escapeHtml(art.bullets[i])}</span></div>`
+        });
+      }
+
+      if (art.gk && art.gk.length) {
+        // Pair Static GK heading with first GK bullet
+        atoms.push({
+          html: `<div class="mag-gk-heading">Static GK Facts</div><div class="mag-bullet-row"><span class="mag-bullet-dot">•</span><span class="mag-bullet-text">${formatGkBulletHTML(art.gk[0])}</span></div>`
+        });
+        for (let i = 1; i < art.gk.length; i++) {
+          atoms.push({
+            html: `<div class="mag-bullet-row"><span class="mag-bullet-dot">•</span><span class="mag-bullet-text">${formatGkBulletHTML(art.gk[i])}</span></div>`
+          });
+        }
+      }
+
+      atoms.push({ html: `<div class="mag-art-spacer"></div>`, isSpacer: true });
+      return atoms;
+    }
+
+    function buildMcqAtomHTML(mcq, num) {
+      const maxOptLen = Math.max(0, ...(mcq.options || []).map(o => (o || "").length));
+      const useTwoColOpts = (mcq.options || []).length >= 4 && maxOptLen <= 21;
+      const stmtsHtml = (mcq.statements && mcq.statements.length)
+        ? `<div class="mag-mcq-stmts">${mcq.statements.map((s, i) => `<div class="mag-mcq-stmt-row"><span>${i + 1}.</span><span>${escapeHtml(s)}</span></div>`).join("")}</div>`
+        : "";
+      const optsHtml = (mcq.options || []).filter(Boolean).map((o, i) => `
+        <div class="mag-mcq-opt">
+          <span class="mag-mcq-opt-lbl">(${String.fromCharCode(97 + i)})</span>
+          <span>${escapeHtml(o)}</span>
+        </div>
+      `).join("");
+
+      return `
+        <div class="mag-mcq-item">
+          <div class="mag-mcq-stem-row">
+            <span class="mag-mcq-num">${num}.</span>
+            <span class="mag-mcq-stem">${escapeHtml(mcq.question || "")}</span>
+          </div>
+          ${stmtsHtml}
+          <div class="mag-mcq-opts ${useTwoColOpts ? "two-col" : ""}">${optsHtml}</div>
+        </div>
+      `;
+    }
+
+    function paginateTwoColumnAtoms(atoms, firstPageHeight, nextPageHeight) {
+      const pages = [];
+      let curPage = { col1: [], col2: [], maxH: firstPageHeight };
+      let activeCol = 1;
+      let curH = 0;
+
+      for (const atom of atoms) {
+        if (atom.isSpacer && curH === 0) continue; // Don't start a column with empty spacer
+        let h = measureMagHtmlHeight(atom.html);
+        // Safeguard image height if image hasn't decoded synchronously in measure box
+        if (atom.approxImg && h < 130) h = 195;
+
+        if (curH > 0 && curH + h > curPage.maxH) {
+          if (activeCol === 1) {
+            activeCol = 2;
+            curH = 0;
+          } else {
+            pages.push(curPage);
+            curPage = { col1: [], col2: [], maxH: nextPageHeight };
+            activeCol = 1;
+            curH = 0;
+          }
+          if (atom.isSpacer) continue;
+        }
+        (activeCol === 1 ? curPage.col1 : curPage.col2).push(atom.html);
+        curH += h;
+      }
+
+      if (curPage.col1.length || curPage.col2.length) {
+        pages.push(curPage);
+      }
+      return pages;
+    }
+
+    function buildAllMagazinePages() {
+      const contentPages = [];
+      const tocEntries = [];
+      let pageNum = 1;
+
+      // 1. Paginate each of the 17 Chapters
+      for (const ch of SPECTRUM_CHAPTERS) {
+        const chArts = magState.articles.filter(a => a.chapterId === ch.id);
+        if (!chArts.length) {
+          if (magState.showEmptyInToc) {
+            tocEntries.push({ num: String(ch.id).padStart(2, "0") + ".", title: ch.name, page: "—" });
+          }
+          continue;
+        }
+
+        const startPage = pageNum;
+        tocEntries.push({ num: String(ch.id).padStart(2, "0") + ".", title: ch.name, page: startPage });
+
+        const atoms = [];
+        chArts.forEach(a => atoms.push(...buildArticleAtoms(a)));
+
+        // Chapter Opener: header=168px, footer=82px, top gap=20px => usable height = 835px
+        // Subsequent Page: top=54px, footer=82px => usable height = 965px
+        const chPages = paginateTwoColumnAtoms(atoms, 835, 965);
+
+        chPages.forEach((p, idx) => {
+          const isOpener = (idx === 0);
+          const topPx = isOpener ? 186 : 54;
+          const heightPx = isOpener ? 842 : 972;
+          const html = `
+            <div class="mag-page" data-section="Ch ${ch.id}: ${escapeAttr(ch.name)}" data-page-num="${pageNum}">
+              ${isOpener ? buildMagChapterHeaderHTML(ch.id, ch.name) : ""}
+              <div class="mag-two-col-divider" style="top:${topPx}px; height:${heightPx}px;"></div>
+              <div class="mag-two-col" style="top:${topPx}px; height:${heightPx}px;">
+                <div class="mag-col">${p.col1.join("")}</div>
+                <div class="mag-col">${p.col2.join("")}</div>
+              </div>
+              ${buildMagFooterHTML(pageNum, isOpener)}
+            </div>
+          `;
+          contentPages.push({ html, label: isOpener ? `Ch ${ch.id}: ${ch.name} (p.${pageNum})` : `Ch ${ch.id} cont. (p.${pageNum})` });
+          pageNum++;
+        });
+      }
+
+      // 2. Paginate Practice Questions (MCQs)
+      if (magState.mcqs && magState.mcqs.length) {
+        const pqStartPage = pageNum;
+        tocEntries.push({ num: "", title: "Practice Questions", page: pqStartPage });
+
+        const mcqAtoms = magState.mcqs.map((q, idx) => ({ html: buildMcqAtomHTML(q, idx + 1) }));
+        // First PQ page has header (~145px), subsequent pages start at 54px
+        const pqPages = paginateTwoColumnAtoms(mcqAtoms, 868, 965);
+
+        pqPages.forEach((p, idx) => {
+          const isFirst = (idx === 0);
+          const topPx = isFirst ? 156 : 54;
+          const heightPx = isFirst ? 874 : 972;
+          const pqHeader = isFirst ? `
+            <div class="mag-pq-header">
+              <div class="mag-pq-title">Practice Questions</div>
+              <div class="mag-pq-bars">
+                <div class="mag-pq-bar-navy"></div>
+                <div class="mag-pq-bar-orange"></div>
+              </div>
+            </div>
+          ` : "";
+
+          const html = `
+            <div class="mag-page" data-section="Practice Questions" data-page-num="${pageNum}">
+              ${pqHeader}
+              <div class="mag-two-col-divider" style="top:${topPx}px; height:${heightPx}px;"></div>
+              <div class="mag-two-col" style="top:${topPx}px; height:${heightPx}px;">
+                <div class="mag-col">${p.col1.join("")}</div>
+                <div class="mag-col">${p.col2.join("")}</div>
+              </div>
+              ${buildMagFooterHTML(pageNum, false)}
+            </div>
+          `;
+          contentPages.push({ html, label: isFirst ? `Practice Questions (p.${pageNum})` : `Practice Questions cont. (p.${pageNum})` });
+          pageNum++;
+        });
+
+        // 3. Optional Answer Key Page(s) if any MCQ has an answer
+        const answered = magState.mcqs.some(q => q.answer);
+        if (magState.includeAnswerKey && answered) {
+          tocEntries.push({ num: "", title: "Answer Key", page: pageNum });
+          const perPage = 100;
+          for (let start = 0; start < magState.mcqs.length; start += perPage) {
+            const slice = magState.mcqs.slice(start, start + perPage);
+            const html = `
+              <div class="mag-page" data-section="Answer Key" data-page-num="${pageNum}">
+                <div class="mag-pq-header" style="padding-bottom:6px;">
+                  <div class="mag-pq-title" style="font-size:38px;">Answer Key</div>
+                  <div class="mag-pq-bars">
+                    <div class="mag-pq-bar-navy"></div>
+                    <div class="mag-pq-bar-orange"></div>
+                  </div>
+                </div>
+                <div class="mag-ans-grid">
+                  ${slice.map((q, i) => `
+                    <div class="mag-ans-cell">
+                      <span class="mag-ans-q">${start + i + 1}.</span>
+                      <span class="mag-ans-a">${q.answer ? "(" + escapeHtml(q.answer) + ")" : "—"}</span>
+                    </div>
+                  `).join("")}
+                </div>
+                ${buildMagFooterHTML(pageNum, false)}
+              </div>
+            `;
+            contentPages.push({ html, label: `Answer Key (p.${pageNum})` });
+            pageNum++;
+          }
+        }
+      }
+
+      // Assemble complete magazine: Cover -> Author's Note -> TOC -> Content Pages
+      const allPages = [];
+      allPages.push({ html: buildMagCoverPageHTML(), label: "Cover Page (The Spectrum)" });
+      if (magState.includeAuthorNote) {
+        allPages.push({ html: buildMagAuthorNotePageHTML(), label: "Author’s Note" });
+      }
+      allPages.push({ html: buildMagTocPageHTML(tocEntries), label: "Contents (TOC)" });
+      allPages.push(...contentPages);
+
+      return allPages;
+    }
+
+    // --- LIVE PREVIEW RENDER & NAVIGATION ---
+    function scheduleMagPreviewRender() {
+      clearTimeout(magRenderTimer);
+      magRenderTimer = setTimeout(renderMagPreview, 120);
+    }
+
+    function renderMagPreview() {
+      const container = document.getElementById("magVisiblePagesContainer");
+      if (!container || !magState) return;
+      const pages = buildAllMagazinePages();
+      container.innerHTML = pages.map((p, idx) => `<div id="magPageAnchor_${idx}">${p.html}</div>`).join("");
+
+      const badge = document.getElementById("magPageCountBadge");
+      if (badge) badge.textContent = `${pages.length} Pages`;
+
+      const sel = document.getElementById("magJumpSelect");
+      if (sel) {
+        sel.innerHTML = pages.map((p, idx) => `<option value="${idx}">${idx + 1}. ${escapeHtml(p.label)}</option>`).join("");
+      }
+      applyMagZoom();
+    }
+
+    function jumpToMagPage(idx) {
+      const el = document.getElementById("magPageAnchor_" + idx);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function adjustMagZoom(delta) {
+      magZoom = Math.min(1.15, Math.max(0.32, +(magZoom + delta).toFixed(2)));
+      applyMagZoom();
+    }
+
+    function resetMagZoom() {
+      const vp = document.getElementById("magPreviewViewport");
+      if (vp) {
+        const avail = vp.clientWidth - 40;
+        magZoom = Math.min(0.85, Math.max(0.36, +(avail / 794).toFixed(2)));
+      } else {
+        magZoom = 0.62;
+      }
+      applyMagZoom();
+    }
+
+    function applyMagZoom() {
+      const wrap = document.getElementById("magPreviewScaleWrapper");
+      const lbl = document.getElementById("magZoomLabel");
+      if (wrap) wrap.style.transform = `scale(${magZoom})`;
+      if (lbl) lbl.textContent = Math.round(magZoom * 100) + "%";
+    }
+
+    function renderMagUploadedFilesList() {
+      const el = document.getElementById("magUploadedFilesList");
+      if (!el) return;
+      if (!magState.uploadedFiles || !magState.uploadedFiles.length) {
+        el.innerHTML = `<div class="text-[11px] text-slate-500 italic">No weekly files uploaded yet — showing Sample Edition articles (or upload your .docx/.pdf files above).</div>`;
+        return;
+      }
+      el.innerHTML = magState.uploadedFiles.map((f, i) => `
+        <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
+          <span class="text-slate-200 truncate">📄 ${escapeHtml(f.name)}</span>
+          <span class="text-[10px] font-bold text-emerald-300 whitespace-nowrap ml-2">+${f.count} articles (${f.addedAt})</span>
+        </div>
+      `).join("");
+    }
+
+    function renderMagAll() {
+      if (!magState) loadMagState();
+      syncMagMetaInputs();
+      const artCount = magState.articles.length;
+      const mcqCount = magState.mcqs.length;
+      const setTxt = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+      setTxt("magTabArticleCount", String(artCount));
+      setTxt("magTabMcqCount", String(mcqCount));
+      setTxt("magTotalArticlesBadge", `${artCount} Articles`);
+      setTxt("magMcqCountBadge", `${mcqCount} MCQs`);
+      renderMagUploadedFilesList();
+      if (magTab === "cover") renderMagCoverEditor();
+      if (magTab === "chapters") renderMagChaptersEditor();
+      if (magTab === "mcqs") renderMagMcqList();
+      renderMagPreview();
+    }
+
+    // --- VECTOR-SHARP PRINT / SAVE AS PDF ---
+    function printMonthlyMagazine() {
+      const printBox = document.getElementById("magPrintContainer");
+      const pages = buildAllMagazinePages();
+      printBox.innerHTML = pages.map(p => p.html).join("");
+      window.print();
+    }
+
+    // --- HIGH-RES A4 PDF EXPORT (html2canvas + jsPDF) ---
+    async function exportMonthlyMagazinePDF() {
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+      const stage = document.getElementById("pdfOffscreenStage");
+
+      modal.classList.remove("hidden");
+      titleEl.textContent = "Generating Monthly Magazine A4 PDF...";
+      statusEl.textContent = "Preparing pages...";
+      barEl.style.width = "5%";
+
+      try {
+        const pages = buildAllMagazinePages();
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+        // Use scale 1.75 for very large magazines (>35 pages) to avoid browser canvas memory limits, 2.0 otherwise
+        const renderScale = pages.length > 35 ? 1.6 : 2.0;
+
+        for (let i = 0; i < pages.length; i++) {
+          statusEl.textContent = `Rendering Page ${i + 1} of ${pages.length} (${pages[i].label})...`;
+          barEl.style.width = Math.round(((i + 0.5) / pages.length) * 100) + "%";
+
+          stage.innerHTML = pages[i].html;
+          const pageEl = stage.firstElementChild;
+
+          // Wait for any images on this page to settle
+          await new Promise(r => setTimeout(r, 40));
+
+          const canvas = await window.html2canvas(pageEl, {
+            scale: renderScale,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff",
+            width: 794,
+            height: 1123,
+            windowWidth: 794,
+            windowHeight: 1123
+          });
+
+          const imgData = canvas.toDataURL("image/jpeg", 0.90);
+          if (i > 0) pdf.addPage("a4", "portrait");
+          pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+        }
+
+        const slug = (magState.monthYear || "Monthly").replace(/[^a-zA-Z0-9]+/g, "_");
+        const filename = `The_Spectrum_Current_Affairs_${slug}_EN.pdf`;
+        pdf.save(filename);
+        showToast(`Downloaded ${filename} (${pages.length} pages)!`);
+      } catch (err) {
+        console.error(err);
+        showToast("PDF export failed: " + (err.message || err) + ". Tip: Use 'Print / Save PDF' for 70+ page magazines.");
+      } finally {
+        stage.innerHTML = "";
+        modal.classList.add("hidden");
+      }
+    }
+
+    // Hook into initStudioApp so Monthly Magazine initializes automatically
+    const _origInitStudioApp = initStudioApp;
+    initStudioApp = function() {
+      _origInitStudioApp();
+      loadMagState();
+      setAppMode("magazine");
+      setTimeout(resetMagZoom, 150);
     };
 
     if (document.readyState === "loading") {
