@@ -2599,7 +2599,7 @@
       showToast("Filtered to Core Banking, RBI, SEBI & Economy topics");
     }
 
-    function onDateMatchModeChange(mode) {
+    function onDateMatchModeChange(mode, skipSearch) {
       dateMatchMode = mode === "prev_day" ? "prev_day" : "exact";
       const hint = document.getElementById("dateMatchModeHint");
       const targetNewsIso = dateMatchMode === "prev_day"
@@ -2610,7 +2610,7 @@
           ? `Morning Digest Mode: ${formatHumanDate(selectedCalendarIsoDate)} PDF cover will load strictly ${formatHumanDate(targetNewsIso)} news.`
           : `Strict Mode: ${formatHumanDate(selectedCalendarIsoDate)} PDF contains ONLY news that occurred on ${formatHumanDate(selectedCalendarIsoDate)}.`;
       }
-      searchNewsForSelectedDateAndTopics("mode_change");
+      if (!skipSearch) searchNewsForSelectedDateAndTopics("mode_change");
     }
 
     function onCalendarDatePick(isoDate, autoSearch) {
@@ -2628,7 +2628,7 @@
 
       updateQuickDatePillsUI();
       renderVisualCalendarGrid();
-      onDateMatchModeChange(dateMatchMode);
+      onDateMatchModeChange(dateMatchMode, true);
 
       if (autoSearch) {
         searchNewsForSelectedDateAndTopics("calendar");
@@ -2700,6 +2700,33 @@
       const ms = Date.parse(v);
       return isNaN(ms) ? "" : new Date(ms + 330 * 60000).toISOString().slice(0, 10);
     }
+
+    // fetch that gives up instead of hanging on a dead service
+    async function fetchWithTimeout(url, ms) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), ms);
+      try { return await fetch(url, { signal: ctl.signal }); }
+      finally { clearTimeout(timer); }
+    }
+
+    // GDELT accepts one request every 5 seconds: space calls out and retry once
+    let lastGdeltCall = 0;
+    async function fetchGdelt(url, isStale) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const wait = lastGdeltCall + 6000 - Date.now();
+        if (wait > 0) await new Promise(r => setTimeout(r, wait));
+        if (isStale()) return null;
+        lastGdeltCall = Date.now();
+        try {
+          const res = await fetchWithTimeout(url, 20000);
+          if (res.ok) return await res.json(); // a limit notice is plain text and throws here
+        } catch (e) {
+          console.warn("GDELT attempt failed:", e);
+        }
+      }
+      return null;
+    }
+    const GDELT_TERMS = { RBI: '"Reserve Bank"', MoU: "memorandum" };
 
     // Leave the current draft untouched and say plainly that nothing was found
     function showNoNews(humanDate, reason) {
@@ -2843,6 +2870,11 @@
       }
 
       const seq = ++searchSeq;
+      const todayIst = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+      if (targetNewsIso > todayIst) {
+        showNoNews(humanDate, "This date has not arrived yet.");
+        return;
+      }
       const activeTopicsList = EXAM_TOPICS.filter(t => selectedTopics.has(t.key));
       const customKw = (document.getElementById("inpCustomTopics")?.value || "").trim();
       const terms = customKw
@@ -2868,7 +2900,7 @@
 
       // Attempt 1: rss2json CORS bridge
       try {
-        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`);
+        const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, 8000);
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.items)) {
@@ -2887,7 +2919,7 @@
       // Attempt 2: AllOrigins XML parser fallback
       if (rawItems.length === 0) {
         try {
-          const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`);
+          const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`, 8000);
           if (res.ok) {
             const data = await res.json();
             if (data && data.contents) {
@@ -2910,13 +2942,13 @@
         try {
           const start = prevIso.replace(/-/g, "") + "183000";
           const end = targetNewsIso.replace(/-/g, "") + "182959";
-          const q = (terms.length > 1 ? `(${topicQueryTerms})` : topicQueryTerms) + " sourcecountry:IN sourcelang:english";
+          const gTerms = terms.map(t => GDELT_TERMS[t] || t);
+          const q = (gTerms.length > 1 ? `(${gTerms.join(" OR ")})` : gTerms[0]) + " sourcecountry:IN sourcelang:english";
           const gdeltUrl = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(q)}&mode=artlist&maxrecords=25&format=json&STARTDATETIME=${start}&ENDDATETIME=${end}`;
-          const res = await fetch(gdeltUrl);
-          if (res.ok) {
-            const data = await res.json();
+          const data = await fetchGdelt(gdeltUrl, () => seq !== searchSeq);
+          if (data) {
             feedReached = true;
-            if (data && Array.isArray(data.articles)) {
+            if (Array.isArray(data.articles)) {
               rawItems = usable(data.articles.map(a => ({
                 title: a.title || "",
                 description: "",
@@ -2933,7 +2965,7 @@
       if (rawItems.length === 0) {
         showNoNews(humanDate, feedReached
           ? "The news feeds returned nothing published on this date for your topics."
-          : "None of the news feeds could be reached. Check the connection and try again.");
+          : "The free news services are busy or down. Wait a minute and try once, or use Upload News File.");
         return;
       }
 
