@@ -5964,16 +5964,22 @@
       const mcqs = [];
       const answerKeyMap = {};
       let inAnswerKeySection = false;
+      let inSolutionsSection = false;
       let cur = null;
 
-      const optStartRe = /^(?:\(([a-eA-E])\)|([a-eA-E])[.)])\s+(.*)$/;
-      const qStartRe = /^(?:Q\.?\s*)?(\d{1,3})\s*[.)]\s+(.*)$/i;
+      // Supports optional spaces after numbering/option labels (handles Word tabs collapsed by mammoth)
+      const optStartRe = /^(?:\(([a-eA-E])\)|([a-eA-E])[.)])\s*(.+)$/;
+      const qStartRe = /^(?:Q\.?\s*)?(\d{1,3})\s*[.)]\s*(.+)$/i;
+      const romanStmtRe = /^([IVX]{1,4})\s*[.)]\s+(.+)$/;
       const ansInlineRe = /^(?:Ans(?:wer)?|Correct\s*Answer)\s*[:\-]?\s*\(?([a-eA-E])\)?/i;
-      const ansKeyHeaderRe = /^(?:Answer\s*Key|Answers|Solutions?)\s*:?$/i;
+      const ansKeyHeaderRe = /^(?:Answer\s*Key|Answers|Key)\s*:?$/i;
+      const solStartRe = /^(?:\d{1,3}\s*[.)]\s*)?(?:Text\s*Solution|Explanation|Detailed\s*Solutions?)\s*:?/i;
+      const singleAnsPairRe = /^(?:Q\.?\s*)?(\d{1,3})\s*[.\-):]\s*\(?([a-eA-E])\)?$/;
+      const multiAnsLineRe = /^(?:\s*(?:Q\.?\s*)?\d{1,3}\s*[.\-):]\s*\(?[a-eA-E]\)?\s*[,;]?\s*){2,}$/;
 
       function pushInlineOptions(lineStr, targetMcq) {
-        const parts = lineStr.split(/(?=\([a-eA-E]\)\s+)/);
-        if (parts.length > 1) {
+        const parts = lineStr.split(/(?=\([a-eA-E]\)\s*)/);
+        if (parts.length > 1 && parts.every(p => !p.trim() || optStartRe.test(p.trim()))) {
           for (const p of parts) {
             const m = p.trim().match(optStartRe);
             if (m) targetMcq.options.push(m[3].trim());
@@ -5991,14 +5997,45 @@
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
 
+        // Stop adding to MCQs once Text Solution / Explanations section begins
+        if (mcqs.length >= 5 && solStartRe.test(line)) {
+          inSolutionsSection = true;
+          inAnswerKeySection = false;
+          continue;
+        }
+        if (inSolutionsSection) {
+          // Still capture any explicit answer key if placed after solutions
+          if (ansKeyHeaderRe.test(line)) { inAnswerKeySection = true; inSolutionsSection = false; }
+          continue;
+        }
+
         if (ansKeyHeaderRe.test(line)) {
+          inAnswerKeySection = true;
+          continue;
+        }
+
+        // Auto-detect answer key lines even WITHOUT an "Answer Key" header (e.g. "1. (B)" or "1.(B)" or "1. (B) 2. (C)")
+        const singleM = line.match(singleAnsPairRe);
+        if (singleM && (inAnswerKeySection || mcqs.length >= 2)) {
+          answerKeyMap[parseInt(singleM[1], 10)] = singleM[2].toLowerCase();
+          inAnswerKeySection = true;
+          continue;
+        }
+        if (multiAnsLineRe.test(line)) {
+          const pairs = [...line.matchAll(/(\d{1,3})\s*[.\-):]\s*\(?([a-eA-E])\)?/g)];
+          for (const p of pairs) answerKeyMap[parseInt(p[1], 10)] = p[2].toLowerCase();
           inAnswerKeySection = true;
           continue;
         }
 
         if (inAnswerKeySection) {
           const pairs = [...line.matchAll(/(\d{1,3})\s*[.\-):]?\s*\(?([a-eA-E])\)?/g)];
-          for (const p of pairs) answerKeyMap[parseInt(p[1], 10)] = p[2].toLowerCase();
+          if (pairs.length) {
+            for (const p of pairs) answerKeyMap[parseInt(p[1], 10)] = p[2].toLowerCase();
+            continue;
+          }
+          // If non-answer text appears (like Text Solution), stop answer key mode
+          if (solStartRe.test(line)) { inSolutionsSection = true; inAnswerKeySection = false; continue; }
           continue;
         }
 
@@ -6010,6 +6047,13 @@
 
         if (cur && optStartRe.test(line)) {
           pushInlineOptions(line, cur);
+          continue;
+        }
+
+        // Roman numeral statements (I. / II. / III.) inside statement-based MCQs
+        const rm = cur && cur.options.length === 0 ? line.match(romanStmtRe) : null;
+        if (rm && (/consider the following|which of the following statements|statements? given below/i.test(cur.question) || cur.statements.length > 0)) {
+          cur.statements.push(rm[2].trim());
           continue;
         }
 
@@ -6039,9 +6083,17 @@
         }
 
         if (cur) {
-          if (cur.options.length > 0) cur.options[cur.options.length - 1] += " " + line;
-          else if (cur.statements.length > 0) cur.statements[cur.statements.length - 1] += " " + line;
-          else cur.question += " " + line;
+          if (cur.options.length > 0) {
+            cur.options[cur.options.length - 1] += " " + line;
+          } else if (cur.statements.length > 0) {
+            if (/^which of the statements given above/i.test(line)) {
+              cur.question += " " + line;
+            } else {
+              cur.statements[cur.statements.length - 1] += " " + line;
+            }
+          } else {
+            cur.question += " " + line;
+          }
         }
       }
 
