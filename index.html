@@ -876,6 +876,179 @@
       }
     }
 
+  
+    /* ======================================================================
+       DAILY CA MCQ GENERATOR & BANKING_DPP A4 PDF STYLES
+       ====================================================================== */
+    .dpp-page {
+      width: 794px;
+      height: 1123px;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+      color: #111827;
+      font-family: 'Tinos', 'Times New Roman', Times, serif;
+      padding: 46px 40px 56px 40px;
+      display: flex;
+      flex-direction: column;
+    }
+    .dpp-page.dpp-lang-hi {
+      font-family: 'Noto Sans Devanagari', 'Tinos', Arial, sans-serif;
+    }
+    .dpp-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 310px;
+      height: 310px;
+      border-radius: 9999px;
+      border: 14px solid rgba(15, 23, 42, 0.045);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 138px;
+      font-weight: 700;
+      color: rgba(15, 23, 42, 0.045);
+      pointer-events: none;
+      z-index: 0;
+      user-select: none;
+    }
+    .dpp-header {
+      text-align: center;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .dpp-header-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 0.01em;
+    }
+    .dpp-header-sub {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .dpp-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+    .dpp-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dpp-q-block {
+      font-size: 12.2px;
+      line-height: 1.42;
+      color: #111827;
+      break-inside: avoid;
+    }
+    .dpp-q-stem {
+      font-weight: 400;
+      margin-bottom: 4px;
+    }
+    .dpp-q-num {
+      font-weight: 700;
+      color: #0f172a;
+      margin-right: 4px;
+    }
+    .dpp-q-stmts {
+      margin: 4px 0 5px 10px;
+      font-size: 11.8px;
+      line-height: 1.38;
+    }
+    .dpp-q-opt {
+      margin-left: 8px;
+      font-size: 11.8px;
+      line-height: 1.36;
+    }
+    .dpp-section-title {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 4px 0 14px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .dpp-ans-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 44px;
+      max-width: 480px;
+      margin: 12px auto 0 auto;
+      position: relative;
+      z-index: 2;
+      font-size: 13.5px;
+    }
+    .dpp-ans-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed #e2e8f0;
+      padding: 4px 10px;
+    }
+    .dpp-sol-block {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+    .dpp-sol-head {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+    .dpp-sol-ul {
+      margin: 2px 0 4px 14px;
+      padding: 0;
+      list-style-type: disc;
+    }
+    .dpp-sol-ul li {
+      margin-bottom: 2px;
+    }
+    .dpp-sol-gk-head {
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 3px;
+      margin-bottom: 2px;
+    }
+    .dpp-footer {
+      position: absolute;
+      left: 40px;
+      right: 40px;
+      bottom: 22px;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #2563eb;
+      z-index: 2;
+    }
+    .dpp-footer-links {
+      display: flex;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .dpp-footer-page {
+      color: #475569;
+      font-weight: 600;
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -999,6 +1172,9 @@
           </button>
           <button id="tabBtnSettings" onclick="setEditorTab('settings')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
             4. Header &amp; Links
+          </button>
+          <button id="tabBtnMcqs" onclick="setEditorTab('mcqs')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 transition flex items-center gap-1 border border-amber-500/30 bg-amber-500/10">
+            <span>📝 5. Daily MCQs (<span id="dailyMcqCountBadge">0</span>)</span>
           </button>
         </div>
 
@@ -1252,6 +1428,71 @@
           </div>
         </div>
       </div>
+
+      <!-- TAB 5: AUTO DAILY MCQS GENERATOR (10-15 BANKING DPP QUESTIONS + WORD .DOC & PDF) -->
+      <div id="editorPanelMcqs" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-3 max-h-[calc(100vh-155px)] overflow-y-auto">
+        <div class="bg-gradient-to-r from-amber-950/70 to-indigo-950/70 border border-amber-500/40 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold">Banking DPP Auto-Builder</span>
+              <h2 class="text-xs sm:text-sm font-bold text-white">Auto Daily MCQs (10–15 Unique Questions)</h2>
+            </div>
+            <span id="dailyMcqStatusBadge" class="text-[11px] font-bold text-emerald-300">Ready</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Uploaded Daily CA <code class="text-amber-300">.docx/.pdf</code> ya current news articles se automatically <strong>10–15 unique Banking exam MCQs</strong> (5 options A–E, Statement-based Mains Qs, Answer Key, Text Solution &amp; Static GK) generate karein aur directly <strong>Word (.doc)</strong> ya <strong>Banking_DPP PDF</strong> mein download karein.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <label class="text-[11px] font-semibold text-slate-300">Target Qs:</label>
+            <select id="selDailyMcqCount" onchange="dailyMcqTargetCount = parseInt(this.value, 10) || 12;" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+              <option value="10">10 Unique MCQs</option>
+              <option value="12" selected>12 Unique MCQs (Recommended)</option>
+              <option value="15">15 Unique MCQs</option>
+            </select>
+            <button id="btnGenerateDailyMcqs" onclick="generateDailyMcqsFromCurrentArticles(false)" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs font-bold shadow transition">
+              ⚡ Generate / Regenerate MCQs
+            </button>
+            <button id="btnTranslateDailyMcqsHI" onclick="translateDailyMcqsToHindi()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              🌐 Translate MCQs to Hindi
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 border-t border-slate-800/80">
+            <button id="btnDownloadDailyMcqDocEN" onclick="exportDailyMcqsWordDoc('en')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition text-center">
+              📄 Word (.doc) EN
+            </button>
+            <button id="btnDownloadDailyMcqDocHI" onclick="exportDailyMcqsWordDoc('hi')" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition text-center">
+              📄 Word (.doc) HI
+            </button>
+            <button id="btnDownloadDailyMcqPdfEN" onclick="exportDailyMcqsDppPdf('en')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition text-center">
+              ⬇ DPP PDF (EN)
+            </button>
+            <button id="btnDownloadDailyMcqPdfHI" onclick="exportDailyMcqsDppPdf('hi')" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold transition text-center">
+              ⬇ DPP PDF (HI)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1.5">
+              <button onclick="addBlankDailyMcq()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-semibold border border-slate-700">
+                + Add Custom MCQ
+              </button>
+              <button onclick="sendDailyMcqsToMonthlyMagazine()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-orange-300 text-[11px] font-semibold border border-orange-500/40">
+                ↗ Send to Monthly Magazine
+              </button>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] text-slate-400">View/Edit:</span>
+              <button id="btnDailyMcqViewEN" onclick="setDailyMcqEditLang('en')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">EN</button>
+              <button id="btnDailyMcqViewHI" onclick="setDailyMcqEditLang('hi')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">HI</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="dailyMcqsEditorList" class="flex flex-col gap-2.5"></div>
+      </div>
+
 
     </section>
 
@@ -4923,7 +5164,8 @@
         activeArticleIndex = 0;
         syncMetaInputsFromState();
         renderAll();
-        showToast(`Loaded ${state.articles.length} articles from ${file.name}`);
+        generateDailyMcqsFromCurrentArticles(true);
+        showToast(`Loaded ${state.articles.length} articles & auto-generated ${dailyMcqs.length} Banking MCQs! Open Tab 5 to download .doc / PDF.`);
       } catch (err) {
         modal.classList.add("hidden");
         showToast("Could not convert the file: " + (err && err.message ? err.message : err));
@@ -7615,6 +7857,1278 @@
       loadMagState();
       setAppMode("magazine");
       setTimeout(resetMagZoom, 150);
+    };
+
+
+    // =========================================================================
+    // DAILY CA AUTO-MCQ GENERATOR (10-15 UNIQUE BANKING DPP MCQS + .DOC + PDF)
+    // =========================================================================
+    let dailyMcqs = [];
+    let dailyMcqTargetCount = 12;
+    let dailyMcqEditLang = "en";
+
+    const MCQ_POOLS = {
+      psuBanks: [
+        "State Bank of India (SBI)", "Bank of Baroda", "Punjab National Bank",
+        "Canara Bank", "Union Bank of India", "Bank of Maharashtra",
+        "Indian Bank", "Central Bank of India", "Indian Overseas Bank",
+        "Bank of India", "UCO Bank", "Punjab & Sind Bank"
+      ],
+      privateBanks: [
+        "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank",
+        "IndusInd Bank", "Yes Bank", "Federal Bank", "IDFC FIRST Bank",
+        "Bandhan Bank", "RBL Bank", "South Indian Bank"
+      ],
+      regulators: [
+        "Reserve Bank of India (RBI)", "SEBI", "IFSCA", "IRDAI", "PFRDA", "NABARD", "SIDBI", "NPCI"
+      ],
+      states: [
+        "Maharashtra", "Gujarat", "Karnataka", "Tamil Nadu", "Kerala", "Manipur",
+        "Assam", "Uttar Pradesh", "Madhya Pradesh", "Rajasthan", "Odisha",
+        "Andhra Pradesh", "Telangana", "West Bengal", "Bihar", "Goa", "Punjab"
+      ],
+      cities: [
+        "New Delhi", "Mumbai", "Pune", "Bengaluru", "Hyderabad", "Chennai",
+        "Kolkata", "Gandhinagar", "Ahmedabad", "Lucknow", "Jaipur", "Bhopal", "Imphal"
+      ],
+      ministries: [
+        "Ministry of Finance", "Ministry of Textiles", "Ministry of Commerce and Industry",
+        "Ministry of Culture", "Ministry of Home Affairs", "Ministry of Defence",
+        "Ministry of Electronics and Information Technology", "Ministry of Ports, Shipping and Waterways",
+        "Ministry of Environment, Forest and Climate Change", "Ministry of Petroleum and Natural Gas"
+      ],
+      psus: [
+        "ONGC", "NTPC", "Indian Oil Corporation (IOCL)", "Bharat Petroleum (BPCL)",
+        "GAIL (India)", "Coal India", "BHEL", "Power Grid Corporation", "SAIL", "HAL"
+      ],
+      f1Drivers: [
+        "Max Verstappen", "Lewis Hamilton", "Charles Leclerc", "Lando Norris",
+        "Oscar Piastri", "George Russell", "Carlos Sainz", "Fernando Alonso"
+      ],
+      cricketers: [
+        "Rohit Sharma", "Virat Kohli", "Shubman Gill", "Jasprit Bumrah",
+        "Suryakumar Yadav", "Smriti Mandhana", "Hardik Pandya", "KL Rahul"
+      ],
+      executives: [
+        "Sunil Kumar", "Arun Kumar Singh", "Sanjay Malhotra", "Tuhin Kanta Pandey",
+        "Challa Sreenivasulu Setty", "Rajesh Verma", "Vikram Dev Dutt", "Anil Kumar Lahoti",
+        "Debadatta Chand", "Ashok Chandra", "Nidhu Saxena"
+      ],
+      mints: [
+        "India Government Mint, Hyderabad", "India Government Mint, Mumbai",
+        "India Government Mint, Kolkata", "India Government Mint, Noida",
+        "Security Paper Mill, Narmadapuram"
+      ]
+    };
+
+    function _mcqNorm(s) {
+      return (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function _mcqClean(s) {
+      return (s || "").replace(/^[\s❖•\-–—*●○▪►]+\s*/, "").replace(/\s+/g, " ").trim();
+    }
+
+    function _pickDistractors(correct, pool, count, seed) {
+      const normCorrect = _mcqNorm(correct);
+      const filtered = pool.filter(item => {
+        const n = _mcqNorm(item);
+        return n && n !== normCorrect && !n.includes(normCorrect) && !normCorrect.includes(n);
+      });
+      // Deterministic Fisher-Yates using seed
+      const arr = filtered.slice();
+      let s = (seed * 9301 + 49297) % 233280;
+      for (let i = arr.length - 1; i > 0; i--) {
+        s = (s * 9301 + 49297) % 233280;
+        const j = s % (i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr.slice(0, count);
+    }
+
+    function _buildOptionsWithAnswer(correct, distractors, seed) {
+      const unique = [correct];
+      for (const d of distractors) {
+        if (d && !unique.some(u => _mcqNorm(u) === _mcqNorm(d))) unique.push(d);
+        if (unique.length >= 5) break;
+      }
+      while (unique.length < 5) unique.push("None of the above");
+      const targetPos = Math.abs(seed) % 5; // spread evenly across A, B, C, D, E
+      const others = unique.slice(1);
+      const finalOpts = [];
+      let oi = 0;
+      for (let i = 0; i < 5; i++) {
+        if (i === targetPos) finalOpts.push(correct);
+        else finalOpts.push(others[oi++]);
+      }
+      const letters = ["A", "B", "C", "D", "E"];
+      return { options: finalOpts, answer: letters[targetPos] };
+    }
+
+    function _generateNumericDistractors(rawAmount) {
+      const m = rawAmount.match(/^([^\d]*)(\d+(?:,\d+)*(?:\.\d+)?)(.*)$/);
+      if (!m) return [];
+      const prefix = m[1] || "";
+      const numStr = m[2].replace(/,/g, "");
+      const suffix = m[3] || "";
+      const val = parseFloat(numStr);
+      if (!isFinite(val) || val <= 0) return [];
+      const hasComma = m[2].includes(",");
+      const decimals = (numStr.split(".")[1] || "").length;
+
+      function fmt(n) {
+        let out = decimals > 0 ? n.toFixed(decimals) : String(Math.round(n));
+        if (hasComma && decimals === 0) {
+          out = Math.round(n).toLocaleString(prefix.includes("$") ? "en-US" : "en-IN");
+        }
+        return `${prefix}${out}${suffix}`.replace(/\s+/g, " ").trim();
+      }
+
+      let cands = [];
+      if (val >= 1900 && val <= 2035 && !prefix.trim() && !suffix.trim()) {
+        cands = [val - 4, val - 2, val + 1, val + 3].map(v => String(Math.round(v)));
+      } else if (val <= 10) {
+        cands = [val * 0.6, val * 0.8, val * 1.25, val * 1.5].map(v => Math.max(1, Math.round(v * 2) / 2)).map(fmt);
+      } else if (val <= 50) {
+        const steps = [-10, -5, 5, 10, 15].map(d => val + d).filter(v => v > 0);
+        cands = steps.map(fmt);
+      } else if (val <= 200) {
+        const steps = [-50, -25, 25, 50, 75].map(d => val + d).filter(v => v > 0);
+        cands = steps.map(fmt);
+      } else {
+        const mults = [0.5, 0.75, 1.25, 1.5, 2.0];
+        cands = mults.map(k => {
+          let v = val * k;
+          if (val >= 1000) v = Math.round(v / 500) * 500;
+          else if (val >= 100) v = Math.round(v / 25) * 25;
+          return fmt(v);
+        });
+      }
+      return [...new Set(cands)].filter(c => _mcqNorm(c) !== _mcqNorm(rawAmount)).slice(0, 4);
+    }
+
+    function _tweakStatementToFalse(stmt) {
+      // 1. Flip vote counts like 177–65 -> 165–77
+      let m = stmt.match(/\b(\d{2,3})\s*[–\-]\s*(\d{2,3})\b/);
+      if (m) {
+        const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+        const fake = `${Math.max(10, a - 12)}–${b + 12}`;
+        return {
+          falseStmt: stmt.replace(m[0], fake),
+          reason: `The actual figure is ${m[0]} (not ${fake}).`
+        };
+      }
+      // 2. Flip percentage like 33% or 0.33% or 50%
+      m = stmt.match(/\b(\d+(?:\.\d+)?)\s*(%|percent|per cent)\b/i);
+      if (m) {
+        const v = parseFloat(m[1]);
+        const nv = v < 5 ? (v + 1.15).toFixed(2) : String(v >= 50 ? v - 15 : v + 12);
+        const fake = `${nv}${m[2] === "%" ? "%" : " " + m[2]}`;
+        return {
+          falseStmt: stmt.replace(m[0], fake),
+          reason: `The actual figure is ${m[0]} (not ${fake}).`
+        };
+      }
+      // 3. Flip rupee / dollar amount
+      m = stmt.match(/(?:₹|Rs\.?\s*|\$)\s*\d+(?:,\d+)*(?:\.\d+)?(?:\s*(?:lakh\s+crore|crore|lakh|million|billion|thousand))?/i);
+      if (m) {
+        const alts = _generateNumericDistractors(m[0]);
+        if (alts.length) {
+          return {
+            falseStmt: stmt.replace(m[0], alts[0]),
+            reason: `The correct amount is ${m[0]} (not ${alts[0]}).`
+          };
+        }
+      }
+      // 4. Flip a year (1947-2030)
+      m = stmt.match(/\b(19[5-9]\d|20[0-2]\d)\b/);
+      if (m) {
+        const y = parseInt(m[1], 10);
+        const ny = String(y >= 2025 ? y - 2 : y + 3);
+        return {
+          falseStmt: stmt.replace(m[0], ny),
+          reason: `The correct year is ${m[1]} (not ${ny}).`
+        };
+      }
+      // 5. Flip ordinal / count number
+      m = stmt.match(/\b(\d+(?:,\d+)*)\s*(grams?|mm|knots|passengers?|years?|months?|days?|members?|banks?|states?)\b/i);
+      if (m) {
+        const v = parseInt(m[1].replace(/,/g, ""), 10);
+        const nv = v > 10 ? v + 10 : v + 3;
+        return {
+          falseStmt: stmt.replace(m[0], `${nv} ${m[2]}`),
+          reason: `The actual value is ${m[0]} (not ${nv} ${m[2]}).`
+        };
+      }
+      return null;
+    }
+
+    function _extractArticleEntities(art) {
+      const title = _mcqClean(art.titleEN || art.title || "");
+      const bullets = (art.bulletsEN || art.bullets || []).map(_mcqClean).filter(Boolean);
+      const gk = (art.gkEN || art.gk || []).map(_mcqClean).filter(Boolean);
+      const fullText = [title, ...bullets, ...gk].join(" ");
+      const cat = (art.catEN || art.categoryEN || art.category || "Current Affairs").trim();
+
+      // Quoted scheme/product/vessel name
+      const quoteMatch = title.match(/[‘'“"]([^’'”"]{3,36})[’'”"]/);
+      const quotedName = quoteMatch ? quoteMatch[1].trim() : "";
+
+      // Matched bank
+      const allBanks = [...MCQ_POOLS.psuBanks, ...MCQ_POOLS.privateBanks];
+      const matchedBanks = allBanks.filter(b => {
+        const base = b.replace(/\s*\([^)]*\)/g, "").trim();
+        return new RegExp(`\\b${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(fullText);
+      });
+
+      // Matched state
+      const matchedStates = MCQ_POOLS.states.filter(st => new RegExp(`\\b${st}\\b`, "i").test(title + " " + (bullets[0] || "")));
+
+      // Matched PSU / regulator / ministry
+      const matchedRegulators = MCQ_POOLS.regulators.filter(r => {
+        const abbr = r.match(/\(([^)]+)\)/);
+        const pat = abbr ? abbr[1] : r;
+        return new RegExp(`\\b${pat.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(fullText);
+      });
+      const matchedMinistries = MCQ_POOLS.ministries.filter(m => fullText.toLowerCase().includes(m.toLowerCase()));
+      const matchedPsus = MCQ_POOLS.psus.filter(p => {
+        const base = p.replace(/\s*\([^)]*\)/g, "").trim();
+        return new RegExp(`\\b${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(fullText);
+      });
+
+      // Key monetary amount
+      const amtMatch = (title + " " + bullets.slice(0, 2).join(" ")).match(/(?:₹|Rs\.?\s*|\$)\s*\d+(?:,\d+)*(?:\.\d+)?(?:\s*(?:lakh\s+crore|crore|lakh|million|billion|thousand))?/i);
+      const keyAmount = amtMatch ? amtMatch[0].replace(/\s+/g, " ").trim() : "";
+
+      // Appointment / Sports winner subject at start of headline
+      let leadPerson = "";
+      const apptMatch = title.match(/^([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\s+(?:Takes\s+Charge|Appointed|Named|Elected|Sworn\s+In|Becomes|Clinches|Wins|Lifts|Captures|Bagged|Secures)\b/);
+      if (apptMatch) leadPerson = apptMatch[1].trim();
+
+      // Static GK key-value pairs
+      const gkPairs = [];
+      for (const line of gk) {
+        const idx = line.indexOf(":");
+        if (idx > 2 && idx < 45) {
+          const k = line.slice(0, idx).trim();
+          const v = line.slice(idx + 1).trim().replace(/\.$/, "");
+          if (k && v && v.length <= 75) gkPairs.push({ k, v, raw: line });
+        }
+      }
+
+      return {
+        title, bullets, gk, fullText, cat, quotedName,
+        matchedBanks, matchedStates, matchedRegulators, matchedMinistries, matchedPsus,
+        keyAmount, leadPerson, gkPairs
+      };
+    }
+
+    function _buildSolutionBullets(bullets, maxCount) {
+      return bullets.slice(0, maxCount || 3).map(b => b.endsWith(".") ? b : b + ".");
+    }
+
+    function _makeMcqFromArticle(art, idx, usedArchetypes) {
+      const e = _extractArticleEntities(art);
+      const solBullets = _buildSolutionBullets(e.bullets, 4);
+      const gkBullets = e.gk.slice(0, 3);
+      const seed = idx * 7 + e.title.length;
+
+      // Archetype 1: Exclusion ("NOT among") when 4+ partner banks are mentioned (like Decentro GIFT City)
+      if (e.matchedBanks.length >= 4 && !usedArchetypes.has("not_bank_" + idx)) {
+        const partners = e.matchedBanks.slice(0, 4);
+        const nonPartner = _pickDistractors(partners.join(" "), [...MCQ_POOLS.psuBanks, ...MCQ_POOLS.privateBanks].filter(b => !partners.includes(b)), 1, seed)[0] || "State Bank of India (SBI)";
+        const { options, answer } = _buildOptionsWithAnswer(nonPartner, partners, seed + 1);
+        const stem = `Regarding "${e.title}", which of the following banks is NOT among the partner banks mentioned in the news?`;
+        return {
+          id: `dmcq_${Date.now()}_${idx}_1`,
+          sourceArticleIdx: idx,
+          category: e.cat,
+          archetype: "Exclusion / Multi-Fact",
+          question: stem,
+          statements: [],
+          options,
+          answer,
+          solution: [
+            `${nonPartner} is not among the partner banks listed for this initiative.`,
+            ...solBullets.slice(0, 3)
+          ],
+          staticGk: gkBullets
+        };
+      }
+
+      // Archetype 2: Appointment or Sports Winner Person MCQ
+      if (e.leadPerson && /(appoint|resign|sport|chair|ceo|md|grand prix|open|championship|trophy|cup)/i.test(e.cat + " " + e.title)) {
+        const isSports = /sport|grand prix|open|championship|trophy|cup|win|clinch/i.test(e.cat + " " + e.title);
+        const isF1 = /grand prix|formula|f1|verstappen|yas marina|red bull/i.test(e.fullText);
+        const pool = isF1 ? MCQ_POOLS.f1Drivers : (isSports ? MCQ_POOLS.cricketers : MCQ_POOLS.executives);
+        const distractors = _pickDistractors(e.leadPerson, pool, 4, seed + 2);
+        const { options, answer } = _buildOptionsWithAnswer(e.leadPerson, distractors, seed + 2);
+        const restOfTitle = e.title.replace(e.leadPerson, "").trim().replace(/^(?:Takes\s+Charge\s+as|Appointed\s+as|Clinches|Wins|Named\s+as)\s+/i, "");
+        const stem = isSports
+          ? `Who recently won/clinched the ${restOfTitle}?`
+          : `Who recently took charge as ${restOfTitle}?`;
+        return {
+          id: `dmcq_${Date.now()}_${idx}_2`,
+          sourceArticleIdx: idx,
+          category: e.cat,
+          archetype: isSports ? "Sports Winner" : "Appointment",
+          question: stem,
+          statements: [],
+          options,
+          answer,
+          solution: solBullets,
+          staticGk: gkBullets
+        };
+      }
+
+      // Archetype 3: Statement-Based Mains MCQ (every ~3rd article or Parliament/Bill/Policy/Economy news)
+      const isPolicyRich = /(parliament|amendment|bill|scheme|rbi|policy|profit|npa|award|summit|mou)/i.test(e.title + " " + e.cat);
+      if ((isPolicyRich || idx % 3 === 1) && e.bullets.length >= 3) {
+        const s1 = e.bullets[0];
+        const s2 = e.bullets[1];
+        const s3 = e.bullets[2];
+        const tweaked2 = _tweakStatementToFalse(s2);
+        const tweaked3 = !tweaked2 ? _tweakStatementToFalse(s3) : null;
+        if (tweaked2 || tweaked3) {
+          const falseIdx = tweaked2 ? 2 : 3;
+          const tweakObj = tweaked2 || tweaked3;
+          const stmts = [
+            `1. ${s1}`,
+            `2. ${falseIdx === 2 ? tweakObj.falseStmt : s2}`,
+            `3. ${falseIdx === 3 ? tweakObj.falseStmt : s3}`
+          ];
+          const correctText = falseIdx === 2 ? "Only 1 and 3" : "Only 1 and 2";
+          const allStmtOpts = ["Only 1", "Only 1 and 2", "Only 2 and 3", "Only 1 and 3", "All 1, 2, and 3"];
+          const letters = ["A", "B", "C", "D", "E"];
+          const answer = letters[allStmtOpts.indexOf(correctText)];
+          let shortTopic = e.title.replace(/^\d+\.\s*/, "");
+          // Avoid leaking tweaked amounts/numbers in the stem
+          const leakMatch = tweakObj.reason.match(/is\s+([^\s(]+(?:\s+(?:lakh\s+crore|crore|lakh|grams?|mm|knots|percent|%))?)/i);
+          if (leakMatch && leakMatch[1]) {
+            shortTopic = shortTopic.replace(new RegExp(leakMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "the recent").replace(/\s+/g, " ").trim();
+          }
+          const stem = `Consider the following statements regarding "${shortTopic}":`;
+          const sol = [
+            `Statement 1 is correct: ${s1}`,
+            falseIdx === 2
+              ? `Statement 2 is incorrect: ${tweakObj.reason} (${s2})`
+              : `Statement 2 is correct: ${s2}`,
+            falseIdx === 3
+              ? `Statement 3 is incorrect: ${tweakObj.reason} (${s3})`
+              : `Statement 3 is correct: ${s3}`
+          ];
+          return {
+            id: `dmcq_${Date.now()}_${idx}_3`,
+            sourceArticleIdx: idx,
+            category: e.cat,
+            archetype: "Statement-Based Mains",
+            question: stem,
+            statements: stmts,
+            closingLine: "Which of the statements given above is/are correct?",
+            options: allStmtOpts,
+            answer,
+            solution: sol,
+            staticGk: gkBullets
+          };
+        }
+      }
+
+      // Archetype 4: Quoted Scheme / Bundle / Product / Vessel Launch MCQ
+      if (e.quotedName) {
+        if (e.matchedBanks.length >= 1) {
+          const bank = e.matchedBanks[0];
+          const pool = MCQ_POOLS.psuBanks.includes(bank) ? MCQ_POOLS.psuBanks : MCQ_POOLS.privateBanks;
+          const distractors = _pickDistractors(bank, pool, 4, seed + 3);
+          const { options, answer } = _buildOptionsWithAnswer(bank, distractors, seed + 3);
+          const desc = e.title.replace(new RegExp(`^.*?launches?\\s+`, "i"), "").trim();
+          return {
+            id: `dmcq_${Date.now()}_${idx}_4`,
+            sourceArticleIdx: idx,
+            category: e.cat,
+            archetype: "Banking Launch",
+            question: `Which bank recently launched ${desc}?`,
+            statements: [],
+            options,
+            answer,
+            solution: solBullets,
+            staticGk: gkBullets
+          };
+        }
+        if (e.matchedStates.length >= 1) {
+          const st = e.matchedStates[0];
+          const distractors = _pickDistractors(st, MCQ_POOLS.states, 4, seed + 4);
+          const { options, answer } = _buildOptionsWithAnswer(st, distractors, seed + 4);
+          const desc = e.title.replace(new RegExp(`^.*?launches?\\s+`, "i"), "").trim();
+          return {
+            id: `dmcq_${Date.now()}_${idx}_4s`,
+            sourceArticleIdx: idx,
+            category: e.cat,
+            archetype: "State Initiative",
+            question: `Which Indian state recently launched ${desc}?`,
+            statements: [],
+            options,
+            answer,
+            solution: solBullets,
+            staticGk: gkBullets
+          };
+        }
+      }
+
+      // Archetype 5: Quantitative / Amount / Denomination MCQ
+      if (e.keyAmount) {
+        const distractors = _generateNumericDistractors(e.keyAmount);
+        if (distractors.length >= 4) {
+          const { options, answer } = _buildOptionsWithAnswer(e.keyAmount, distractors, seed + 5);
+          const maskedTitle = e.title.replace(e.keyAmount, "______").trim();
+          const stem = maskedTitle.includes("______")
+            ? `Fill in the exact figure from recent news: "${maskedTitle}"?`
+            : `What is the key financial/monetary figure associated with "${e.title}"?`;
+          return {
+            id: `dmcq_${Date.now()}_${idx}_5`,
+            sourceArticleIdx: idx,
+            category: e.cat,
+            archetype: "Quantitative / Figure",
+            question: stem,
+            statements: [],
+            options,
+            answer,
+            solution: solBullets,
+            staticGk: gkBullets
+          };
+        }
+      }
+
+      // Archetype 6: State / Ministry / Bank / Organization Identification MCQ
+      if (e.matchedStates.length >= 1) {
+        const st = e.matchedStates[0];
+        const distractors = _pickDistractors(st, MCQ_POOLS.states, 4, seed + 6);
+        const { options, answer } = _buildOptionsWithAnswer(st, distractors, seed + 6);
+        const masked = e.title.replace(new RegExp(`\\b${st}\\b`, "i"), "which state");
+        const stem = masked !== e.title
+          ? `Recently in the news, ${masked}?`
+          : `Which state is primarily associated with the news "${e.title}"?`;
+        return {
+          id: `dmcq_${Date.now()}_${idx}_6s`,
+          sourceArticleIdx: idx,
+          category: e.cat,
+          archetype: "State Affairs",
+          question: stem,
+          statements: [],
+          options,
+          answer,
+          solution: solBullets,
+          staticGk: gkBullets
+        };
+      }
+
+      if (e.matchedMinistries.length >= 1) {
+        const min = e.matchedMinistries[0];
+        const distractors = _pickDistractors(min, MCQ_POOLS.ministries, 4, seed + 7);
+        const { options, answer } = _buildOptionsWithAnswer(min, distractors, seed + 7);
+        return {
+          id: `dmcq_${Date.now()}_${idx}_6m`,
+          sourceArticleIdx: idx,
+          category: e.cat,
+          archetype: "Ministry / Nodal Body",
+          question: `Which Union Ministry is associated with "${e.title}"?`,
+          statements: [],
+          options,
+          answer,
+          solution: solBullets,
+          staticGk: gkBullets
+        };
+      }
+
+      if (e.matchedBanks.length >= 1) {
+        const bank = e.matchedBanks[0];
+        const pool = MCQ_POOLS.psuBanks.includes(bank) ? MCQ_POOLS.psuBanks : MCQ_POOLS.privateBanks;
+        const distractors = _pickDistractors(bank, pool, 4, seed + 8);
+        const { options, answer } = _buildOptionsWithAnswer(bank, distractors, seed + 8);
+        return {
+          id: `dmcq_${Date.now()}_${idx}_6b`,
+          sourceArticleIdx: idx,
+          category: e.cat,
+          archetype: "Banking & Finance",
+          question: `Which bank is associated with "${e.title}"?`,
+          statements: [],
+          options,
+          answer,
+          solution: solBullets,
+          staticGk: gkBullets
+        };
+      }
+
+      // Fallback: Static GK / Key Fact MCQ
+      if (e.gkPairs.length >= 1) {
+        const pair = e.gkPairs[0];
+        const isCity = /headquarter|hq|capital|venue|located|city/i.test(pair.k);
+        const pool = isCity ? MCQ_POOLS.cities : MCQ_POOLS.regulators;
+        const distractors = _pickDistractors(pair.v, pool, 4, seed + 9);
+        const { options, answer } = _buildOptionsWithAnswer(pair.v, distractors, seed + 9);
+        return {
+          id: `dmcq_${Date.now()}_${idx}_7`,
+          sourceArticleIdx: idx,
+          category: e.cat,
+          archetype: "Static GK",
+          question: `In the context of "${e.title}", what is "${pair.k}"?`,
+          statements: [],
+          options,
+          answer,
+          solution: solBullets,
+          staticGk: gkBullets
+        };
+      }
+
+      // Ultimate fallback: Category / Focus MCQ
+      const cats = ["Banking and Finance", "Business and Economy", "National Affairs", "State Affairs", "International Affairs", "Appointments and Resignations", "Sports Affairs", "Awards and Honours"];
+      const distractors = _pickDistractors(e.cat, cats, 4, seed + 10);
+      const { options, answer } = _buildOptionsWithAnswer(e.cat, distractors, seed + 10);
+      return {
+        id: `dmcq_${Date.now()}_${idx}_8`,
+        sourceArticleIdx: idx,
+        category: e.cat,
+        archetype: "Current Affairs",
+        question: `Under which Current Affairs category does the recent development "${e.title}" primarily fall?`,
+        statements: [],
+        options,
+        answer,
+        solution: solBullets,
+        staticGk: gkBullets
+      };
+    }
+
+    function _makeBonusStaticOrSecondaryMcq(art, idx, bonusIndex) {
+      const e = _extractArticleEntities(art);
+      const solBullets = _buildSolutionBullets(e.bullets, 3);
+      const gkBullets = e.gk.slice(0, 3);
+      const seed = idx * 13 + bonusIndex * 17 + 5;
+
+      // 1. Try HQ / Capital / Venue from Static GK
+      for (const pair of e.gkPairs) {
+        if (/headquarter|hq|capital/i.test(pair.k)) {
+          const cityVal = pair.v.split(",")[0].trim();
+          const distractors = _pickDistractors(cityVal, MCQ_POOLS.cities, 4, seed);
+          if (distractors.length >= 4) {
+            const { options, answer } = _buildOptionsWithAnswer(cityVal, distractors, seed);
+            const subj = e.matchedBanks[0] || e.matchedPsus[0] || e.matchedRegulators[0] || e.matchedStates[0] || e.title.split(":")[0].slice(0, 48);
+            return {
+              id: `dmcq_b_${Date.now()}_${idx}_${bonusIndex}`,
+              sourceArticleIdx: idx,
+              category: e.cat,
+              archetype: "Static GK Bonus",
+              question: `In connection with "${e.title}", what/where is the ${pair.k.toLowerCase().includes(subj.toLowerCase()) ? pair.k : pair.k + " of " + subj}?`,
+              statements: [],
+              options,
+              answer,
+              solution: [`${pair.k}: ${pair.v}.`, ...solBullets.slice(0, 2)],
+              staticGk: gkBullets
+            };
+          }
+        }
+        // 2. Try Founded / Established Year or Limit/Amount in Static GK
+        if (/found|establish|instituted|enacted|act/i.test(pair.k)) {
+          const yr = pair.v.match(/\b(18\d{2}|19\d{2}|20[0-2]\d)\b/);
+          if (yr) {
+            const distractors = _generateNumericDistractors(yr[1]);
+            if (distractors.length >= 4) {
+              const { options, answer } = _buildOptionsWithAnswer(yr[1], distractors, seed + 1);
+              return {
+                id: `dmcq_b_${Date.now()}_${idx}_${bonusIndex}`,
+                sourceArticleIdx: idx,
+                category: e.cat,
+                archetype: "Static GK Bonus",
+                question: `With reference to "${e.title}", in which year was ${pair.k} (${pair.v.replace(yr[1], "").replace(/[().,]/g, "").trim() || "established"})?`.replace(/\(\s*\)/g, ""),
+                statements: [],
+                options,
+                answer,
+                solution: [`${pair.k}: ${pair.v}.`, ...solBullets.slice(0, 2)],
+                staticGk: gkBullets
+              };
+            }
+          }
+        }
+        // 3. Try LRS / Monetary limit in Static GK
+        const gkAmt = pair.v.match(/(?:₹|Rs\.?\s*|\$)\s*\d+(?:,\d+)*(?:\.\d+)?(?:\s*(?:lakh\s+crore|crore|lakh|million|billion|thousand))?/i);
+        if (gkAmt) {
+          const distractors = _generateNumericDistractors(gkAmt[0]);
+          if (distractors.length >= 4) {
+            const { options, answer } = _buildOptionsWithAnswer(gkAmt[0], distractors, seed + 2);
+            return {
+              id: `dmcq_b_${Date.now()}_${idx}_${bonusIndex}`,
+              sourceArticleIdx: idx,
+              category: e.cat,
+              archetype: "Static GK Bonus",
+              question: `As per the Static GK related to "${e.title}", what is the ${pair.k}?`,
+              statements: [],
+              options,
+              answer,
+              solution: [`${pair.k}: ${pair.v}.`, ...solBullets.slice(0, 2)],
+              staticGk: gkBullets
+            };
+          }
+        }
+      }
+
+      // 4. Try Statement-Based Bonus if article has 3+ bullets and wasn't statement-based
+      if (e.bullets.length >= 3) {
+        const s1 = e.bullets[0], s2 = e.bullets[1], s3 = e.bullets[2];
+        const tw = _tweakStatementToFalse(s3) || _tweakStatementToFalse(s2);
+        if (tw) {
+          const isS3 = !!_tweakStatementToFalse(s3);
+          const stmts = [
+            `1. ${s1}`,
+            `2. ${isS3 ? s2 : tw.falseStmt}`,
+            `3. ${isS3 ? tw.falseStmt : s3}`
+          ];
+          const allStmtOpts = ["Only 1", "Only 1 and 2", "Only 2 and 3", "Only 1 and 3", "All 1, 2, and 3"];
+          const answer = isS3 ? "B" : "D";
+          return {
+            id: `dmcq_b_${Date.now()}_${idx}_${bonusIndex}`,
+            sourceArticleIdx: idx,
+            category: e.cat,
+            archetype: "Statement-Based Bonus",
+            question: `Consider the following statements in the context of "${e.title}":`,
+            statements: stmts,
+            closingLine: "Which of the statements given above is/are correct?",
+            options: allStmtOpts,
+            answer,
+            solution: [
+              `Statement 1 is correct: ${s1}`,
+              isS3 ? `Statement 2 is correct: ${s2}` : `Statement 2 is incorrect: ${tw.reason}`,
+              isS3 ? `Statement 3 is incorrect: ${tw.reason}` : `Statement 3 is correct: ${s3}`
+            ],
+            staticGk: gkBullets
+          };
+        }
+      }
+      return null;
+    }
+
+    function generateDailyMcqsFromArticles(articles, targetCount) {
+      const list = (articles || []).filter(a => (a.titleEN || a.title || "").trim());
+      if (!list.length) return [];
+      const desired = Math.max(5, Math.min(20, targetCount || 12));
+      const out = [];
+      const usedStems = new Set();
+      const usedArchetypes = new Set();
+
+      // Pass 1: 1 high-quality unique MCQ per news article (up to desired)
+      for (let i = 0; i < list.length && out.length < desired; i++) {
+        const q = _makeMcqFromArticle(list[i], i, usedArchetypes);
+        if (q) {
+          const key = _mcqNorm(q.question).slice(0, 70);
+          if (!usedStems.has(key)) {
+            usedStems.add(key);
+            out.push(q);
+          }
+        }
+      }
+
+      // Pass 2: Expand to desired (10-15 unique MCQs) using distinct Static GK / secondary Mains angles
+      let bonusNum = 0;
+      for (let i = 0; i < list.length && out.length < desired; i++) {
+        const existingForArt = out.find(m => m.sourceArticleIdx === i);
+        const q = _makeBonusStaticOrSecondaryMcq(list[i], i, bonusNum++);
+        if (q) {
+          const key = _mcqNorm(q.question).slice(0, 70);
+          const sameType = existingForArt && existingForArt.archetype.startsWith("Statement") && q.archetype.startsWith("Statement");
+          if (!usedStems.has(key) && !sameType) {
+            usedStems.add(key);
+            out.push(q);
+          }
+        }
+      }
+
+      return out;
+    }
+
+    function generateDailyMcqsFromCurrentArticles(silent) {
+      const sel = document.getElementById("selDailyMcqCount");
+      const count = sel ? (parseInt(sel.value, 10) || 12) : dailyMcqTargetCount;
+      dailyMcqTargetCount = count;
+      if (!state || !Array.isArray(state.articles) || !state.articles.length) {
+        if (!silent) showToast("Please upload a Daily CA .docx/.pdf or load articles first.");
+        return;
+      }
+      dailyMcqs = generateDailyMcqsFromArticles(state.articles, count);
+      updateDailyMcqBadges();
+      renderDailyMcqsEditor();
+      if (!silent) {
+        showToast(`Generated ${dailyMcqs.length} unique Banking DPP MCQs from ${state.articles.length} news articles!`);
+      }
+    }
+
+    function updateDailyMcqBadges() {
+      const b1 = document.getElementById("dailyMcqCountBadge");
+      const b2 = document.getElementById("dailyMcqStatusBadge");
+      if (b1) b1.textContent = String(dailyMcqs.length);
+      if (b2) {
+        const hiDone = dailyMcqs.length && dailyMcqs.every(m => m.questionHI && m.optionsHI && m.optionsHI.length === 5);
+        b2.textContent = dailyMcqs.length
+          ? `${dailyMcqs.length} MCQs Ready${hiDone ? " (EN + HI)" : " (EN)"}`
+          : "No MCQs yet";
+      }
+    }
+
+    function setDailyMcqEditLang(lang) {
+      dailyMcqEditLang = lang === "hi" ? "hi" : "en";
+      const btnE = document.getElementById("btnDailyMcqViewEN");
+      const btnH = document.getElementById("btnDailyMcqViewHI");
+      if (btnE && btnH) {
+        btnE.className = dailyMcqEditLang === "en" ? "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white" : "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300";
+        btnH.className = dailyMcqEditLang === "hi" ? "px-2 py-0.5 rounded text-[10px] font-bold bg-amber-600 text-white" : "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300";
+      }
+      renderDailyMcqsEditor();
+    }
+
+    function addBlankDailyMcq() {
+      dailyMcqs.push({
+        id: "dmcq_custom_" + Date.now(),
+        sourceArticleIdx: -1,
+        category: "Current Affairs",
+        archetype: "Custom MCQ",
+        question: "Enter your Banking Current Affairs question here?",
+        statements: [],
+        closingLine: "",
+        options: ["Option A", "Option B", "Option C", "Option D", "Option E"],
+        answer: "A",
+        solution: ["Add detailed Text Solution pointer here."],
+        staticGk: ["Add Static GK fact here."]
+      });
+      updateDailyMcqBadges();
+      renderDailyMcqsEditor();
+    }
+
+    function deleteDailyMcq(idx) {
+      dailyMcqs.splice(idx, 1);
+      updateDailyMcqBadges();
+      renderDailyMcqsEditor();
+    }
+
+    function updateDailyMcqField(idx, field, value) {
+      const m = dailyMcqs[idx];
+      if (!m) return;
+      const isHI = dailyMcqEditLang === "hi";
+      if (field === "question") {
+        if (isHI) m.questionHI = value; else m.question = value;
+      } else if (field === "statements") {
+        const arr = value.split("\n").map(s => s.trim()).filter(Boolean);
+        if (isHI) m.statementsHI = arr; else m.statements = arr;
+      } else if (field === "answer") {
+        m.answer = value;
+      } else if (field === "solution") {
+        const arr = value.split("\n").map(s => s.trim()).filter(Boolean);
+        if (isHI) m.solutionHI = arr; else m.solution = arr;
+      } else if (field === "staticGk") {
+        const arr = value.split("\n").map(s => s.trim()).filter(Boolean);
+        if (isHI) m.staticGkHI = arr; else m.staticGk = arr;
+      } else if (field.startsWith("opt_")) {
+        const oi = parseInt(field.split("_")[1], 10);
+        if (isHI) {
+          if (!m.optionsHI) m.optionsHI = m.options.slice();
+          m.optionsHI[oi] = value;
+        } else {
+          m.options[oi] = value;
+        }
+      }
+    }
+
+    function renderDailyMcqsEditor() {
+      const box = document.getElementById("dailyMcqsEditorList");
+      if (!box) return;
+      if (!dailyMcqs.length) {
+        box.innerHTML = `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">
+          Upload a Daily CA <strong>.docx / .pdf</strong> file or click <strong>"⚡ Generate / Regenerate MCQs"</strong> above to auto-build 10–15 unique Banking DPP MCQs.
+        </div>`;
+        return;
+      }
+      const isHI = dailyMcqEditLang === "hi";
+      const letters = ["A", "B", "C", "D", "E"];
+      box.innerHTML = dailyMcqs.map((m, i) => {
+        const qText = isHI ? (m.questionHI || m.question) : m.question;
+        const stmts = isHI ? (m.statementsHI || m.statements || []) : (m.statements || []);
+        const opts = isHI ? (m.optionsHI || m.options || []) : (m.options || []);
+        const sol = isHI ? (m.solutionHI || m.solution || []) : (m.solution || []);
+        const gk = isHI ? (m.staticGkHI || m.staticGk || []) : (m.staticGk || []);
+        return `
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[11px] font-bold">Q${i + 1}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 text-[10px] font-semibold">${escapeHtml(m.archetype || "MCQ")}</span>
+                <span class="text-[10px] text-slate-400">${escapeHtml(m.category || "")}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-[10px] text-slate-400 font-semibold">Ans:</label>
+                <select onchange="updateDailyMcqField(${i}, 'answer', this.value)" class="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+                  ${letters.map(L => `<option value="${L}" ${m.answer === L ? "selected" : ""}>(${L})</option>`).join("")}
+                </select>
+                <button onclick="deleteDailyMcq(${i})" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-1" title="Delete MCQ">✕</button>
+              </div>
+            </div>
+
+            <textarea rows="2" oninput="updateDailyMcqField(${i}, 'question', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white leading-relaxed">${escapeHtml(qText)}</textarea>
+
+            ${stmts.length ? `
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-0.5">Statements (1 per line)</label>
+                <textarea rows="3" oninput="updateDailyMcqField(${i}, 'statements', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">${escapeHtml(stmts.join("\n"))}</textarea>
+              </div>
+            ` : ""}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${letters.map((L, oi) => `
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold ${m.answer === L ? "text-emerald-400" : "text-slate-400"} w-5">(${L})</span>
+                  <input type="text" value="${escapeHtml(opts[oi] || "")}" oninput="updateDailyMcqField(${i}, 'opt_${oi}', this.value)" class="flex-1 px-2 py-1 rounded bg-slate-900 border ${m.answer === L ? "border-emerald-500/60" : "border-slate-700"} text-[11px] text-white" />
+                </div>
+              `).join("")}
+            </div>
+
+            <details class="text-[11px] text-slate-300">
+              <summary class="cursor-pointer text-sky-400 font-semibold select-none">Edit Text Solution &amp; Static GK</summary>
+              <div class="mt-2 flex flex-col gap-1.5">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Text Solution (1 bullet per line)</label>
+                  <textarea rows="3" oninput="updateDailyMcqField(${i}, 'solution', this.value)" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">${escapeHtml(sol.join("\n"))}</textarea>
+                </div>
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Static GK (1 bullet per line)</label>
+                  <textarea rows="2" oninput="updateDailyMcqField(${i}, 'staticGk', this.value)" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">${escapeHtml(gk.join("\n"))}</textarea>
+                </div>
+              </div>
+            </details>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function translateDailyMcqsToHindi(silent) {
+      if (!dailyMcqs.length) {
+        if (!silent) showToast("Generate Daily MCQs first.");
+        return false;
+      }
+      const lines = [];
+      const add = s => { if (s && typeof s === "string" && s.trim()) lines.push(s.trim()); };
+      dailyMcqs.forEach(m => {
+        add(m.question);
+        (m.statements || []).forEach(add);
+        add(m.closingLine || "");
+        (m.options || []).forEach(add);
+        (m.solution || []).forEach(add);
+        (m.staticGk || []).forEach(add);
+      });
+      const unique = [...new Set(lines)];
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+      modal.classList.remove("hidden");
+      titleEl.textContent = "Translating Daily MCQs to Hindi...";
+      statusEl.textContent = `Translating ${unique.length} unique lines...`;
+      barEl.style.width = "10%";
+
+      try {
+        let translated;
+        if (typeof translateLinesBatchToHindi === "function") {
+          translated = await translateLinesBatchToHindi(unique, (msg, frac) => {
+            statusEl.textContent = msg;
+            barEl.style.width = Math.max(10, Math.round((frac || 0) * 100)) + "%";
+          });
+        } else {
+          translated = await translateAll(unique, (msg, frac) => {
+            statusEl.textContent = msg;
+            barEl.style.width = Math.max(10, Math.round((frac || 0) * 100)) + "%";
+          });
+        }
+        const map = new Map();
+        unique.forEach((src, i) => map.set(src, translated[i] || src));
+        const tr = s => (s && map.get(s.trim())) || s || "";
+
+        dailyMcqs.forEach(m => {
+          m.questionHI = tr(m.question);
+          m.statementsHI = (m.statements || []).map(tr);
+          m.closingLineHI = m.closingLine ? tr(m.closingLine) : "";
+          m.optionsHI = (m.options || []).map(tr);
+          m.solutionHI = (m.solution || []).map(tr);
+          m.staticGkHI = (m.staticGk || []).map(tr);
+        });
+
+        updateDailyMcqBadges();
+        renderDailyMcqsEditor();
+        if (!silent) showToast(`Translated all ${dailyMcqs.length} Daily MCQs to Hindi!`);
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast("Hindi translation issue: " + (err.message || err));
+        return false;
+      } finally {
+        modal.classList.add("hidden");
+      }
+    }
+
+    // --- WORD (.DOC) EXPORTER FOR DAILY MCQS (MS WORD / GOOGLE DOCS / QBG READY) ---
+    async function exportDailyMcqsWordDoc(lang) {
+      const targetLang = lang === "hi" ? "hi" : "en";
+      if (!dailyMcqs.length) {
+        generateDailyMcqsFromCurrentArticles(true);
+        if (!dailyMcqs.length) {
+          showToast("No articles available to generate MCQs.");
+          return;
+        }
+      }
+      if (targetLang === "hi" && dailyMcqs.some(m => !m.questionHI)) {
+        await translateDailyMcqsToHindi(true);
+      }
+
+      const isHI = targetLang === "hi";
+      const dateStr = `${state.meta.day || "8"} ${state.meta.month || "Dec"} ${state.meta.year || "2026"}`;
+      const docTitle = isHI
+        ? `दैनिक समसामयिकी अभ्यास प्रश्न (Banking DPP) — ${dateStr}`
+        : `Daily Current Affairs Practice MCQs (Banking_DPP) — ${dateStr}`;
+      const letters = ["A", "B", "C", "D", "E"];
+
+      const qBlocks = dailyMcqs.map((m, i) => {
+        const q = isHI ? (m.questionHI || m.question) : m.question;
+        const stmts = isHI ? (m.statementsHI || m.statements || []) : (m.statements || []);
+        const closing = isHI ? (m.closingLineHI || m.closingLine || "") : (m.closingLine || "");
+        const opts = isHI ? (m.optionsHI || m.options || []) : (m.options || []);
+        return `
+          <div style="margin-bottom:12pt; page-break-inside:avoid;">
+            <p style="margin:0 0 4pt 0;"><strong>Q${i + 1}.</strong> ${escapeHtml(q)}</p>
+            ${stmts.length ? `<div style="margin:3pt 0 4pt 16pt;">${stmts.map(s => `<p style="margin:0 0 2pt 0;">${escapeHtml(s)}</p>`).join("")}</div>` : ""}
+            ${closing ? `<p style="margin:2pt 0 4pt 0;">${escapeHtml(closing)}</p>` : ""}
+            <div style="margin-left:14pt;">
+              ${letters.map((L, oi) => `<p style="margin:0 0 1.5pt 0;">(${L}) ${escapeHtml(opts[oi] || "")}</p>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 2-column Answer Key table
+      const half = Math.ceil(dailyMcqs.length / 2);
+      let ansRows = "";
+      for (let r = 0; r < half; r++) {
+        const left = dailyMcqs[r];
+        const right = dailyMcqs[r + half];
+        ansRows += `<tr>
+          <td style="padding:4pt 14pt; border-bottom:1px solid #e2e8f0;"><strong>Q${r + 1}</strong></td>
+          <td style="padding:4pt 14pt; border-bottom:1px solid #e2e8f0;">(${left ? left.answer : "—"})</td>
+          <td style="width:30pt;"></td>
+          <td style="padding:4pt 14pt; border-bottom:1px solid #e2e8f0;">${right ? `<strong>Q${r + half + 1}</strong>` : ""}</td>
+          <td style="padding:4pt 14pt; border-bottom:1px solid #e2e8f0;">${right ? `(${right.answer})` : ""}</td>
+        </tr>`;
+      }
+
+      const solBlocks = dailyMcqs.map((m, i) => {
+        const sol = isHI ? (m.solutionHI || m.solution || []) : (m.solution || []);
+        const gk = isHI ? (m.staticGkHI || m.staticGk || []) : (m.staticGk || []);
+        return `
+          <div style="margin-bottom:11pt; page-break-inside:avoid;">
+            <p style="margin:0 0 3pt 0;"><strong>Q${i + 1} ${isHI ? "व्याख्या (Text Solution):" : "Text Solution:"}</strong> (${m.answer})</p>
+            <ul style="margin:2pt 0 4pt 18pt; padding:0;">
+              ${sol.map(s => `<li style="margin-bottom:2pt;">${escapeHtml(s)}</li>`).join("")}
+            </ul>
+            ${gk.length ? `
+              <p style="margin:3pt 0 2pt 0;"><strong>${isHI ? "स्टैटिक जीके (Static GK):" : "Static GK:"}</strong></p>
+              <ul style="margin:2pt 0 4pt 18pt; padding:0;">
+                ${gk.map(g => `<li style="margin-bottom:2pt;">${escapeHtml(g)}</li>`).join("")}
+              </ul>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>${escapeHtml(docTitle)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->
+<style>
+  @page { size: A4; margin: 0.75in; }
+  body { font-family: ${isHI ? "'Mangal', 'Nirmala UI', 'Noto Sans Devanagari', sans-serif" : "'Calibri', 'Times New Roman', serif"}; font-size: 11pt; line-height: 1.42; color: #111827; }
+  h1 { text-align: center; font-size: 15pt; color: #0f172a; margin-bottom: 4pt; }
+  h2 { text-align: center; font-size: 13.5pt; color: #0f172a; border-bottom: 1.5pt solid #1e3a8a; padding-bottom: 4pt; margin: 14pt 0 10pt 0; }
+  .sub { text-align: center; font-size: 10pt; color: #475569; margin-bottom: 14pt; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+  <h1>${escapeHtml(docTitle)}</h1>
+  <p class="sub">Banking Wallah (Physics Wallah) • ${dailyMcqs.length} Unique Objective Questions with Answer Key, Text Solutions &amp; Static GK</p>
+  ${qBlocks}
+
+  <div class="page-break"></div>
+  <h2>${isHI ? "उत्तर कुंजी (Answer Key)" : "Answer Key"}</h2>
+  <table style="margin:0 auto; border-collapse:collapse; font-size:11pt;">
+    ${ansRows}
+  </table>
+
+  <div class="page-break"></div>
+  <h2>${isHI ? "संकेत और समाधान (Hints &amp; Solutions)" : "Hints &amp; Solutions"}</h2>
+  ${solBlocks}
+</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = `${state.meta.day || "Daily"}_${state.meta.month || "CA"}_${state.meta.year || "2026"}`.replace(/[^a-zA-Z0-9]+/g, "_");
+      const filename = `Daily_CA_${slug}_MCQs_${targetLang.toUpperCase()}.doc`;
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Downloaded Word file: ${filename} (${dailyMcqs.length} MCQs)`);
+    }
+
+    // --- BANKING_DPP 2-COLUMN A4 PDF EXPORTER (MATCHES Daily CA 8 Dec MCQs.pdf) ---
+    function buildDppPdfPages(lang) {
+      const isHI = lang === "hi";
+      const dateStr = `${state.meta.day || "8"} ${state.meta.month || "Dec"} ${state.meta.year || "2026"}`;
+      const letters = ["A", "B", "C", "D", "E"];
+      const pages = [];
+
+      const makePageShell = (bodyHtml, pageNum, isFirst) => `
+        <div class="dpp-page ${isHI ? "dpp-lang-hi" : ""}">
+          <div class="dpp-watermark">PW</div>
+          ${isFirst ? `
+            <div class="dpp-header">
+              <div class="dpp-header-title">${isHI ? "Banking_DPP — दैनिक समसामयिकी अभ्यास प्रश्न" : "Banking_DPP"}</div>
+              <div class="dpp-header-sub">Banking Wallah • ${escapeHtml(dateStr)} • ${dailyMcqs.length} ${isHI ? "प्रश्न" : "Questions"}</div>
+            </div>
+          ` : ""}
+          ${bodyHtml}
+          <div class="dpp-footer">
+            <div class="dpp-footer-links"><span>Android App</span> | <span>iOS App</span> | <span>PW Website</span></div>
+            <div class="dpp-footer-page">${pageNum}</div>
+          </div>
+        </div>
+      `;
+
+      // Estimate weight of each question block to pack cleanly into 2 columns (~520px col height budget)
+      const qHtmls = dailyMcqs.map((m, i) => {
+        const q = isHI ? (m.questionHI || m.question) : m.question;
+        const stmts = isHI ? (m.statementsHI || m.statements || []) : (m.statements || []);
+        const closing = isHI ? (m.closingLineHI || m.closingLine || "") : (m.closingLine || "");
+        const opts = isHI ? (m.optionsHI || m.options || []) : (m.options || []);
+        const estH = 92 + Math.ceil((q || "").length / 44) * 16 + stmts.reduce((s, t) => s + Math.ceil(t.length / 42) * 16 + 4, 0) + (closing ? 18 : 0) + opts.reduce((s, o) => s + Math.ceil((o || "").length / 40) * 15, 0);
+        const html = `
+          <div class="dpp-q-block">
+            <div class="dpp-q-stem"><span class="dpp-q-num">Q${i + 1}</span>${escapeHtml(q)}</div>
+            ${stmts.length ? `<div class="dpp-q-stmts">${stmts.map(s => `<div>${escapeHtml(s)}</div>`).join("")}</div>` : ""}
+            ${closing ? `<div style="margin:2px 0 3px 0; font-size:11.8px;">${escapeHtml(closing)}</div>` : ""}
+            ${letters.map((L, oi) => `<div class="dpp-q-opt">(${L}) ${escapeHtml(opts[oi] || "")}</div>`).join("")}
+          </div>
+        `;
+        return { html, estH };
+      });
+
+      // Paginate questions into 2-column A4 pages
+      let colL = [], colR = [], hL = 0, hR = 0;
+      const COL_MAX = 935;
+      let isFirstQPage = true;
+      const flushQPage = () => {
+        if (!colL.length && !colR.length) return;
+        const body = `<div class="dpp-cols"><div class="dpp-col">${colL.join("")}</div><div class="dpp-col">${colR.join("")}</div></div>`;
+        pages.push({ label: `Questions P${pages.length + 1}`, html: makePageShell(body, pages.length + 1, isFirstQPage) });
+        isFirstQPage = false;
+        colL = []; colR = []; hL = 0; hR = 0;
+      };
+      for (const item of qHtmls) {
+        const limit = isFirstQPage ? COL_MAX - 58 : COL_MAX;
+        if (hL + item.estH <= limit || !colL.length) {
+          colL.push(item.html); hL += item.estH;
+        } else if (hR + item.estH <= limit || !colR.length) {
+          colR.push(item.html); hR += item.estH;
+        } else {
+          flushQPage();
+          colL.push(item.html); hL += item.estH;
+        }
+      }
+      flushQPage();
+
+      // Answer Key Page
+      const half = Math.ceil(dailyMcqs.length / 2);
+      const leftAns = [], rightAns = [];
+      for (let r = 0; r < half; r++) {
+        leftAns.push(`<div class="dpp-ans-row"><strong>Q${r + 1}</strong><span>(${dailyMcqs[r].answer})</span></div>`);
+        if (dailyMcqs[r + half]) {
+          rightAns.push(`<div class="dpp-ans-row"><strong>Q${r + half + 1}</strong><span>(${dailyMcqs[r + half].answer})</span></div>`);
+        }
+      }
+      const ansBody = `
+        <div class="dpp-section-title">${isHI ? "उत्तर कुंजी (Answer Key)" : "Answer Key"}</div>
+        <div class="dpp-ans-grid">
+          <div>${leftAns.join("")}</div>
+          <div>${rightAns.join("")}</div>
+        </div>
+      `;
+      pages.push({ label: "Answer Key", html: makePageShell(ansBody, pages.length + 1, false) });
+
+      // Hints & Solutions 2-column pages
+      const solItems = dailyMcqs.map((m, i) => {
+        const sol = isHI ? (m.solutionHI || m.solution || []) : (m.solution || []);
+        const gk = isHI ? (m.staticGkHI || m.staticGk || []) : (m.staticGk || []);
+        const estH = 38 + sol.reduce((s, t) => s + Math.ceil((t || "").length / 44) * 15 + 4, 0) + (gk.length ? 22 + gk.reduce((s, g) => s + Math.ceil((g || "").length / 44) * 15 + 4, 0) : 0);
+        const html = `
+          <div class="dpp-sol-block">
+            <div class="dpp-sol-head">Q${i + 1} ${isHI ? "व्याख्या:" : "Text Solution:"} (${m.answer})</div>
+            <ul class="dpp-sol-ul">${sol.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+            ${gk.length ? `<div class="dpp-sol-gk-head">${isHI ? "स्टैटिक जीके:" : "Static GK:"}</div><ul class="dpp-sol-ul">${gk.map(g => `<li>${escapeHtml(g)}</li>`).join("")}</ul>` : ""}
+          </div>
+        `;
+        return { html, estH };
+      });
+
+      let sL = [], sR = [], shL = 0, shR = 0, firstSol = true;
+      const flushSolPage = () => {
+        if (!sL.length && !sR.length) return;
+        const head = firstSol ? `<div class="dpp-section-title">${isHI ? "संकेत और समाधान (Hints &amp; Solutions)" : "Hints &amp; Solutions"}</div>` : "";
+        const body = `${head}<div class="dpp-cols"><div class="dpp-col">${sL.join("")}</div><div class="dpp-col">${sR.join("")}</div></div>`;
+        pages.push({ label: `Solutions P${pages.length + 1}`, html: makePageShell(body, pages.length + 1, false) });
+        firstSol = false;
+        sL = []; sR = []; shL = 0; shR = 0;
+      };
+      for (const item of solItems) {
+        const limit = firstSol ? COL_MAX - 42 : COL_MAX;
+        if (shL + item.estH <= limit || !sL.length) {
+          sL.push(item.html); shL += item.estH;
+        } else if (shR + item.estH <= limit || !sR.length) {
+          sR.push(item.html); shR += item.estH;
+        } else {
+          flushSolPage();
+          sL.push(item.html); shL += item.estH;
+        }
+      }
+      flushSolPage();
+
+      return pages;
+    }
+
+    async function exportDailyMcqsDppPdf(lang) {
+      const targetLang = lang === "hi" ? "hi" : "en";
+      if (!dailyMcqs.length) {
+        generateDailyMcqsFromCurrentArticles(true);
+        if (!dailyMcqs.length) {
+          showToast("No articles available to generate MCQs.");
+          return;
+        }
+      }
+      if (targetLang === "hi" && dailyMcqs.some(m => !m.questionHI)) {
+        await translateDailyMcqsToHindi(true);
+      }
+
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+      const stage = document.getElementById("pdfOffscreenStage");
+      modal.classList.remove("hidden");
+      titleEl.textContent = `Generating Daily CA Banking_DPP PDF (${targetLang.toUpperCase()})...`;
+
+      try {
+        const pages = buildDppPdfPages(targetLang);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+        for (let i = 0; i < pages.length; i++) {
+          statusEl.textContent = `Rendering DPP Page ${i + 1} of ${pages.length}...`;
+          barEl.style.width = Math.round(((i + 0.5) / pages.length) * 100) + "%";
+          stage.innerHTML = pages[i].html;
+          const el = stage.firstElementChild;
+          await new Promise(r => setTimeout(r, 35));
+          const canvas = await window.html2canvas(el, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff",
+            width: 794,
+            height: 1123,
+            windowWidth: 794,
+            windowHeight: 1123
+          });
+          const imgData = canvas.toDataURL("image/jpeg", 0.92);
+          if (i > 0) pdf.addPage("a4", "portrait");
+          pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+        }
+        const slug = `${state.meta.day || "Daily"}_${state.meta.month || "CA"}_${state.meta.year || "2026"}`.replace(/[^a-zA-Z0-9]+/g, "_");
+        const filename = `Daily_CA_${slug}_MCQs_${targetLang.toUpperCase()}.pdf`;
+        pdf.save(filename);
+        showToast(`Downloaded ${filename} (${pages.length} pages)!`);
+      } catch (err) {
+        console.error(err);
+        showToast("DPP PDF export failed: " + (err.message || err));
+      } finally {
+        stage.innerHTML = "";
+        modal.classList.add("hidden");
+      }
+    }
+
+    function sendDailyMcqsToMonthlyMagazine() {
+      if (!dailyMcqs.length) {
+        showToast("Generate Daily MCQs first.");
+        return;
+      }
+      const existingNorm = new Set((magState.mcqs || []).map(m => _mcqNorm(m.question).slice(0, 60)));
+      let added = 0;
+      for (const m of dailyMcqs) {
+        const key = _mcqNorm(m.question).slice(0, 60);
+        if (existingNorm.has(key)) continue;
+        existingNorm.add(key);
+        magState.mcqs.push({
+          id: "mag_mcq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          question: m.question + (m.closingLine ? " " + m.closingLine : ""),
+          questionHI: m.questionHI || "",
+          statements: (m.statements || []).slice(),
+          statementsHI: (m.statementsHI || []).slice(),
+          options: (m.options || []).slice(),
+          optionsHI: (m.optionsHI || []).slice(),
+          answer: (m.answer || "").toLowerCase()
+        });
+        added++;
+      }
+      saveMagState();
+      renderMagAll();
+      showToast(`Sent ${added} unique MCQs to Monthly Magazine Studio (Total: ${magState.mcqs.length}).`);
+    }
+
+    function openDailyMcqsQuick() {
+      if (typeof setAppMode === "function") setAppMode("daily");
+      if (!dailyMcqs.length && state && state.articles && state.articles.length) {
+        generateDailyMcqsFromCurrentArticles(true);
+      }
+      setEditorTab("mcqs");
+    }
+
+    // Extend setEditorTab to support 'mcqs' tab
+    const _origSetEditorTab = setEditorTab;
+    setEditorTab = function(tab) {
+      const panelMcqs = document.getElementById("editorPanelMcqs");
+      const btnMcqs = document.getElementById("tabBtnMcqs");
+      if (tab === "mcqs") {
+        ["editorPanelCalendar", "editorPanelArticles", "editorPanelBanners", "editorPanelSettings"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+        ["tabBtnCalendar", "tabBtnArticles", "tabBtnBanners", "tabBtnSettings"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition flex items-center gap-1";
+        });
+        if (panelMcqs) panelMcqs.classList.remove("hidden");
+        if (btnMcqs) btnMcqs.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white transition flex items-center gap-1";
+        if (!dailyMcqs.length && state && state.articles && state.articles.length) {
+          generateDailyMcqsFromCurrentArticles(true);
+        } else {
+          renderDailyMcqsEditor();
+        }
+      } else {
+        if (panelMcqs) panelMcqs.classList.add("hidden");
+        if (btnMcqs) btnMcqs.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 transition flex items-center gap-1 border border-amber-500/30 bg-amber-500/10";
+        _origSetEditorTab(tab);
+      }
     };
 
     if (document.readyState === "loading") {
