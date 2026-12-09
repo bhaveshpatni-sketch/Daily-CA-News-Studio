@@ -1176,6 +1176,9 @@
           <button id="tabBtnMcqs" onclick="setEditorTab('mcqs')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 transition flex items-center gap-1 border border-amber-500/30 bg-amber-500/10">
             <span>📝 5. Daily MCQs (<span id="dailyMcqCountBadge">0</span>)</span>
           </button>
+          <button id="tabBtnWeekly" onclick="setEditorTab('weekly')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 hover:bg-slate-800 transition flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/10">
+            <span>📚 6. Weekly Compile &amp; MCQs (<span id="weeklyMcqCountBadge">0</span>)</span>
+          </button>
         </div>
 
         <button id="btnAddArticleTop" onclick="addNewArticle()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 transition">
@@ -1492,6 +1495,128 @@
 
         <div id="dailyMcqsEditorList" class="flex flex-col gap-2.5"></div>
       </div>
+
+      <!-- TAB 6: WEEKLY TOPIC-WISE COMPILATION + 20+ WEEKLY COMPILATION MCQS -->
+      <div id="editorPanelWeekly" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-3 max-h-[calc(100vh-155px)] overflow-y-auto">
+        <!-- Step 1: Multi-File Upload & Topic-Wise Weekly Compiler -->
+        <div class="bg-gradient-to-r from-emerald-950/75 to-teal-950/75 border border-emerald-500/40 rounded-xl p-3 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold">Weekly Compiler</span>
+              <h2 class="text-xs sm:text-sm font-bold text-white">Weekly Topic-Wise Compilation &amp; 20+ MCQs</h2>
+            </div>
+            <span id="weeklyCompileStatsBadge" class="text-[11px] font-bold text-amber-300">0 Files • 0 News</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Last week ki saari Daily CA <code class="text-emerald-300">.docx / .pdf</code> files ek saath upload karein — tool unhe automatically <strong>topic-wise merge &amp; compile</strong> karke ek single file bana dega, aur uske around <strong>minimum 20+ unique Weekly Compilation MCQs</strong> (Banking_DPP format) ready kar dega.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-0.5">Weekly Compilation Label / Date Range</label>
+              <input id="inpWeeklyLabel" type="text" value="Weekly Current Affairs Compilation" oninput="weeklyState.label = this.value.trim() || 'Weekly Current Affairs Compilation';" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-semibold" />
+            </div>
+            <div class="flex items-end gap-1.5">
+              <label class="flex-1 cursor-pointer px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold text-center shadow transition">
+                📂 Upload Multiple Daily Files (.docx/.pdf)
+                <input id="inpWeeklyMultiFiles" type="file" accept=".docx,.pdf" multiple onchange="handleWeeklyMultiFileUpload(this)" class="hidden" />
+              </label>
+              <button onclick="clearWeeklyCompilation()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 text-xs font-semibold border border-slate-700 transition" title="Clear Weekly Compilation">
+                🗑 Clear
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+              <input id="chkWeeklyAppend" type="checkbox" checked class="rounded bg-slate-800 border-slate-600" />
+              <span>Append mode (add more days to current week)</span>
+            </label>
+            <button onclick="importCurrentDailyIntoWeekly()" class="text-sky-300 hover:underline font-semibold text-[11px]">
+              + Add Current Daily CA Articles
+            </button>
+          </div>
+
+          <!-- Uploaded Files & Topic Breakdown Chips -->
+          <div id="weeklyFilesSummaryBox" class="hidden bg-slate-950/80 border border-slate-800 rounded-lg p-2.5 flex flex-col gap-2">
+            <div id="weeklyFilesChips" class="flex flex-wrap gap-1.5"></div>
+            <div id="weeklyTopicsChips" class="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-800/80"></div>
+          </div>
+
+          <!-- Compiled Weekly File Export Actions -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 border-t border-slate-800/80">
+            <button onclick="exportWeeklyCompiledWordDoc('en')" class="px-2 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-bold transition text-center">
+              📄 Compiled Doc (EN)
+            </button>
+            <button onclick="exportWeeklyCompiledWordDoc('hi')" class="px-2 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-[11px] font-bold transition text-center">
+              📄 Compiled Doc (HI)
+            </button>
+            <button onclick="loadWeeklyCompiledIntoDailyPdf()" class="px-2 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold transition text-center">
+              👁 Load in PDF Preview
+            </button>
+            <button onclick="sendWeeklyAllToMonthlyMagazine()" class="px-2 py-1.5 rounded-lg bg-orange-700 hover:bg-orange-600 text-white text-[11px] font-bold transition text-center">
+              ↗ Send to Magazine
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Weekly Compilation MCQs (Minimum 20+ Unique MCQs) -->
+        <div class="bg-gradient-to-r from-amber-950/70 to-indigo-950/70 border border-amber-500/40 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold">Weekly Compilation MCQs</span>
+              <h3 class="text-xs sm:text-sm font-bold text-white">Minimum 20+ Topic-Balanced MCQs</h3>
+            </div>
+            <span id="weeklyMcqStatusBadge" class="text-[11px] font-bold text-emerald-300">0 MCQs</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-[11px] font-semibold text-slate-300">Target MCQs:</label>
+            <select id="selWeeklyMcqCount" onchange="weeklyState.targetMcqs = parseInt(this.value, 10) || 20;" class="px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs font-bold text-white">
+              <option value="20" selected>20 Unique MCQs (Minimum)</option>
+              <option value="25">25 Unique MCQs</option>
+              <option value="30">30 Unique MCQs</option>
+              <option value="40">40 Unique MCQs</option>
+              <option value="60">Max Unique (All News)</option>
+            </select>
+            <button onclick="generateWeeklyCompilationMcqs(false)" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-white text-xs font-bold shadow transition">
+              ⚡ Generate 20+ Weekly MCQs
+            </button>
+            <button onclick="translateWeeklyMcqsToHindi(false)" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              🌐 Translate MCQs to HI
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1 border-t border-slate-800/80">
+            <button onclick="exportWeeklyMcqsWordDoc('en')" class="px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition text-center">
+              📄 Weekly MCQs (.doc) EN
+            </button>
+            <button onclick="exportWeeklyMcqsWordDoc('hi')" class="px-2 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition text-center">
+              📄 Weekly MCQs (.doc) HI
+            </button>
+            <button onclick="exportWeeklyMcqsDppPdf('en')" class="px-2 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold transition text-center">
+              ⬇ Weekly DPP PDF (EN)
+            </button>
+            <button onclick="exportWeeklyMcqsDppPdf('hi')" class="px-2 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold transition text-center">
+              ⬇ Weekly DPP PDF (HI)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button onclick="addBlankWeeklyMcq()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-semibold border border-slate-700">
+              + Add Custom Weekly MCQ
+            </button>
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] text-slate-400">View/Edit:</span>
+              <button id="btnWeeklyMcqViewEN" onclick="setWeeklyMcqEditLang('en')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white">EN</button>
+              <button id="btnWeeklyMcqViewHI" onclick="setWeeklyMcqEditLang('hi')" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300">HI</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="weeklyMcqsEditorList" class="flex flex-col gap-2.5"></div>
+      </div>
+
 
 
     </section>
@@ -8416,7 +8541,7 @@
               sourceArticleIdx: idx,
               category: e.cat,
               archetype: "Static GK Bonus",
-              question: `In connection with "${e.title}", what/where is the ${pair.k.toLowerCase().includes(subj.toLowerCase()) ? pair.k : pair.k + " of " + subj}?`,
+              question: `In connection with "${e.title}", where is the ${pair.k.trim().includes(" ") ? pair.k : pair.k + " of " + subj} located?`,
               statements: [],
               options,
               answer,
@@ -9128,6 +9253,945 @@
         if (panelMcqs) panelMcqs.classList.add("hidden");
         if (btnMcqs) btnMcqs.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 transition flex items-center gap-1 border border-amber-500/30 bg-amber-500/10";
         _origSetEditorTab(tab);
+      }
+    };
+
+
+    // =========================================================================
+    // WEEKLY TOPIC-WISE COMPILATION + WEEKLY COMPILATION MCQS (MIN 20+ MCQS)
+    // =========================================================================
+    const WEEKLY_TOPIC_ORDER = [
+      { id: "rbi", name: "RBI in News & Monetary Policy", hi: "आरबीआई समाचार और मौद्रिक नीति", keys: ["rbi", "reserve bank", "repo rate", "mpc", "monetary policy", "upi", "npci", "cbdc"] },
+      { id: "banking", name: "Banking and Finance", hi: "बैंकिंग और वित्त", keys: ["bank", "sebi", "ifsca", "irdai", "pfrda", "nabard", "sidbi", "lrs", "nbfc", "loan", "credit", "insurance", "fintech", "gift city"] },
+      { id: "economy", name: "Business and Economy", hi: "व्यापार और अर्थव्यवस्था", keys: ["gdp", "economy", "inflation", "profit", "npa", "gst", "export", "import", "trade", "imf", "world bank", "adb", "fiscal", "startup", "ipo", "market"] },
+      { id: "national", name: "National Affairs", hi: "राष्ट्रीय समाचार", keys: ["parliament", "centre", "central government", "union cabinet", "pm modi", "ministry", "amendment", "bill", "scheme", "yojana", "supreme court", "coin", "pib", "india"] },
+      { id: "international", name: "International Affairs", hi: "अंतर्राष्ट्रीय समाचार", keys: ["un ", "united nations", "bilateral", "global", "foreign", "usa", "china", "russia", "europe", "g20", "brics", "sco", "asean", "treaty"] },
+      { id: "state", name: "State Affairs", hi: "राज्य समाचार", keys: ["state", "chief minister", "maharashtra", "manipur", "gujarat", "uttar pradesh", "karnataka", "tamil nadu", "kerala", "assam", "bihar", "rajasthan", "odisha", "telangana", "andhra", "mumbai", "bengaluru"] },
+      { id: "defence", name: "Defence Affairs", hi: "रक्षा समाचार", keys: ["defence", "defense", "drdo", "army", "navy", "air force", "missile", "exercise", "ins ", "submarine", "hal"] },
+      { id: "science", name: "Science and Technology", hi: "विज्ञान और प्रौद्योगिकी", keys: ["isro", "nasa", "satellite", "space", "ai ", "artificial intelligence", "quantum", "launch vehicle", "hydrofoil", "electric", "tech"] },
+      { id: "summits", name: "Summits, Conferences & MoUs", hi: "शिखर सम्मेलन और समझौता ज्ञापन", keys: ["summit", "conference", "conclave", "mou", "agreement", "partnership", "memorandum", "forum"] },
+      { id: "reports", name: "Reports, Rankings and Indices", hi: "रिपोर्ट, रैंकिंग और सूचकांक", keys: ["index", "ranking", "report", "survey", "ranked", "tops"] },
+      { id: "awards", name: "Awards and Honours", hi: "पुरस्कार और सम्मान", keys: ["award", "honour", "honor", "prize", "medal", "shilp guru", "padma", "nobel", "confer"] },
+      { id: "appointments", name: "Appointments and Resignations", hi: "नियुक्तियाँ और इस्तीफे", keys: ["appoint", "takes charge", "chairman", "ceo", "md ", "director", "governor", "president", "resign", "succeed"] },
+      { id: "sports", name: "Sports Affairs", hi: "खेल समाचार", keys: ["sport", "cricket", "grand prix", "formula", "olympic", "championship", "trophy", "world cup", "open", "chess", "badminton", "tennis", "football", "hockey"] },
+      { id: "days", name: "Important Days, Books & Obituaries", hi: "महत्वपूर्ण दिवस, पुस्तकें और निधन", keys: ["day", "jayanti", "book", "author", "passes away", "obituary", "died", "anniversary"] }
+    ];
+
+    const weeklyState = {
+      label: "Weekly Current Affairs Compilation",
+      files: [],        // { name, count, imgCount }
+      articles: [],     // { id, topicId, topicName, topicHI, titleEN, titleHI, image, bulletsEN, bulletsHI, gkEN, gkHI, sourceFile }
+      mcqs: [],         // Weekly Compilation MCQs (min 20+)
+      targetMcqs: 20,
+      editLang: "en"
+    };
+
+    function classifyWeeklyTopic(catText, titleText, bulletsText) {
+      const cat = (catText || "").toLowerCase().trim();
+      const head = (titleText || "").toLowerCase();
+      const full = (cat + " " + head + " " + (bulletsText || "")).toLowerCase();
+
+      if (cat.includes("rbi")) return WEEKLY_TOPIC_ORDER[0];
+      if (cat.includes("banking") || cat.includes("financ")) return WEEKLY_TOPIC_ORDER[1];
+      if (cat.includes("business") || cat.includes("economy")) return WEEKLY_TOPIC_ORDER[2];
+      if (cat.includes("national")) return WEEKLY_TOPIC_ORDER[3];
+      if (cat.includes("international")) return WEEKLY_TOPIC_ORDER[4];
+      if (cat.includes("state")) return WEEKLY_TOPIC_ORDER[5];
+      if (cat.includes("defence") || cat.includes("defense")) return WEEKLY_TOPIC_ORDER[6];
+      if (cat.includes("science") || cat.includes("tech")) return WEEKLY_TOPIC_ORDER[7];
+      if (cat.includes("summit") || cat.includes("mou") || cat.includes("agreement")) return WEEKLY_TOPIC_ORDER[8];
+      if (cat.includes("report") || cat.includes("rank") || cat.includes("index")) return WEEKLY_TOPIC_ORDER[9];
+      if (cat.includes("award") || cat.includes("honour") || cat.includes("prize")) return WEEKLY_TOPIC_ORDER[10];
+      if (cat.includes("appoint") || cat.includes("resign")) return WEEKLY_TOPIC_ORDER[11];
+      if (cat.includes("sport")) return WEEKLY_TOPIC_ORDER[12];
+      if (cat.includes("day") || cat.includes("book") || cat.includes("obituar")) return WEEKLY_TOPIC_ORDER[13];
+
+      let best = WEEKLY_TOPIC_ORDER[3], bestScore = 0;
+      for (const t of WEEKLY_TOPIC_ORDER) {
+        let score = 0;
+        for (const kw of t.keys) {
+          if (head.includes(kw)) score += 3;
+          else if (full.includes(kw)) score += 1;
+        }
+        if (score > bestScore) { bestScore = score; best = t; }
+      }
+      return best;
+    }
+
+    function sortWeeklyArticlesTopicWise() {
+      const orderIdx = new Map(WEEKLY_TOPIC_ORDER.map((t, i) => [t.id, i]));
+      weeklyState.articles.sort((a, b) => {
+        const ia = orderIdx.has(a.topicId) ? orderIdx.get(a.topicId) : 99;
+        const ib = orderIdx.has(b.topicId) ? orderIdx.get(b.topicId) : 99;
+        return ia - ib;
+      });
+    }
+
+    function getWeeklyTopicGroups() {
+      sortWeeklyArticlesTopicWise();
+      const map = new Map();
+      for (const a of weeklyState.articles) {
+        const tid = a.topicId || "national";
+        if (!map.has(tid)) {
+          const def = WEEKLY_TOPIC_ORDER.find(t => t.id === tid) || WEEKLY_TOPIC_ORDER[3];
+          map.set(tid, { id: tid, name: a.topicName || def.name, hi: a.topicHI || def.hi, articles: [] });
+        }
+        map.get(tid).articles.push(a);
+      }
+      return Array.from(map.values());
+    }
+
+    // Topic-balanced, minimum 20+ unique MCQ generator for Weekly Compilation
+    function generateWeeklyMcqsFromCompiledArticles(articles, requestedCount) {
+      const list = (articles || []).filter(a => (a.titleEN || a.title || "").trim());
+      if (!list.length) return [];
+
+      // Enforce minimum 20 MCQs (or max possible if user selected higher)
+      const desired = Math.max(20, Math.min(60, requestedCount || 20));
+
+      // Group articles by topic and round-robin interleave so MCQs span ALL topics evenly
+      const byTopic = new Map();
+      for (const a of list) {
+        const key = a.topicId || a.catEN || "general";
+        if (!byTopic.has(key)) byTopic.set(key, []);
+        byTopic.get(key).push(a);
+      }
+      const topicQueues = Array.from(byTopic.values());
+      const interleaved = [];
+      let round = 0;
+      let addedAny = true;
+      while (addedAny) {
+        addedAny = false;
+        for (const q of topicQueues) {
+          if (round < q.length) {
+            interleaved.push(q[round]);
+            addedAny = true;
+          }
+        }
+        round++;
+      }
+
+      const out = [];
+      const usedStems = new Set();
+      const usedArchetypes = new Set();
+      const pushIfUnique = (q) => {
+        if (!q || !q.question) return false;
+        const k = _mcqNorm(q.question).slice(0, 75);
+        if (usedStems.has(k)) return false;
+        usedStems.add(k);
+        out.push(q);
+        return true;
+      };
+
+      // Pass 1: 1 primary exam MCQ per interleaved article
+      for (let i = 0; i < interleaved.length && out.length < desired; i++) {
+        const q = _makeMcqFromArticle(interleaved[i], i, usedArchetypes);
+        if (q) pushIfUnique(q);
+      }
+
+      // Pass 2: Bonus Static GK / Statement-Based Mains MCQs across articles
+      let bonusNum = 0;
+      for (let i = 0; i < interleaved.length && out.length < desired; i++) {
+        const existingForArt = out.find(m => m.sourceArticleIdx === i);
+        const q = _makeBonusStaticOrSecondaryMcq(interleaved[i], i, bonusNum++);
+        if (q) {
+          const sameType = existingForArt && existingForArt.archetype.startsWith("Statement") && q.archetype.startsWith("Statement");
+          if (!sameType) pushIfUnique(q);
+        }
+      }
+
+      // Pass 3: If still below desired (e.g., user uploaded fewer than 12 articles but wants minimum 20 MCQs),
+      // mine every remaining Static GK pair, quantitative figure, and bullet fact across articles
+      for (let i = 0; i < interleaved.length && out.length < desired; i++) {
+        const art = interleaved[i];
+        const e = _extractArticleEntities(art);
+        const solBullets = _buildSolutionBullets(e.bullets, 3);
+        const gkBullets = e.gk.slice(0, 3);
+
+        // 3a. Any untouched Static GK key-value pairs
+        for (let gi = 0; gi < e.gkPairs.length && out.length < desired; gi++) {
+          const pair = e.gkPairs[gi];
+          const seed = i * 29 + gi * 11 + 3;
+          const yr = pair.v.match(/\b(18\d{2}|19\d{2}|20[0-2]\d)\b/);
+          const amt = pair.v.match(/(?:₹|Rs\.?\s*|\$)\s*\d+(?:,\d+)*(?:\.\d+)?(?:\s*(?:lakh\s+crore|crore|lakh|million|billion|thousand))?/i);
+          let optsObj = null;
+          if (amt) {
+            const d = _generateNumericDistractors(amt[0]);
+            if (d.length >= 4) optsObj = _buildOptionsWithAnswer(amt[0], d, seed);
+          } else if (yr) {
+            const d = _generateNumericDistractors(yr[1]);
+            if (d.length >= 4) optsObj = _buildOptionsWithAnswer(yr[1], d, seed);
+          } else if (/headquarter|hq|capital|city|located|venue/i.test(pair.k)) {
+            const city = pair.v.split(",")[0].trim();
+            const d = _pickDistractors(city, MCQ_POOLS.cities, 4, seed);
+            if (d.length >= 4) optsObj = _buildOptionsWithAnswer(city, d, seed);
+          } else if (pair.v.length <= 45) {
+            const d = _pickDistractors(pair.v, [...MCQ_POOLS.regulators, ...MCQ_POOLS.ministries, ...MCQ_POOLS.psus], 4, seed);
+            if (d.length >= 4) optsObj = _buildOptionsWithAnswer(pair.v, d, seed);
+          }
+          if (optsObj) {
+            pushIfUnique({
+              id: `wmcq_p3_${Date.now()}_${i}_${gi}`,
+              sourceArticleIdx: i,
+              category: e.cat,
+              archetype: "Weekly Static GK",
+              question: `In reference to "${e.title}", identify the correct ${pair.k}:`,
+              statements: [],
+              options: optsObj.options,
+              answer: optsObj.answer,
+              solution: [`${pair.k}: ${pair.v}.`, ...solBullets.slice(0, 2)],
+              staticGk: gkBullets
+            });
+          }
+        }
+
+        // 3b. Quantitative figures inside bullets (percentages / amounts)
+        for (let bi = 0; bi < e.bullets.length && out.length < desired; bi++) {
+          const b = e.bullets[bi];
+          const numM = b.match(/(?:₹|Rs\.?\s*|\$)\s*\d+(?:,\d+)*(?:\.\d+)?(?:\s*(?:lakh\s+crore|crore|lakh|million|billion|thousand))?|\b\d+(?:\.\d+)?%/i);
+          if (numM) {
+            const val = numM[0].trim();
+            const d = _generateNumericDistractors(val);
+            if (d.length >= 4) {
+              const optsObj = _buildOptionsWithAnswer(val, d, i * 31 + bi * 7);
+              const masked = b.replace(numM[0], "______");
+              pushIfUnique({
+                id: `wmcq_p3n_${Date.now()}_${i}_${bi}`,
+                sourceArticleIdx: i,
+                category: e.cat,
+                archetype: "Weekly Data Fact",
+                question: `Complete the key exam fact from recent news (${e.cat}): "${masked}"`,
+                statements: [],
+                options: optsObj.options,
+                answer: optsObj.answer,
+                solution: solBullets,
+                staticGk: gkBullets
+              });
+            }
+          }
+        }
+      }
+
+      // Rebalance (A)-(E) answer positions cleanly for non-statement MCQs
+      const lettersBal = ["A", "B", "C", "D", "E"];
+      out.forEach((m, idx) => {
+        if (m.statements && m.statements.length) return;
+        if (!Array.isArray(m.options) || m.options.length !== 5) return;
+        const curPos = lettersBal.indexOf(m.answer);
+        if (curPos < 0) return;
+        const targetPos = (idx * 3 + 1) % 5;
+        if (curPos !== targetPos) {
+          const tmp = m.options[targetPos];
+          m.options[targetPos] = m.options[curPos];
+          m.options[curPos] = tmp;
+          m.answer = lettersBal[targetPos];
+        }
+      });
+      return out;
+    }
+
+    async function handleWeeklyMultiFileUpload(inputEl) {
+      const files = Array.from(inputEl.files || []);
+      inputEl.value = "";
+      if (!files.length) return;
+
+      const appendMode = document.getElementById("chkWeeklyAppend")?.checked !== false;
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+      modal.classList.remove("hidden");
+      titleEl.textContent = "Merging & Compiling Weekly CA Files...";
+      const progress = (msg, frac) => {
+        statusEl.textContent = msg;
+        barEl.style.width = Math.max(8, Math.round((frac || 0) * 100)) + "%";
+      };
+
+      try {
+        if (!appendMode) {
+          weeklyState.files = [];
+          weeklyState.articles = [];
+          weeklyState.mcqs = [];
+        }
+        const existingNorm = new Set(weeklyState.articles.map(a => _mcqNorm(a.titleEN).slice(0, 60)));
+        let totalAdded = 0, totalSkipped = 0;
+
+        for (let fi = 0; fi < files.length; fi++) {
+          const file = files[fi];
+          const baseFrac = fi / files.length;
+          progress(`Reading ${file.name} (${fi + 1}/${files.length})...`, baseFrac + 0.1 / files.length);
+          const ext = (file.name.split(".").pop() || "").toLowerCase();
+          if (ext !== "docx" && ext !== "pdf") {
+            showToast(`Skipped ${file.name}: please upload .docx or .pdf files.`);
+            continue;
+          }
+          const buffer = await file.arrayBuffer();
+          const blocks = ext === "pdf"
+            ? await readPdfBlocks(buffer, (m, f) => progress(`${file.name}: ${m}`, baseFrac + (f / files.length)))
+            : await readDocxBlocks(buffer, (m, f) => progress(`${file.name}: ${m}`, baseFrac + (f / files.length)));
+          const parsed = parseNewsBlocks(blocks);
+
+          let fileAdded = 0, fileImgs = 0;
+          for (const item of parsed.articles) {
+            const title = (item.title || "").trim();
+            if (!title) continue;
+            const norm = _mcqNorm(title).slice(0, 60);
+            if (existingNorm.has(norm)) { totalSkipped++; continue; }
+            existingNorm.add(norm);
+            const topic = classifyWeeklyTopic(item.category, title, (item.bullets || []).join(" "));
+            const imgSrc = item.img ? (item.img.src || item.img.uri || "") : "";
+            if (imgSrc) fileImgs++;
+            weeklyState.articles.push({
+              id: `wk_${Date.now()}_${fi}_${fileAdded}`,
+              topicId: topic.id,
+              topicName: topic.name,
+              topicHI: topic.hi,
+              catEN: topic.name,
+              catHI: topic.hi,
+              titleEN: title,
+              titleHI: "",
+              image: imgSrc,
+              bulletsEN: (item.bullets || []).filter(Boolean),
+              bulletsHI: [],
+              gkEN: (item.gk || []).filter(Boolean),
+              gkHI: [],
+              sourceFile: file.name
+            });
+            fileAdded++;
+            totalAdded++;
+          }
+          weeklyState.files.push({ name: file.name, count: fileAdded, imgCount: fileImgs });
+        }
+
+        sortWeeklyArticlesTopicWise();
+        const selCount = document.getElementById("selWeeklyMcqCount");
+        weeklyState.targetMcqs = selCount ? (parseInt(selCount.value, 10) || 20) : 20;
+        weeklyState.mcqs = generateWeeklyMcqsFromCompiledArticles(weeklyState.articles, weeklyState.targetMcqs);
+
+        renderWeeklyUI();
+        showToast(`Compiled ${weeklyState.articles.length} topic-wise articles from ${weeklyState.files.length} file(s) & generated ${weeklyState.mcqs.length} Weekly MCQs!` + (totalSkipped ? ` (${totalSkipped} duplicates skipped)` : ""));
+      } catch (err) {
+        console.error(err);
+        showToast("Error compiling weekly files: " + (err.message || err));
+      } finally {
+        modal.classList.add("hidden");
+      }
+    }
+
+    function importCurrentDailyIntoWeekly() {
+      if (!state || !Array.isArray(state.articles) || !state.articles.length) {
+        showToast("No articles in Daily CA Studio to import.");
+        return;
+      }
+      const existingNorm = new Set(weeklyState.articles.map(a => _mcqNorm(a.titleEN).slice(0, 60)));
+      let added = 0;
+      for (const a of state.articles) {
+        const title = (a.titleEN || "").trim();
+        if (!title) continue;
+        const norm = _mcqNorm(title).slice(0, 60);
+        if (existingNorm.has(norm)) continue;
+        existingNorm.add(norm);
+        const topic = classifyWeeklyTopic(a.catEN || a.categoryEN, title, (a.bulletsEN || []).join(" "));
+        weeklyState.articles.push({
+          id: `wk_daily_${Date.now()}_${added}`,
+          topicId: topic.id,
+          topicName: topic.name,
+          topicHI: topic.hi,
+          catEN: topic.name,
+          catHI: topic.hi,
+          titleEN: title,
+          titleHI: a.titleHI || "",
+          image: a.image || "",
+          bulletsEN: (a.bulletsEN || []).slice(),
+          bulletsHI: (a.bulletsHI || []).slice(),
+          gkEN: (a.gkEN || []).slice(),
+          gkHI: (a.gkHI || []).slice(),
+          sourceFile: "Daily CA Studio"
+        });
+        added++;
+      }
+      if (added) {
+        weeklyState.files.push({ name: `Daily CA (${state.meta.day || ""} ${state.meta.month || ""})`.trim(), count: added, imgCount: 0 });
+      }
+      sortWeeklyArticlesTopicWise();
+      weeklyState.mcqs = generateWeeklyMcqsFromCompiledArticles(weeklyState.articles, weeklyState.targetMcqs || 20);
+      renderWeeklyUI();
+      showToast(`Added ${added} articles to Weekly Compilation & generated ${weeklyState.mcqs.length} Weekly MCQs!`);
+    }
+
+    function clearWeeklyCompilation() {
+      weeklyState.files = [];
+      weeklyState.articles = [];
+      weeklyState.mcqs = [];
+      renderWeeklyUI();
+      showToast("Cleared Weekly Compilation & Weekly MCQs.");
+    }
+
+    function generateWeeklyCompilationMcqs(silent) {
+      const sel = document.getElementById("selWeeklyMcqCount");
+      weeklyState.targetMcqs = sel ? (parseInt(sel.value, 10) || 20) : 20;
+      if (!weeklyState.articles.length) {
+        if (!silent) showToast("Please upload weekly .docx/.pdf files (or click '+ Add Current Daily CA Articles') first.");
+        return;
+      }
+      weeklyState.mcqs = generateWeeklyMcqsFromCompiledArticles(weeklyState.articles, weeklyState.targetMcqs);
+      renderWeeklyUI();
+      if (!silent) showToast(`Generated ${weeklyState.mcqs.length} unique topic-balanced Weekly Compilation MCQs!`);
+    }
+
+    function setWeeklyMcqEditLang(lang) {
+      weeklyState.editLang = lang === "hi" ? "hi" : "en";
+      const btnE = document.getElementById("btnWeeklyMcqViewEN");
+      const btnH = document.getElementById("btnWeeklyMcqViewHI");
+      if (btnE && btnH) {
+        btnE.className = weeklyState.editLang === "en" ? "px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-600 text-white" : "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300";
+        btnH.className = weeklyState.editLang === "hi" ? "px-2 py-0.5 rounded text-[10px] font-bold bg-amber-600 text-white" : "px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300";
+      }
+      renderWeeklyMcqsEditor();
+    }
+
+    function addBlankWeeklyMcq() {
+      weeklyState.mcqs.push({
+        id: "wmcq_custom_" + Date.now(),
+        sourceArticleIdx: -1,
+        category: "Weekly Current Affairs",
+        archetype: "Custom Weekly MCQ",
+        question: "Enter your Weekly Compilation MCQ question here?",
+        statements: [],
+        closingLine: "",
+        options: ["Option A", "Option B", "Option C", "Option D", "Option E"],
+        answer: "A",
+        solution: ["Add detailed Text Solution pointer here."],
+        staticGk: ["Add Static GK fact here."]
+      });
+      renderWeeklyUI();
+    }
+
+    function deleteWeeklyMcq(idx) {
+      weeklyState.mcqs.splice(idx, 1);
+      renderWeeklyUI();
+    }
+
+    function updateWeeklyMcqField(idx, field, value) {
+      const m = weeklyState.mcqs[idx];
+      if (!m) return;
+      const isHI = weeklyState.editLang === "hi";
+      if (field === "question") { if (isHI) m.questionHI = value; else m.question = value; }
+      else if (field === "statements") { const arr = value.split("\n").map(s => s.trim()).filter(Boolean); if (isHI) m.statementsHI = arr; else m.statements = arr; }
+      else if (field === "answer") { m.answer = value; }
+      else if (field === "solution") { const arr = value.split("\n").map(s => s.trim()).filter(Boolean); if (isHI) m.solutionHI = arr; else m.solution = arr; }
+      else if (field === "staticGk") { const arr = value.split("\n").map(s => s.trim()).filter(Boolean); if (isHI) m.staticGkHI = arr; else m.staticGk = arr; }
+      else if (field.startsWith("opt_")) {
+        const oi = parseInt(field.split("_")[1], 10);
+        if (isHI) { if (!m.optionsHI) m.optionsHI = m.options.slice(); m.optionsHI[oi] = value; }
+        else { m.options[oi] = value; }
+      }
+    }
+
+    function renderWeeklyUI() {
+      const countBadge = document.getElementById("weeklyMcqCountBadge");
+      const statsBadge = document.getElementById("weeklyCompileStatsBadge");
+      const mcqStatus = document.getElementById("weeklyMcqStatusBadge");
+      const sumBox = document.getElementById("weeklyFilesSummaryBox");
+      const filesChips = document.getElementById("weeklyFilesChips");
+      const topicsChips = document.getElementById("weeklyTopicsChips");
+
+      if (countBadge) countBadge.textContent = String(weeklyState.mcqs.length);
+      if (statsBadge) statsBadge.textContent = `${weeklyState.files.length} File(s) • ${weeklyState.articles.length} News`;
+      if (mcqStatus) {
+        const hiDone = weeklyState.mcqs.length && weeklyState.mcqs.every(m => m.questionHI);
+        mcqStatus.textContent = `${weeklyState.mcqs.length} MCQs${hiDone ? " (EN + HI)" : " (EN)"}`;
+      }
+
+      if (sumBox && filesChips && topicsChips) {
+        if (weeklyState.articles.length || weeklyState.files.length) {
+          sumBox.classList.remove("hidden");
+          filesChips.innerHTML = weeklyState.files.map(f =>
+            `<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-slate-200 font-semibold">📄 ${escapeHtml(f.name)} <span class="text-emerald-400">(+${f.count})</span></span>`
+          ).join("");
+          const groups = getWeeklyTopicGroups();
+          topicsChips.innerHTML = `<span class="text-[10px] text-slate-400 font-bold self-center mr-1">Topic-Wise:</span>` + groups.map(g =>
+            `<span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-500/30 text-[10px] text-emerald-300 font-semibold">${escapeHtml(g.name)} (${g.articles.length})</span>`
+          ).join("");
+        } else {
+          sumBox.classList.add("hidden");
+        }
+      }
+      renderWeeklyMcqsEditor();
+    }
+
+    function renderWeeklyMcqsEditor() {
+      const box = document.getElementById("weeklyMcqsEditorList");
+      if (!box) return;
+      if (!weeklyState.mcqs.length) {
+        box.innerHTML = `<div class="bg-slate-950/70 border border-slate-800 rounded-xl p-5 text-center text-xs text-slate-400">
+          Upload multiple Daily CA <strong>.docx / .pdf</strong> files above to merge them topic-wise and auto-generate <strong>20+ Weekly Compilation MCQs</strong>.
+        </div>`;
+        return;
+      }
+      const isHI = weeklyState.editLang === "hi";
+      const letters = ["A", "B", "C", "D", "E"];
+      box.innerHTML = weeklyState.mcqs.map((m, i) => {
+        const qText = isHI ? (m.questionHI || m.question) : m.question;
+        const stmts = isHI ? (m.statementsHI || m.statements || []) : (m.statements || []);
+        const opts = isHI ? (m.optionsHI || m.options || []) : (m.options || []);
+        const sol = isHI ? (m.solutionHI || m.solution || []) : (m.solution || []);
+        const gk = isHI ? (m.staticGkHI || m.staticGk || []) : (m.staticGk || []);
+        return `
+          <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Q${i + 1}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 text-[10px] font-semibold">${escapeHtml(m.archetype || "Weekly MCQ")}</span>
+                <span class="text-[10px] text-slate-400">${escapeHtml(m.category || "")}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-[10px] text-slate-400 font-semibold">Ans:</label>
+                <select onchange="updateWeeklyMcqField(${i}, 'answer', this.value)" class="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs font-bold">
+                  ${letters.map(L => `<option value="${L}" ${m.answer === L ? "selected" : ""}>(${L})</option>`).join("")}
+                </select>
+                <button onclick="deleteWeeklyMcq(${i})" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-1" title="Delete MCQ">✕</button>
+              </div>
+            </div>
+            <textarea rows="2" oninput="updateWeeklyMcqField(${i}, 'question', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs text-white leading-relaxed">${escapeHtml(qText)}</textarea>
+            ${stmts.length ? `<textarea rows="3" oninput="updateWeeklyMcqField(${i}, 'statements', this.value)" class="w-full px-2.5 py-1.5 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">${escapeHtml(stmts.join("\n"))}</textarea>` : ""}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${letters.map((L, oi) => `
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold ${m.answer === L ? "text-emerald-400" : "text-slate-400"} w-5">(${L})</span>
+                  <input type="text" value="${escapeHtml(opts[oi] || "")}" oninput="updateWeeklyMcqField(${i}, 'opt_${oi}', this.value)" class="flex-1 px-2 py-1 rounded bg-slate-900 border ${m.answer === L ? "border-emerald-500/60" : "border-slate-700"} text-[11px] text-white" />
+                </div>
+              `).join("")}
+            </div>
+            <details class="text-[11px] text-slate-300">
+              <summary class="cursor-pointer text-sky-400 font-semibold select-none">Edit Text Solution &amp; Static GK</summary>
+              <div class="mt-2 flex flex-col gap-1.5">
+                <textarea rows="3" oninput="updateWeeklyMcqField(${i}, 'solution', this.value)" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">${escapeHtml(sol.join("\n"))}</textarea>
+                <textarea rows="2" oninput="updateWeeklyMcqField(${i}, 'staticGk', this.value)" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-slate-200">${escapeHtml(gk.join("\n"))}</textarea>
+              </div>
+            </details>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function _translateLinesFast(unique, modalTitle) {
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+      modal.classList.remove("hidden");
+      titleEl.textContent = modalTitle;
+      statusEl.textContent = `Translating ${unique.length} lines...`;
+      barEl.style.width = "10%";
+      try {
+        if (typeof translateLinesBatchToHindi === "function") {
+          return await translateLinesBatchToHindi(unique, (msg, frac) => {
+            statusEl.textContent = msg;
+            barEl.style.width = Math.max(10, Math.round((frac || 0) * 100)) + "%";
+          });
+        }
+        return await translateAll(unique, (msg, frac) => {
+          statusEl.textContent = msg;
+          barEl.style.width = Math.max(10, Math.round((frac || 0) * 100)) + "%";
+        });
+      } finally {
+        modal.classList.add("hidden");
+      }
+    }
+
+    async function translateWeeklyArticlesToHindi() {
+      const lines = [];
+      weeklyState.articles.forEach(a => {
+        if (!a.titleHI && a.titleEN) lines.push(a.titleEN);
+        if (!a.bulletsHI || a.bulletsHI.length !== a.bulletsEN.length) (a.bulletsEN || []).forEach(b => lines.push(b));
+        if (!a.gkHI || a.gkHI.length !== a.gkEN.length) (a.gkEN || []).forEach(g => lines.push(g));
+      });
+      const unique = [...new Set(lines.filter(Boolean))];
+      if (!unique.length) return;
+      const out = await _translateLinesFast(unique, "Translating Compiled Weekly CA to Hindi...");
+      const map = new Map(unique.map((s, i) => [s, out[i] || s]));
+      const tr = s => map.get(s) || s;
+      weeklyState.articles.forEach(a => {
+        if (!a.titleHI) a.titleHI = tr(a.titleEN);
+        if (!a.bulletsHI || a.bulletsHI.length !== a.bulletsEN.length) a.bulletsHI = (a.bulletsEN || []).map(tr);
+        if (!a.gkHI || a.gkHI.length !== a.gkEN.length) a.gkHI = (a.gkEN || []).map(tr);
+      });
+    }
+
+    async function translateWeeklyMcqsToHindi(silent) {
+      if (!weeklyState.mcqs.length) {
+        if (!silent) showToast("Generate Weekly Compilation MCQs first.");
+        return;
+      }
+      const lines = [];
+      const add = s => { if (s && typeof s === "string" && s.trim()) lines.push(s.trim()); };
+      weeklyState.mcqs.forEach(m => {
+        add(m.question);
+        (m.statements || []).forEach(add);
+        add(m.closingLine || "");
+        (m.options || []).forEach(add);
+        (m.solution || []).forEach(add);
+        (m.staticGk || []).forEach(add);
+      });
+      const unique = [...new Set(lines)];
+      const translated = await _translateLinesFast(unique, "Translating Weekly Compilation MCQs to Hindi...");
+      const map = new Map(unique.map((s, i) => [s, translated[i] || s]));
+      const tr = s => (s && map.get(s.trim())) || s || "";
+      weeklyState.mcqs.forEach(m => {
+        m.questionHI = tr(m.question);
+        m.statementsHI = (m.statements || []).map(tr);
+        m.closingLineHI = m.closingLine ? tr(m.closingLine) : "";
+        m.optionsHI = (m.options || []).map(tr);
+        m.solutionHI = (m.solution || []).map(tr);
+        m.staticGkHI = (m.staticGk || []).map(tr);
+      });
+      renderWeeklyUI();
+      if (!silent) showToast(`Translated all ${weeklyState.mcqs.length} Weekly Compilation MCQs to Hindi!`);
+    }
+
+    // --- EXPORT TOPIC-WISE COMPILED WEEKLY CA WORD (.DOC) ---
+    async function exportWeeklyCompiledWordDoc(lang) {
+      if (!weeklyState.articles.length) {
+        showToast("Please upload weekly files first to compile.");
+        return;
+      }
+      const isHI = lang === "hi";
+      if (isHI) await translateWeeklyArticlesToHindi();
+
+      const groups = getWeeklyTopicGroups();
+      const label = weeklyState.label || "Weekly Current Affairs Compilation";
+      let qNum = 1;
+      const bodyHtml = groups.map(g => {
+        const heading = isHI ? g.hi : g.name;
+        const itemsHtml = g.articles.map(a => {
+          const title = isHI ? (a.titleHI || a.titleEN) : a.titleEN;
+          const bullets = isHI ? (a.bulletsHI && a.bulletsHI.length ? a.bulletsHI : a.bulletsEN) : a.bulletsEN;
+          const gk = isHI ? (a.gkHI && a.gkHI.length ? a.gkHI : a.gkEN) : a.gkEN;
+          return `
+            <div style="margin-bottom:12pt; page-break-inside:avoid;">
+              <p style="margin:0 0 4pt 0; font-size:11.5pt; color:#b91c1c;"><strong>${qNum++}. ${escapeHtml(title)}</strong></p>
+              ${a.image ? `<p style="margin:4pt 0;"><img src="${a.image}" style="max-width:320px; height:auto;" /></p>` : ""}
+              <ul style="margin:2pt 0 4pt 18pt; padding:0;">
+                ${(bullets || []).map(b => `<li style="margin-bottom:2pt;">${escapeHtml(b)}</li>`).join("")}
+              </ul>
+              ${(gk && gk.length) ? `
+                <p style="margin:3pt 0 2pt 0; color:#1e3a8a;"><strong>${isHI ? "स्टैटिक जीके (Static GK):" : "Static GK:"}</strong></p>
+                <ul style="margin:2pt 0 4pt 18pt; padding:0;">
+                  ${gk.map(k => `<li style="margin-bottom:1.5pt;">${escapeHtml(k)}</li>`).join("")}
+                </ul>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+        return `
+          <h2 style="background:#1e3a8a; color:#ffffff; padding:5pt 10pt; font-size:12.5pt; margin:14pt 0 8pt 0;">${escapeHtml(heading)}</h2>
+          ${itemsHtml}
+        `;
+      }).join("");
+
+      const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>${escapeHtml(label)}</title>
+<style>
+  @page { size: A4; margin: 0.7in; }
+  body { font-family: ${isHI ? "'Mangal', 'Nirmala UI', sans-serif" : "'Calibri', 'Times New Roman', serif"}; font-size: 11pt; line-height: 1.42; color: #111827; }
+  h1 { text-align: center; font-size: 16pt; color: #0f172a; margin-bottom: 4pt; }
+  .sub { text-align: center; font-size: 10pt; color: #475569; margin-bottom: 14pt; }
+</style>
+</head>
+<body>
+  <h1>${escapeHtml(label)} (${isHI ? "हिंदी संस्करण" : "English Edition"})</h1>
+  <p class="sub">Banking Wallah (Physics Wallah) • Topic-Wise Compiled Edition • ${weeklyState.articles.length} News Articles across ${groups.length} Topics</p>
+  ${bodyHtml}
+</body>
+</html>`;
+
+      const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const slug = label.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 40);
+      const filename = `${slug}_TopicWise_${isHI ? "HI" : "EN"}.doc`;
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Downloaded Topic-Wise Compiled File: ${filename} (${weeklyState.articles.length} articles)`);
+    }
+
+    // --- LOAD COMPILED WEEKLY INTO DAILY CA PDF PREVIEW ---
+    async function loadWeeklyCompiledIntoDailyPdf() {
+      if (!weeklyState.articles.length) {
+        showToast("Upload weekly files first.");
+        return;
+      }
+      await translateWeeklyArticlesToHindi();
+      sortWeeklyArticlesTopicWise();
+      state.articles = weeklyState.articles.map((a, i) => ({
+        id: `wk_pdf_${i}_${Date.now()}`,
+        topicKey: a.topicId || "national",
+        exactDate: state.meta.isoDate || selectedCalendarIsoDate,
+        dateBadge: "Weekly Compiled",
+        catEN: a.topicName || "Current Affairs",
+        catHI: a.topicHI || "समसामयिकी",
+        titleEN: a.titleEN,
+        titleHI: a.titleHI || a.titleEN,
+        image: a.image || "",
+        imageH: a.image ? 175 : 0,
+        bulletsEN: a.bulletsEN || [],
+        bulletsHI: (a.bulletsHI && a.bulletsHI.length) ? a.bulletsHI : (a.bulletsEN || []),
+        gkEN: a.gkEN || [],
+        gkHI: (a.gkHI && a.gkHI.length) ? a.gkHI : (a.gkEN || [])
+      }));
+      activeArticleIndex = 0;
+      renderAll();
+      showToast(`Loaded ${state.articles.length} topic-wise compiled articles into Daily CA Bilingual PDF Preview!`);
+    }
+
+    // --- EXPORT WEEKLY COMPILATION MCQS (.DOC WORD — EN & HI) ---
+    async function exportWeeklyMcqsWordDoc(lang) {
+      if (!weeklyState.mcqs.length) {
+        showToast("Generate Weekly Compilation MCQs first.");
+        return;
+      }
+      const isHI = lang === "hi";
+      if (isHI && weeklyState.mcqs.some(m => !m.questionHI)) {
+        await translateWeeklyMcqsToHindi(true);
+      }
+      const prevDaily = dailyMcqs;
+      const origLabel = state.meta.month;
+      try {
+        // Reuse the exact verified Word .doc Banking_DPP formatter with Weekly Compilation title
+        const label = weeklyState.label || "Weekly Compilation";
+        const docTitle = isHI
+          ? `साप्ताहिक संकलन अभ्यास प्रश्न (Weekly Compilation MCQs) — ${label}`
+          : `Weekly Compilation MCQs (Banking_DPP) — ${label}`;
+        const letters = ["A", "B", "C", "D", "E"];
+        const qBlocks = weeklyState.mcqs.map((m, i) => {
+          const q = isHI ? (m.questionHI || m.question) : m.question;
+          const stmts = isHI ? (m.statementsHI || m.statements || []) : (m.statements || []);
+          const closing = isHI ? (m.closingLineHI || m.closingLine || "") : (m.closingLine || "");
+          const opts = isHI ? (m.optionsHI || m.options || []) : (m.options || []);
+          return `
+            <div style="margin-bottom:12pt; page-break-inside:avoid;">
+              <p style="margin:0 0 4pt 0;"><strong>Q${i + 1}.</strong> ${escapeHtml(q)}</p>
+              ${stmts.length ? `<div style="margin:3pt 0 4pt 16pt;">${stmts.map(s => `<p style="margin:0 0 2pt 0;">${escapeHtml(s)}</p>`).join("")}</div>` : ""}
+              ${closing ? `<p style="margin:2pt 0 4pt 0;">${escapeHtml(closing)}</p>` : ""}
+              <div style="margin-left:14pt;">
+                ${letters.map((L, oi) => `<p style="margin:0 0 1.5pt 0;">(${L}) ${escapeHtml(opts[oi] || "")}</p>`).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const half = Math.ceil(weeklyState.mcqs.length / 2);
+        let ansRows = "";
+        for (let r = 0; r < half; r++) {
+          const left = weeklyState.mcqs[r];
+          const right = weeklyState.mcqs[r + half];
+          ansRows += `<tr>
+            <td style="padding:4pt 14pt; border-bottom:1px solid #e2e8f0;"><strong>Q${r + 1}</strong></td>
+            <td style="padding:4pt 14pt; border-bottom:1px solid #e2e8f0;">(${left ? left.answer : "—"})</td>
+            <td style="width:30pt;"></td>
+            <td style="padding:4pt 14pt; border-bottom:1px solid #e2e8f0;">${right ? `<strong>Q${r + half + 1}</strong>` : ""}</td>
+            <td style="padding:4pt 14pt; border-bottom:1px solid #e2e8f0;">${right ? `(${right.answer})` : ""}</td>
+          </tr>`;
+        }
+
+        const solBlocks = weeklyState.mcqs.map((m, i) => {
+          const sol = isHI ? (m.solutionHI || m.solution || []) : (m.solution || []);
+          const gk = isHI ? (m.staticGkHI || m.staticGk || []) : (m.staticGk || []);
+          return `
+            <div style="margin-bottom:11pt; page-break-inside:avoid;">
+              <p style="margin:0 0 3pt 0;"><strong>Q${i + 1} ${isHI ? "व्याख्या (Text Solution):" : "Text Solution:"}</strong> (${m.answer})</p>
+              <ul style="margin:2pt 0 4pt 18pt; padding:0;">${sol.map(s => `<li style="margin-bottom:2pt;">${escapeHtml(s)}</li>`).join("")}</ul>
+              ${gk.length ? `<p style="margin:3pt 0 2pt 0;"><strong>${isHI ? "स्टैटिक जीके (Static GK):" : "Static GK:"}</strong></p><ul style="margin:2pt 0 4pt 18pt; padding:0;">${gk.map(g => `<li style="margin-bottom:2pt;">${escapeHtml(g)}</li>`).join("")}</ul>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8" />
+<title>${escapeHtml(docTitle)}</title>
+<style>
+  @page { size: A4; margin: 0.75in; }
+  body { font-family: ${isHI ? "'Mangal', 'Nirmala UI', sans-serif" : "'Calibri', 'Times New Roman', serif"}; font-size: 11pt; line-height: 1.42; color: #111827; }
+  h1 { text-align: center; font-size: 15pt; color: #0f172a; margin-bottom: 4pt; }
+  h2 { text-align: center; font-size: 13.5pt; color: #0f172a; border-bottom: 1.5pt solid #1e3a8a; padding-bottom: 4pt; margin: 14pt 0 10pt 0; }
+  .sub { text-align: center; font-size: 10pt; color: #475569; margin-bottom: 14pt; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+  <h1>${escapeHtml(docTitle)}</h1>
+  <p class="sub">Banking Wallah (Physics Wallah) • ${weeklyState.mcqs.length} Unique Objective Questions with Answer Key, Text Solutions &amp; Static GK</p>
+  ${qBlocks}
+  <div class="page-break"></div>
+  <h2>${isHI ? "उत्तर कुंजी (Answer Key)" : "Answer Key"}</h2>
+  <table style="margin:0 auto; border-collapse:collapse; font-size:11pt;">${ansRows}</table>
+  <div class="page-break"></div>
+  <h2>${isHI ? "संकेत और समाधान (Hints &amp; Solutions)" : "Hints &amp; Solutions"}</h2>
+  ${solBlocks}
+</body>
+</html>`;
+
+        const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const slug = label.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 40);
+        const filename = `Weekly_Compilation_MCQs_${slug}_${isHI ? "HI" : "EN"}.doc`;
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`Downloaded Weekly Compilation MCQs Word file: ${filename} (${weeklyState.mcqs.length} MCQs)`);
+      } finally {
+        dailyMcqs = prevDaily;
+        state.meta.month = origLabel;
+      }
+    }
+
+    // --- EXPORT WEEKLY COMPILATION MCQS BANKING_DPP A4 PDF (EN & HI) ---
+    async function exportWeeklyMcqsDppPdf(lang) {
+      if (!weeklyState.mcqs.length) {
+        showToast("Generate Weekly Compilation MCQs first.");
+        return;
+      }
+      const isHI = lang === "hi";
+      if (isHI && weeklyState.mcqs.some(m => !m.questionHI)) {
+        await translateWeeklyMcqsToHindi(true);
+      }
+      const prevDaily = dailyMcqs;
+      dailyMcqs = weeklyState.mcqs;
+      try {
+        const modal = document.getElementById("exportProgressModal");
+        const titleEl = document.getElementById("exportModalTitle");
+        const statusEl = document.getElementById("exportModalStatus");
+        const barEl = document.getElementById("exportProgressBar");
+        const stage = document.getElementById("pdfOffscreenStage");
+        modal.classList.remove("hidden");
+        titleEl.textContent = `Generating Weekly Compilation MCQs PDF (${isHI ? "HI" : "EN"})...`;
+
+        const pages = buildDppPdfPages(isHI ? "hi" : "en").map(p => ({
+          ...p,
+          html: p.html.replace("Banking_DPP", isHI ? "Weekly Compilation MCQs (Banking_DPP)" : "Weekly Compilation MCQs (Banking_DPP)")
+        }));
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+        for (let i = 0; i < pages.length; i++) {
+          statusEl.textContent = `Rendering Weekly MCQ Page ${i + 1} of ${pages.length}...`;
+          barEl.style.width = Math.round(((i + 0.5) / pages.length) * 100) + "%";
+          stage.innerHTML = pages[i].html;
+          const el = stage.firstElementChild;
+          await new Promise(r => setTimeout(r, 35));
+          const canvas = await window.html2canvas(el, {
+            scale: 2, useCORS: true, allowTaint: true, backgroundColor: "#ffffff",
+            width: 794, height: 1123, windowWidth: 794, windowHeight: 1123
+          });
+          const imgData = canvas.toDataURL("image/jpeg", 0.92);
+          if (i > 0) pdf.addPage("a4", "portrait");
+          pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+        }
+        const slug = (weeklyState.label || "Weekly").replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 40);
+        const filename = `Weekly_Compilation_MCQs_${slug}_${isHI ? "HI" : "EN"}.pdf`;
+        pdf.save(filename);
+        stage.innerHTML = "";
+        modal.classList.add("hidden");
+        showToast(`Downloaded ${filename} (${pages.length} pages)!`);
+      } catch (err) {
+        console.error(err);
+        document.getElementById("exportProgressModal")?.classList.add("hidden");
+        showToast("Weekly DPP PDF export failed: " + (err.message || err));
+      } finally {
+        dailyMcqs = prevDaily;
+      }
+    }
+
+    function sendWeeklyAllToMonthlyMagazine() {
+      if (!weeklyState.articles.length && !weeklyState.mcqs.length) {
+        showToast("Compile weekly files first.");
+        return;
+      }
+      const existingArt = new Set((magState.articles || []).map(a => _mcqNorm(a.title).slice(0, 60)));
+      let artAdded = 0;
+      for (const a of weeklyState.articles) {
+        const k = _mcqNorm(a.titleEN).slice(0, 60);
+        if (existingArt.has(k)) continue;
+        existingArt.add(k);
+        const chId = mapToSpectrumChapter(a.topicName, a.titleEN, (a.bulletsEN || []).join(" "));
+        magState.articles.push({
+          id: "m_wk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          chapterId: chId,
+          title: a.titleEN,
+          titleHI: a.titleHI || "",
+          image: a.image || "",
+          bullets: (a.bulletsEN || []).slice(),
+          bulletsHI: (a.bulletsHI || []).slice(),
+          gk: (a.gkEN || []).slice(),
+          gkHI: (a.gkHI || []).slice(),
+          sourceFile: a.sourceFile || "Weekly Compilation"
+        });
+        artAdded++;
+      }
+      const existingMcq = new Set((magState.mcqs || []).map(m => _mcqNorm(m.question).slice(0, 60)));
+      let mcqAdded = 0;
+      for (const m of weeklyState.mcqs) {
+        const k = _mcqNorm(m.question).slice(0, 60);
+        if (existingMcq.has(k)) continue;
+        existingMcq.add(k);
+        magState.mcqs.push({
+          id: "mag_wmcq_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          question: m.question + (m.closingLine ? " " + m.closingLine : ""),
+          questionHI: m.questionHI || "",
+          statements: (m.statements || []).slice(),
+          statementsHI: (m.statementsHI || []).slice(),
+          options: (m.options || []).slice(),
+          optionsHI: (m.optionsHI || []).slice(),
+          answer: (m.answer || "").toLowerCase()
+        });
+        mcqAdded++;
+      }
+      saveMagState();
+      renderMagAll();
+      showToast(`Sent ${artAdded} weekly articles & ${mcqAdded} weekly MCQs to Monthly Magazine Studio!`);
+    }
+
+    function openWeeklyCompileQuick() {
+      if (typeof setAppMode === "function") setAppMode("daily");
+      setEditorTab("weekly");
+    }
+
+    // Extend setEditorTab to support 'weekly' tab cleanly alongside 'mcqs'
+    const _origSetEditorTab2 = setEditorTab;
+    setEditorTab = function(tab) {
+      const panelWeekly = document.getElementById("editorPanelWeekly");
+      const btnWeekly = document.getElementById("tabBtnWeekly");
+      if (tab === "weekly") {
+        ["editorPanelCalendar", "editorPanelArticles", "editorPanelBanners", "editorPanelSettings", "editorPanelMcqs"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+        ["tabBtnCalendar", "tabBtnArticles", "tabBtnBanners", "tabBtnSettings"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition flex items-center gap-1";
+        });
+        const btnMcqs = document.getElementById("tabBtnMcqs");
+        if (btnMcqs) btnMcqs.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-amber-300 hover:bg-slate-800 transition flex items-center gap-1 border border-amber-500/30 bg-amber-500/10";
+        if (panelWeekly) panelWeekly.classList.remove("hidden");
+        if (btnWeekly) btnWeekly.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition flex items-center gap-1";
+        renderWeeklyUI();
+      } else {
+        if (panelWeekly) panelWeekly.classList.add("hidden");
+        if (btnWeekly) btnWeekly.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 hover:bg-slate-800 transition flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/10";
+        _origSetEditorTab2(tab);
       }
     };
 
