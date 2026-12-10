@@ -2646,7 +2646,7 @@
           <h3 class="text-xs font-bold text-slate-200">📝 Parsed Document Structure</h3>
           <span id="wtSourceFileBadge" class="text-[10px] text-emerald-300 font-semibold">Sample Loaded</span>
         </div>
-        <div id="wtOutlineList" class="text-[11px] text-slate-300 max-h-44 overflow-y-auto flex flex-col gap-1"></div>
+        <div id="wtOutlineList" class="text-[11px] text-slate-300 max-h-48 overflow-y-auto space-y-1 pr-1"></div>
       </div>
     </section>
 
@@ -11963,6 +11963,78 @@
       return out;
     }
 
+    function upgradeDocxBlocksToBookletLayout(rawDocxBlocks) {
+      const stripTags = (h) => String(h || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      const isMonthHeading = (t) => /^(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+20\d{2}$/i.test(t);
+      const isMonthSub = (t) => /^MONTHLY\s+REVISION\s*[•\-]\s*\d+\s+UPDATES?$/i.test(t);
+      const isRunningNoise = (t) => /CURRENT\s+AFFAIRS\s*[•\-\|]\s*20\d{2}$/i.test(t) || /^WEEKLY\s+STUDY\s+BOOKLET(\s+\d{1,3})?$/i.test(t);
+
+      // Detect if this DOCX is a monthly/weekly updates booklet (has month headers or >= 5 headline+bullet update pairs)
+      let monthCount = 0;
+      let pairCount = 0;
+      for (let i = 0; i < rawDocxBlocks.length; i++) {
+        const b = rawDocxBlocks[i];
+        const plain = stripTags(b.html);
+        if (isMonthHeading(plain)) monthCount++;
+        if ((b.type === "h2" || b.type === "h3" || b.type === "p") && plain.length >= 25 && plain.length <= 210 && rawDocxBlocks[i + 1] && rawDocxBlocks[i + 1].type === "li") {
+          pairCount++;
+        }
+      }
+      const isBookletDoc = monthCount >= 1 || pairCount >= 5;
+      if (!isBookletDoc) return rawDocxBlocks;
+
+      const out = [];
+      let i = 0;
+      while (i < rawDocxBlocks.length) {
+        const b = rawDocxBlocks[i];
+        if (b.type === "img" || b.type === "table") {
+          out.push(b);
+          i++;
+          continue;
+        }
+        const plain = stripTags(b.html);
+        if (!plain || isRunningNoise(plain)) { i++; continue; }
+
+        if (/^BOOKLET\s+CONTENTS$/i.test(plain)) {
+          out.push({ type: "contents_h", html: escapeHtml(plain.toUpperCase()) });
+          i++;
+          continue;
+        }
+        if (isMonthHeading(plain)) {
+          out.push({ type: "month_h", html: escapeHtml(plain.toUpperCase()) });
+          i++;
+          continue;
+        }
+        if (isMonthSub(plain)) {
+          out.push({ type: "month_sub", html: escapeHtml(plain.toUpperCase()) });
+          i++;
+          continue;
+        }
+        if (/^Note:/i.test(plain) && out.length && (out[out.length - 1].type === "table" || out[out.length - 1].type === "contents_h")) {
+          out.push({ type: "contents_note", html: b.html });
+          i++;
+          continue;
+        }
+
+        // Convert Headline (h2/h3/short p) + following li bullets into a cohesive left-teal-bordered Card
+        const next = rawDocxBlocks[i + 1];
+        if ((b.type === "h2" || b.type === "h3" || b.type === "p") && plain.length <= 220 && next && next.type === "li") {
+          const bullets = [];
+          i++;
+          while (i < rawDocxBlocks.length && rawDocxBlocks[i].type === "li") {
+            bullets.push(rawDocxBlocks[i].html);
+            i++;
+          }
+          out.push({ type: "card", title: b.html, bullets });
+          continue;
+        }
+
+        out.push(b);
+        i++;
+      }
+      return out;
+    }
+
     function postProcessWeeklyTopicPdfBlocks(rawBlocks, fallbackTitle) {
       const cleanTxt = (s) => String(s || "").replace(/\u007f/g, "•").replace(/\s+/g, " ").trim();
       const isRunningHeader = (t) => /CURRENT\s+AFFAIRS\s*[•\-\|]\s*20\d{2}$/i.test(t);
@@ -12296,6 +12368,9 @@
           };
 
           Array.from(doc.body.children).forEach(ch => walkNode(ch, 0));
+          const upgradedDocx = upgradeDocxBlocksToBookletLayout(blocks);
+          blocks.length = 0;
+          blocks.push(...upgradedDocx);
         } else {
           // PDF parsing via existing readPdfBlocks + smart Weekly Study Booklet formatter
           const rawBlocks = await readPdfBlocks(buffer, (m, f) => {
@@ -12339,20 +12414,23 @@
       const box = document.getElementById("wtOutlineList");
       const badge = document.getElementById("wtBlockCountBadge");
       const srcBadge = document.getElementById("wtSourceFileBadge");
-      if (badge) badge.textContent = `${wtState.blocks.length} blocks`;
+      const cardCount = wtState.blocks.filter(b => b.type === "card").length;
+      if (badge) badge.textContent = cardCount ? `${cardCount} cards` : `${wtState.blocks.length} blocks`;
       if (srcBadge) srcBadge.textContent = wtState.sourceFile || "Loaded";
       if (!box) return;
       const summary = wtState.blocks.filter(b => b.type === "h1" || b.type === "h2" || b.type === "month_h" || b.type === "contents_h" || b.type === "table" || b.type === "img");
       if (!summary.length) {
-        box.innerHTML = `<div class="text-slate-400">${wtState.blocks.length} paragraphs/bullets ready.</div>`;
+        box.innerHTML = `<div class="px-2 py-1 rounded bg-slate-950/70 text-slate-300">${cardCount ? `${cardCount} formatted update cards ready.` : `${wtState.blocks.length} paragraphs/bullets ready.`}</div>`;
         return;
       }
-      box.innerHTML = summary.map((b, i) => {
-        if (b.type === "table") return `<div class="px-2 py-0.5 rounded bg-slate-800/80 text-amber-300">📊 Table (${b.rows.length + 1} rows × ${b.headers.length} cols)</div>`;
-        if (b.type === "img") return `<div class="px-2 py-0.5 rounded bg-slate-800/80 text-emerald-300">🖼 Embedded Infographic / Image</div>`;
-        const plain = b.html.replace(/<[^>]+>/g, "").trim();
-        return `<div class="px-2 py-0.5 rounded bg-slate-950/70 text-sky-300 truncate">§ ${escapeHtml(plain)}</div>`;
-      }).join("");
+      box.innerHTML = summary.slice(0, 80).map((b) => {
+        if (b.type === "table") return `<div class="px-2 py-1 rounded bg-slate-800/80 text-amber-300 leading-snug">📊 Table (${b.rows.length + 1} rows × ${b.headers.length} cols)</div>`;
+        if (b.type === "img") return `<div class="px-2 py-1 rounded bg-slate-800/80 text-emerald-300 leading-snug">🖼 Embedded Infographic / Image</div>`;
+        const plain = (b.html || "").replace(/<[^>]+>/g, "").trim();
+        const icon = b.type === "month_h" ? "📅" : (b.type === "contents_h" ? "📑" : "§");
+        const cls = b.type === "month_h" ? "bg-teal-950/70 text-teal-200 border border-teal-700/40 font-bold" : "bg-slate-950/70 text-sky-300";
+        return `<div class="px-2 py-1 rounded ${cls} truncate leading-snug">${icon} ${escapeHtml(plain)}</div>`;
+      }).join("") + (summary.length > 80 ? `<div class="px-2 py-1 text-[10px] text-slate-400">+ ${summary.length - 80} more sections...</div>` : "");
     }
 
     function renderWtBlockHTML(b) {
