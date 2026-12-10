@@ -1591,7 +1591,7 @@
               <span>Include Front SSC Banners (After Cover)</span>
             </label>
             <label class="flex items-center gap-1.5 text-slate-200 cursor-pointer font-semibold">
-              <input id="chkSscBackBanners" type="checkbox" onchange="toggleSscBannerOption('back', this.checked)" class="rounded bg-slate-800 border-slate-600" />
+              <input id="chkSscBackBanners" type="checkbox" checked onchange="toggleSscBannerOption('back', this.checked)" class="rounded bg-slate-800 border-slate-600" />
               <span>Include Back SSC Banners (End of PDF)</span>
             </label>
           </div>
@@ -10522,7 +10522,7 @@
     const cohortConfig = {
       cohort: "banking", // "banking" | "ssc"
       sscIncludeFrontBanners: true,
-      sscIncludeBackBanners: false,
+      sscIncludeBackBanners: true,
       sscBanners: DEFAULT_SSC_BANNERS.map(b => ({ ...b })), // pre-loaded 6 official SSC banners
       banner1Url: "",
       banner2Url: "",
@@ -10592,8 +10592,11 @@
     function restoreDefaultSscBanners() {
       cohortConfig.sscBanners = DEFAULT_SSC_BANNERS.map(b => ({ ...b }));
       cohortConfig.sscIncludeFrontBanners = true;
-      const chk = document.getElementById("chkSscFrontBanners");
-      if (chk) chk.checked = true;
+      cohortConfig.sscIncludeBackBanners = true;
+      const chkF = document.getElementById("chkSscFrontBanners");
+      const chkB = document.getElementById("chkSscBackBanners");
+      if (chkF) chkF.checked = true;
+      if (chkB) chkB.checked = true;
       renderSscBannersList();
       renderPDFPreview();
       showToast("Restored all 6 default SSC promo banners.");
