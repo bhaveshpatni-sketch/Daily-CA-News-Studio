@@ -12367,11 +12367,13 @@
       curH += measureWtBlockHeight(firstTitleBox);
 
       const flushPage = () => {
-        if (curChunks.length) {
-          contentPages.push(curChunks.join(""));
-          curChunks = [];
-          curH = 0;
+        const joined = curChunks.join("");
+        const hasVisible = joined.replace(/<[^>]+>/g, "").trim().length > 0 || /<img/i.test(joined);
+        if (curChunks.length && hasVisible) {
+          contentPages.push({ html: joined, usedH: curH });
         }
+        curChunks = [];
+        curH = 0;
       };
 
       for (const blk of wtState.blocks) {
@@ -12423,10 +12425,10 @@
       // Social Links block at the end of content
       if (wtState.includeSocial && typeof ASSETS !== "undefined") {
         const socialHtml = `
-          <div class="pdf-social-block" style="margin-top:20px;">
+          <div class="pdf-social-block" style="margin-top:14px;">
             <div class="pdf-social-mascot-wrap">
-              <img src="${ASSETS.mascot}" alt="Mascot" style="width:74px;height:86px;object-fit:contain;" />
-              <img src="${ASSETS.badge}" alt="Support" style="width:34px;height:34px;object-fit:contain;" />
+              <img src="${ASSETS.mascot}" alt="Mascot" style="width:70px;height:82px;object-fit:contain;" />
+              <img src="${ASSETS.badge}" alt="Support" style="width:32px;height:32px;object-fit:contain;" />
             </div>
             <div class="pdf-social-links">
               <div>YT link: <a href="${escapeAttr(state.meta.ytLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(state.meta.ytLink)}</a></div>
@@ -12435,10 +12437,43 @@
             </div>
           </div>
         `;
-        if (curH + 150 > MAX_BODY_H && curChunks.length > 0) flushPage();
+        const socialH = 114;
+        if (curH + socialH > MAX_BODY_H && curChunks.length > 0) flushPage();
         curChunks.push(socialHtml);
+        curH += socialH;
       }
       flushPage();
+
+      // Smart Back Banner Packing: if the last content page has enough empty space,
+      // place Back Banners directly into that empty space so there are ZERO blank/sparse trailing pages!
+      let backBannersPlacedInline = false;
+      if (wtState.includeBackBanners && contentPages.length > 0) {
+        const activeBanners = [wtState.banners[0], wtState.banners[1]].filter(b => b && b.src);
+        if (activeBanners.length > 0) {
+          const lastPg = contentPages[contentPages.length - 1];
+          const remainingH = MAX_BODY_H - lastPg.usedH;
+          const renderInlineBanner = (b, hPx) => {
+            const imgTag = `<img src="${b.src}" alt="Promo Banner" style="width:100%;height:${hPx}px;object-fit:contain;border-radius:6px;display:block;" />`;
+            return b.url
+              ? `<a href="${escapeAttr(b.url)}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;">${imgTag}</a>`
+              : imgTag;
+          };
+
+          if (activeBanners.length === 1 && remainingH >= 230) {
+            const hPx = Math.min(360, remainingH - 18);
+            lastPg.html += `<div style="margin-top:14px;display:flex;justify-content:center;">${renderInlineBanner(activeBanners[0], hPx)}</div>`;
+            backBannersPlacedInline = true;
+          } else if (activeBanners.length === 2 && remainingH >= 480) {
+            const hPx = Math.min(340, Math.floor((remainingH - 34) / 2));
+            lastPg.html += `<div style="margin-top:14px;display:flex;flex-direction:column;gap:12px;">${activeBanners.map(b => renderInlineBanner(b, hPx)).join("")}</div>`;
+            backBannersPlacedInline = true;
+          } else if (activeBanners.length === 2 && remainingH >= 230) {
+            const hPx = Math.min(240, remainingH - 18);
+            lastPg.html += `<div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;">${activeBanners.map(b => renderInlineBanner(b, hPx)).join("")}</div>`;
+            backBannersPlacedInline = true;
+          }
+        }
+      }
 
       // Wrap each content page with Cyan Header Bar + PW Watermark + Blue Footer CTA + Red Page | X
       const headerInner = `
@@ -12453,7 +12488,8 @@
         </div>
       `;
 
-      contentPages.forEach((bodyHtml, idx) => {
+      contentPages.forEach((pgObj, idx) => {
+        const bodyHtml = pgObj.html;
         const footerBtn = wtState.footerText
           ? (wtState.footerUrl
               ? `<a href="${escapeAttr(wtState.footerUrl)}" target="_blank" rel="noopener noreferrer" class="wt-footer-cta">${escapeHtml(wtState.footerText)}</a>`
@@ -12472,8 +12508,8 @@
         `);
       });
 
-      // 4. Optional Back Banners
-      if (wtState.includeBackBanners) {
+      // 4. Optional Back Banners (only on a separate page when last content page is already full)
+      if (wtState.includeBackBanners && !backBannersPlacedInline) {
         const bp = buildWtBannerPageHTML();
         if (bp) pages.push(bp);
       }
