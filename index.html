@@ -1792,7 +1792,24 @@
       }
     }
 
+  
+    @keyframes updatePulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+    }
+    .btn-update-pending {
+      background: linear-gradient(135deg, #f59e0b, #dc2626) !important;
+      color: #ffffff !important;
+      border: 2px solid #fde68a !important;
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.55) !important;
+      animation: updatePulseGlow 1.5s infinite;
+    }
+    .btn-update-pending * {
+      color: #ffffff !important;
+    }
+
   </style>
+  <meta name="app-build-version" content="2" />
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1820,6 +1837,17 @@
           <p id="studioSubTitle" class="text-[11px] text-slate-400">Compile Weekly CA Docs + 100 MCQs • Grammar Check • Bilingual EN &amp; HI Magazine PDFs</p>
         </div>
       </div>
+
+
+      <!-- ALWAYS-VISIBLE TOP-RIGHT UPDATE / HARD-REFRESH BUTTON (SEPARATE ROW/CORNER) -->
+      <div id="appUpdateControlWrap" class="flex items-center justify-end ml-auto shrink-0">
+        <button id="btnAppUpdate" onclick="handleAppUpdateClick()" title="Check for tool updates & hard-refresh" class="px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-600 transition flex items-center gap-2 shadow-sm">
+          <span id="appUpdateLabel">🔄 Check Update</span>
+          <span id="appUpdateCountBadge" class="px-2 py-0.5 rounded-full bg-slate-700 text-sky-300 text-[10px] font-extrabold">v2</span>
+        </button>
+      </div>
+
+      <div class="w-full h-px bg-slate-800/70"></div>
 
       <!-- Top Calendar Date Picker + Quick Exact-Date Switcher + Export Controls (Daily CA Mode) -->
       <div id="dailyHeaderControls" class="hidden flex flex-wrap items-center gap-2">
@@ -13169,6 +13197,99 @@
       const pages = typeof buildAllMagazinePages === "function" ? buildAllMagazinePages(lang) : [];
       printCleanVectorPDF(pages, getCleanPrintFilename());
     }
+
+
+    // =========================================================================
+    // LIVE TOOL UPDATE DETECTOR & CACHE-BUSTING HARD REFRESH
+    // =========================================================================
+    const APP_BUILD_VERSION = 2;
+    let latestRemoteBuildVersion = APP_BUILD_VERSION;
+    let _lastUpdateCheckAt = 0;
+    let _forceReloadArmedUntil = 0;
+
+    function applyUpdateButtonState(pendingDiff) {
+      const btn = document.getElementById("btnAppUpdate");
+      const lbl = document.getElementById("appUpdateLabel");
+      const badge = document.getElementById("appUpdateCountBadge");
+      if (!btn || !badge) return;
+      if (pendingDiff > 0) {
+        btn.classList.add("btn-update-pending");
+        if (lbl) lbl.textContent = "🔔 Update Available — Click to Refresh";
+        badge.className = "px-2 py-0.5 rounded-full bg-black/30 text-white text-[10px] font-extrabold";
+        badge.textContent = `+${pendingDiff} (v${latestRemoteBuildVersion})`;
+      } else {
+        btn.classList.remove("btn-update-pending");
+        if (lbl) lbl.textContent = "🔄 Check Update";
+        badge.className = "px-2 py-0.5 rounded-full bg-slate-700 text-sky-300 text-[10px] font-extrabold";
+        badge.textContent = `v${APP_BUILD_VERSION}`;
+      }
+    }
+
+    async function checkForToolUpdate(showUpToDateToast) {
+      if (!/^https?:$/i.test(window.location.protocol)) {
+        if (showUpToDateToast) showToast(`Running local build v${APP_BUILD_VERSION}.`);
+        return 0;
+      }
+      const now = Date.now();
+      if (!showUpToDateToast && now - _lastUpdateCheckAt < 25000) return Math.max(0, latestRemoteBuildVersion - APP_BUILD_VERSION);
+      _lastUpdateCheckAt = now;
+
+      try {
+        const baseUrl = window.location.href.split("#")[0].split("?")[0];
+        const res = await fetch(`${baseUrl}?_vc=${now}`, { cache: "no-store" });
+        if (!res.ok) return 0;
+        const htmlText = await res.text();
+        const m = htmlText.match(/<meta\s+name="app-build-version"\s+content="(\d+)"/i) || htmlText.match(/const\s+APP_BUILD_VERSION\s*=\s*(\d+)/);
+        if (m) {
+          const remoteVer = parseInt(m[1], 10);
+          if (!isNaN(remoteVer) && remoteVer > latestRemoteBuildVersion) {
+            latestRemoteBuildVersion = remoteVer;
+            const diff = remoteVer - APP_BUILD_VERSION;
+            applyUpdateButtonState(diff);
+            showToast(`✨ ${diff} new tool update${diff > 1 ? "s" : ""} available (v${remoteVer})! Click 🔄 Update in top-right to refresh.`);
+            return diff;
+          }
+        }
+        if (showUpToDateToast) {
+          showToast(`You are on the latest version (v${APP_BUILD_VERSION}). Click again within 4s to force refresh.`);
+        }
+      } catch (e) {
+        if (showUpToDateToast) showToast("Could not reach server to check updates.");
+      }
+      return Math.max(0, latestRemoteBuildVersion - APP_BUILD_VERSION);
+    }
+
+    function performCacheBustingReload() {
+      const baseUrl = window.location.href.split("#")[0].split("?")[0];
+      if (/^https?:$/i.test(window.location.protocol)) {
+        window.location.replace(`${baseUrl}?v=${Date.now()}`);
+      } else {
+        window.location.reload();
+      }
+    }
+
+    async function handleAppUpdateClick() {
+      const pending = latestRemoteBuildVersion - APP_BUILD_VERSION;
+      if (pending > 0 || Date.now() < _forceReloadArmedUntil) {
+        showToast("Refreshing to latest tool version...");
+        setTimeout(performCacheBustingReload, 150);
+        return;
+      }
+      const found = await checkForToolUpdate(true);
+      if (found > 0) {
+        showToast(`Updating to v${latestRemoteBuildVersion}...`);
+        setTimeout(performCacheBustingReload, 250);
+      } else {
+        _forceReloadArmedUntil = Date.now() + 4500;
+      }
+    }
+
+    // Auto-check in background every 90 seconds + when SME returns to this browser tab
+    setInterval(() => checkForToolUpdate(false), 90000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForToolUpdate(false);
+    });
+    window.addEventListener("focus", () => checkForToolUpdate(false));
 
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", initStudioApp);
