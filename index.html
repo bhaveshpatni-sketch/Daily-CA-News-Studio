@@ -1569,6 +1569,98 @@
       object-fit: contain;
       display: inline-block;
     }
+    .wt-contents-banner {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f294a;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin: 2px 0 3px 0;
+    }
+    .wt-contents-sub {
+      font-size: 13px;
+      color: #475569;
+      margin: 0 0 10px 0;
+    }
+    .wt-contents-note {
+      margin: 8px 0 14px 0;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-left: 3px solid #64748b;
+      font-size: 12.2px;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .wt-table.wt-contents-table th {
+      background: #0f294a;
+      color: #ffffff;
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+    }
+    .wt-table.wt-contents-table td:last-child {
+      font-weight: 700;
+      color: #0f766e;
+      width: 140px;
+      text-align: right;
+    }
+    .wt-month-h {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f294a;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin: 12px 0 2px 0;
+      padding-bottom: 3px;
+      border-bottom: 2px solid #0f766e;
+      line-height: 1.2;
+    }
+    .wt-month-sub {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 0 10px 0;
+    }
+    .wt-card {
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0f766e;
+      background: rgba(248, 250, 252, 0.94);
+      border-radius: 4px;
+      padding: 9px 13px;
+      margin: 0 0 9px 0;
+      break-inside: avoid;
+      box-sizing: border-box;
+    }
+    .wt-card-title {
+      font-family: 'Inter', Arial, Helvetica, sans-serif;
+      font-size: 13.8px;
+      font-weight: 700;
+      color: #134e4a;
+      line-height: 1.32;
+      margin: 0 0 5px 0;
+    }
+    .wt-card-bullet {
+      display: flex;
+      gap: 8px;
+      font-size: 13.3px;
+      line-height: 1.42;
+      color: #1e293b;
+      margin: 0 0 3px 0;
+      text-align: justify;
+    }
+    .wt-card-bullet:last-child {
+      margin-bottom: 0;
+    }
+    .wt-card-dot {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: #0f766e;
+    }
     .wt-footer-wrap {
       position: absolute;
       left: 0;
@@ -11752,6 +11844,220 @@
       return out;
     }
 
+    function postProcessWeeklyTopicPdfBlocks(rawBlocks, fallbackTitle) {
+      const cleanTxt = (s) => String(s || "").replace(/\u007f/g, "•").replace(/\s+/g, " ").trim();
+      const isRunningHeader = (t) => /CURRENT\s+AFFAIRS\s*[•\-\|]\s*20\d{2}$/i.test(t);
+      const isRunningFooter = (t) => /^WEEKLY\s+STUDY\s+BOOKLET(\s+\d{1,3})?$/i.test(t) || /^(page\s*\|?\s*)?\d{1,3}$/i.test(t);
+      const isMonthHeading = (t) => /^(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER)\s+20\d{2}$/i.test(t);
+      const isMonthSub = (t) => /^MONTHLY\s+REVISION\s*[•\-]\s*\d+\s+UPDATES?$/i.test(t);
+
+      // Step 1: Normalize rawBlocks into flat tokens (img | bullet | line)
+      const tokens = [];
+      for (const b of (rawBlocks || [])) {
+        if (!b) continue;
+        if (b.type === "image" && (b.src || b.uri)) {
+          tokens.push({ kind: "img", src: b.src || b.uri });
+          continue;
+        }
+        if (b.uri && !b.text) {
+          tokens.push({ kind: "img", src: b.uri });
+          continue;
+        }
+        const rawT = cleanTxt(b.text);
+        if (!rawT) continue;
+        if (b.type === "bullet") {
+          tokens.push({ kind: "bullet", text: rawT.replace(/^[●•❖▪►○◦\-]\s*/, "").trim() });
+          continue;
+        }
+        // Split merged lines if pdf.js glued a headline and a "• Bullet" together
+        if (!isRunningHeader(rawT) && !isMonthSub(rawT) && /\s+•\s+[A-Z0-9"“'(]/.test(rawT)) {
+          const parts = rawT.split(/(?=\s*•\s+)/);
+          for (const p of parts) {
+            const pt = p.trim();
+            if (!pt) continue;
+            if (/^[●•❖▪►]\s*/.test(pt)) {
+              tokens.push({ kind: "bullet", text: pt.replace(/^[●•❖▪►]\s*/, "").trim() });
+            } else {
+              tokens.push({ kind: "line", text: pt, bold: !!b.bold });
+            }
+          }
+        } else if (/^[●•❖▪►]\s*/.test(rawT)) {
+          tokens.push({ kind: "bullet", text: rawT.replace(/^[●•❖▪►]\s*/, "").trim() });
+        } else if (/^[○◦]\s*/.test(rawT)) {
+          tokens.push({ kind: "subbullet", text: rawT.replace(/^[○◦]\s*/, "").trim() });
+        } else {
+          tokens.push({ kind: "line", text: rawT, bold: !!b.bold });
+        }
+      }
+
+      // Step 2: Strip running headers/footers & detect booklet cover intro lines
+      const filtered = [];
+      let detectedTitle = fallbackTitle || "";
+      let seenBodySection = false;
+      let coverTitleParts = [];
+
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (tok.kind === "img") {
+          filtered.push(tok);
+          continue;
+        }
+        const t = tok.text;
+        if (!t || isRunningHeader(t) || isRunningFooter(t)) continue;
+
+        if (/^BOOKLET\s+CONTENTS$/i.test(t) || isMonthHeading(t)) {
+          seenBodySection = true;
+        }
+        // Skip stacked cover-page intro lines before BOOKLET CONTENTS / first Month
+        if (!seenBodySection && tok.kind === "line" && i < 8) {
+          if (/^Monthly\s+compilation\s+for\s+weekly\s+revision$/i.test(t) ||
+              /^(January|February|March|April|May|June|July|August|September|October|November|December)\s*[–\-]\s*(January|February|March|April|May|June|July|August|September|October|November|December)\s+20\d{2}$/i.test(t)) {
+            continue;
+          }
+          if (t.length <= 55 && !/[.?!]$/.test(t) && coverTitleParts.length < 2) {
+            coverTitleParts.push(t);
+            continue;
+          }
+        }
+        filtered.push(tok);
+      }
+
+      if (coverTitleParts.length) {
+        detectedTitle = coverTitleParts.join(" ").replace(/\s+/g, " ").trim();
+      } else if (filtered.length && filtered[0].kind === "line" && filtered[0].text.length < 110 && !/^BOOKLET\s+CONTENTS$/i.test(filtered[0].text) && !isMonthHeading(filtered[0].text)) {
+        detectedTitle = filtered[0].text;
+      }
+
+      // Step 3: Assemble structured blocks (Contents Table, Month Headers, Cards, Paragraphs, Lists)
+      const blocks = [];
+      let inBookletMode = false;
+      let idx = 0;
+
+      while (idx < filtered.length) {
+        const tok = filtered[idx];
+        if (tok.kind === "img") {
+          blocks.push({ type: "img", src: tok.src });
+          idx++;
+          continue;
+        }
+
+        const t = tok.text;
+
+        // BOOKLET CONTENTS section + table
+        if (tok.kind === "line" && /^BOOKLET\s+CONTENTS$/i.test(t)) {
+          inBookletMode = true;
+          blocks.push({ type: "contents_h", html: escapeHtml(t.toUpperCase()) });
+          idx++;
+          if (idx < filtered.length && filtered[idx].kind === "line" && /Monthly\s+sections/i.test(filtered[idx].text)) {
+            blocks.push({ type: "contents_sub", html: escapeHtml(filtered[idx].text) });
+            idx++;
+          }
+          const tableRows = [];
+          while (idx < filtered.length && filtered[idx].kind === "line") {
+            const rm = filtered[idx].text.match(/^([A-Za-z]+\s+20\d{2})\s+(\d+\s+updates?)$/i);
+            if (!rm) break;
+            tableRows.push([escapeHtml(rm[1]), escapeHtml(rm[2])]);
+            idx++;
+          }
+          if (tableRows.length) {
+            blocks.push({ type: "table", cls: "wt-contents-table", headers: ["Month / Section", "Total Updates"], rows: tableRows });
+          }
+          if (idx < filtered.length && filtered[idx].kind === "line" && /^Note:/i.test(filtered[idx].text)) {
+            let noteTxt = filtered[idx].text;
+            idx++;
+            while (idx < filtered.length && filtered[idx].kind === "line" && !isMonthHeading(filtered[idx].text) && !isMonthSub(filtered[idx].text)) {
+              noteTxt += " " + filtered[idx].text;
+              idx++;
+            }
+            blocks.push({ type: "contents_note", html: escapeHtml(noteTxt) });
+          }
+          continue;
+        }
+
+        // Month Header (e.g. JANUARY 2026) + optional MONTHLY REVISION • 20 UPDATES
+        if (tok.kind === "line" && isMonthHeading(t)) {
+          inBookletMode = true;
+          blocks.push({ type: "month_h", html: escapeHtml(t.toUpperCase()) });
+          idx++;
+          if (idx < filtered.length && filtered[idx].kind === "line" && isMonthSub(filtered[idx].text)) {
+            blocks.push({ type: "month_sub", html: escapeHtml(filtered[idx].text.toUpperCase()) });
+            idx++;
+          }
+          continue;
+        }
+
+        if (tok.kind === "line" && isMonthSub(t)) {
+          inBookletMode = true;
+          blocks.push({ type: "month_sub", html: escapeHtml(t.toUpperCase()) });
+          idx++;
+          continue;
+        }
+
+        // Update Card: Headline line followed by 1+ bullet items
+        const nextTok = filtered[idx + 1];
+        const looksLikeCardHeadline = tok.kind === "line" && t.length <= 210 && !/[?!]$/.test(t) && nextTok && nextTok.kind === "bullet" && (inBookletMode || t.length >= 34);
+        if (looksLikeCardHeadline) {
+          const rawBullets = [];
+          idx++;
+          while (idx < filtered.length) {
+            const cur = filtered[idx];
+            if (cur.kind === "bullet" || cur.kind === "subbullet") {
+              rawBullets.push(cur.text);
+              idx++;
+              continue;
+            }
+            if (cur.kind === "line") {
+              if (/^BOOKLET\s+CONTENTS$/i.test(cur.text) || isMonthHeading(cur.text) || isMonthSub(cur.text)) break;
+              const nxt = filtered[idx + 1];
+              // If this line is immediately followed by a bullet, it is the NEXT card's headline
+              if (nxt && (nxt.kind === "bullet" || nxt.kind === "subbullet") && cur.text.length <= 210) break;
+              // Otherwise it is a wrapped continuation line of the current bullet
+              if (rawBullets.length > 0) {
+                const prevB = rawBullets[rawBullets.length - 1];
+                const joiner = /[-—–]$/.test(prevB) ? "" : " ";
+                rawBullets[rawBullets.length - 1] = prevB + joiner + cur.text;
+                idx++;
+                continue;
+              }
+            }
+            break;
+          }
+          blocks.push({ type: "card", title: escapeHtml(t), bullets: rawBullets.map(escapeHtml) });
+          continue;
+        }
+
+        // Standalone bullet / subbullet
+        if (tok.kind === "bullet" || tok.kind === "subbullet") {
+          blocks.push({
+            type: "li",
+            sub: tok.kind === "subbullet",
+            marker: tok.kind === "subbullet" ? "○" : "●",
+            html: escapeHtml(t)
+          });
+          idx++;
+          continue;
+        }
+
+        // Numbered list
+        const nm = t.match(/^(\d+\.)\s+(.*)$/);
+        if (nm) {
+          blocks.push({ type: "li", sub: false, marker: nm[1], html: escapeHtml(nm[2]) });
+          idx++;
+          continue;
+        }
+
+        // Short heading or regular paragraph
+        if (t.length < 75 && !/[.?!]$/.test(t) && (tok.bold || (nextTok && nextTok.kind === "bullet"))) {
+          blocks.push({ type: "h2", html: escapeHtml(t) });
+        } else {
+          blocks.push({ type: "p", html: escapeHtml(t) });
+        }
+        idx++;
+      }
+
+      return { title: detectedTitle, blocks };
+    }
+
     // Parse uploaded .docx (rich HTML with tables, headings, lists & images) or .pdf
     async function handleWeeklyTopicUpload(inputEl) {
       const file = inputEl.files && inputEl.files[0];
@@ -11870,33 +12176,14 @@
 
           Array.from(doc.body.children).forEach(ch => walkNode(ch, 0));
         } else {
-          // PDF parsing via existing readPdfBlocks
+          // PDF parsing via existing readPdfBlocks + smart Weekly Study Booklet formatter
           const rawBlocks = await readPdfBlocks(buffer, (m, f) => {
             statusEl.textContent = m;
             barEl.style.width = Math.max(20, Math.round((f || 0) * 100)) + "%";
           });
-          for (const b of rawBlocks) {
-            if (b.type === "image" && (b.src || b.uri)) {
-              blocks.push({ type: "img", src: b.src || b.uri });
-            } else if (b.text && b.text.trim()) {
-              const t = b.text.trim();
-              if (blocks.length === 0 && t.length < 110) {
-                detectedTitle = t;
-                blocks.push({ type: "h1", html: escapeHtml(t) });
-              } else if (/^[●•❖▪►\-]\s*/.test(t)) {
-                blocks.push({ type: "li", sub: false, marker: "●", html: escapeHtml(t.replace(/^[●•❖▪►\-]\s*/, "")) });
-              } else if (/^[○◦]\s*/.test(t)) {
-                blocks.push({ type: "li", sub: true, marker: "○", html: escapeHtml(t.replace(/^[○◦]\s*/, "")) });
-              } else if (/^\d+\.\s+/.test(t)) {
-                const m = t.match(/^(\d+\.)\s+(.*)$/);
-                blocks.push({ type: "li", sub: false, marker: m[1], html: escapeHtml(m[2]) });
-              } else if (t.length < 75 && !/[.?!]$/.test(t) && b.bold) {
-                blocks.push({ type: "h2", html: escapeHtml(t) });
-              } else {
-                blocks.push({ type: "p", html: escapeHtml(t) });
-              }
-            }
-          }
+          const parsed = postProcessWeeklyTopicPdfBlocks(rawBlocks, detectedTitle);
+          if (parsed.title) detectedTitle = parsed.title;
+          blocks.push(...parsed.blocks);
         }
 
         if (!blocks.length) {
@@ -11934,7 +12221,7 @@
       if (badge) badge.textContent = `${wtState.blocks.length} blocks`;
       if (srcBadge) srcBadge.textContent = wtState.sourceFile || "Loaded";
       if (!box) return;
-      const summary = wtState.blocks.filter(b => b.type === "h1" || b.type === "h2" || b.type === "table" || b.type === "img");
+      const summary = wtState.blocks.filter(b => b.type === "h1" || b.type === "h2" || b.type === "month_h" || b.type === "contents_h" || b.type === "table" || b.type === "img");
       if (!summary.length) {
         box.innerHTML = `<div class="text-slate-400">${wtState.blocks.length} paragraphs/bullets ready.</div>`;
         return;
@@ -11951,6 +12238,17 @@
       if (b.type === "h1") return `<div class="wt-h1">${applyWtInlineLinks(b.html)}</div>`;
       if (b.type === "h2") return `<div class="wt-h2">${applyWtInlineLinks(b.html)}</div>`;
       if (b.type === "h3") return `<div class="wt-h3">${applyWtInlineLinks(b.html)}</div>`;
+      if (b.type === "contents_h") return `<div class="wt-contents-banner">${applyWtInlineLinks(b.html)}</div>`;
+      if (b.type === "contents_sub") return `<div class="wt-contents-sub">${applyWtInlineLinks(b.html)}</div>`;
+      if (b.type === "contents_note") return `<div class="wt-contents-note">${applyWtInlineLinks(b.html)}</div>`;
+      if (b.type === "month_h") return `<div class="wt-month-h">${applyWtInlineLinks(b.html)}</div>`;
+      if (b.type === "month_sub") return `<div class="wt-month-sub">${applyWtInlineLinks(b.html)}</div>`;
+      if (b.type === "card") {
+        const bulletsHtml = (b.bullets || []).map(bh =>
+          `<div class="wt-card-bullet"><span class="wt-card-dot">•</span><div>${applyWtInlineLinks(bh)}</div></div>`
+        ).join("");
+        return `<div class="wt-card"><div class="wt-card-title">${applyWtInlineLinks(b.title)}</div>${bulletsHtml}</div>`;
+      }
       if (b.type === "p") return `<p class="wt-p">${applyWtInlineLinks(b.html)}</p>`;
       if (b.type === "li") {
         const mark = b.marker || (b.sub ? "○" : "●");
@@ -11960,11 +12258,12 @@
         return `<div class="wt-img-wrap"><img src="${b.src}" alt="" /></div>`;
       }
       if (b.type === "table") {
+        const cls = b.cls ? `wt-table ${b.cls}` : "wt-table";
         const headHtml = b.showHeader !== false && b.headers && b.headers.length
           ? `<thead><tr>${b.headers.map(h => `<th>${applyWtInlineLinks(h)}</th>`).join("")}</tr></thead>`
           : "";
         const bodyHtml = `<tbody>${(b.rows || []).map(r => `<tr>${r.map(c => `<td>${applyWtInlineLinks(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
-        return `<table class="wt-table">${headHtml}${bodyHtml}</table>`;
+        return `<table class="${cls}">${headHtml}${bodyHtml}</table>`;
       }
       return "";
     }
@@ -12097,6 +12396,7 @@
             }
             const chunkHtml = renderWtBlockHTML({
               type: "table",
+              cls: blk.cls || "",
               headers: blk.headers,
               showHeader: isFirstSlice,
               rows: sliceRows
@@ -12112,7 +12412,8 @@
 
         const html = renderWtBlockHTML(blk);
         const h = blk.type === "img" ? Math.min(540, measureWtBlockHeight(html)) : measureWtBlockHeight(html);
-        if (curH + h > MAX_BODY_H && curChunks.length > 0) {
+        const orphanPad = (blk.type === "month_h") ? 130 : (blk.type === "h1" || blk.type === "h2" ? 64 : 0);
+        if (curH + h + orphanPad > MAX_BODY_H && curChunks.length > 0) {
           flushPage();
         }
         curChunks.push(html);
