@@ -1724,6 +1724,74 @@
       display: none !important;
     }
 
+  
+    /* ======================================================================
+       CRISP VECTOR PRINT / SAVE-AS-PDF ENGINE (ALL 3 STUDIOS)
+       ====================================================================== */
+    @page {
+      size: 210mm 297mm;
+      margin: 0 !important;
+    }
+    @media print {
+      html, body {
+        width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      body > *:not(#magPrintContainer) {
+        display: none !important;
+      }
+      #magPrintContainer {
+        display: block !important;
+        position: static !important;
+        width: 794px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      #magPrintContainer .wt-page,
+      #magPrintContainer .pdf-page-sheet,
+      #magPrintContainer .mag-page,
+      #magPrintContainer .dpp-page {
+        width: 794px !important;
+        height: 1123px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        outline: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #magPrintContainer > :last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      #magPrintContainer .wt-cover-pill,
+      #magPrintContainer .wt-cover-exam-badge,
+      #magPrintContainer .wt-cover-pw-tab,
+      #magPrintContainer .mag-cover-badge {
+        box-shadow: none !important;
+      }
+      #magPrintContainer a {
+        text-decoration: none;
+      }
+      #magPrintContainer .wt-footer-cta {
+        text-decoration: underline !important;
+      }
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1836,7 +1904,7 @@
         <button onclick="translateMagazineToHindi(false)" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center gap-1 transition" title="Auto-translate all English articles, MCQs & cover to Hindi">
           <span>🌐 Translate HI</span>
         </button>
-        <button onclick="printMonthlyMagazine()" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 transition" title="Vector-sharp Print / Save as PDF (best for 70+ page magazines)">
+        <button onclick="printMonthlyMagazinePDF()" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 transition" title="Vector-sharp Print / Save as PDF (best for 70+ page magazines)">
           <span>🖨 Print</span>
         </button>
         <button onclick="exportMonthlyMagazinePDF('en')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm flex items-center gap-1 transition">
@@ -2434,7 +2502,7 @@
           <span id="zoomValueBadge" class="text-xs font-semibold text-slate-200 min-w-[44px] text-center">75%</span>
           <button id="btnZoomIn" onclick="adjustZoom(0.1)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">＋</button>
           <button id="btnZoomFit" onclick="resetZoom()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700">Fit</button>
-          <button id="btnPrintCurrent" onclick="window.print()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700">
+          <button id="btnPrintCurrent" onclick="printDailyCurrentPDF()" title="Save as ultra-light 100% Vector PDF (Zero timestamps, exact colors)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700">
             🖨 Print View
           </button>
         </div>
@@ -6613,7 +6681,7 @@
         });
 
         textFix.remove();
-        const imgData = canvas.toDataURL("image/jpeg", 0.90);
+        const imgData = canvas.toDataURL("image/jpeg", 0.83);
         if (i > 0) {
           pdf.addPage("a4", "portrait");
         }
@@ -8901,7 +8969,7 @@
             windowHeight: 1123
           });
 
-          const imgData = canvas.toDataURL("image/jpeg", 0.90);
+          const imgData = canvas.toDataURL("image/jpeg", 0.83);
           if (i > 0) pdf.addPage("a4", "portrait");
           pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
         }
@@ -10171,7 +10239,7 @@
             windowWidth: 794,
             windowHeight: 1123
           });
-          const imgData = canvas.toDataURL("image/jpeg", 0.92);
+          const imgData = canvas.toDataURL("image/jpeg", 0.84);
           if (i > 0) pdf.addPage("a4", "portrait");
           pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
         }
@@ -11092,7 +11160,7 @@
             scale: 2, useCORS: true, allowTaint: true, backgroundColor: "#ffffff",
             width: 794, height: 1123, windowWidth: 794, windowHeight: 1123
           });
-          const imgData = canvas.toDataURL("image/jpeg", 0.92);
+          const imgData = canvas.toDataURL("image/jpeg", 0.84);
           if (i > 0) pdf.addPage("a4", "portrait");
           pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
         }
@@ -12639,7 +12707,7 @@
             windowHeight: 1123
           });
           wtTextFix.remove();
-          const imgData = canvas.toDataURL("image/jpeg", 0.92);
+          const imgData = canvas.toDataURL("image/jpeg", 0.84);
           if (i > 0) pdf.addPage("a4", "portrait");
           pdf.addImage(imgData, "JPEG", 0, 0, pageW, pageH, undefined, "FAST");
 
@@ -12938,6 +13006,88 @@
         updateQcButtonsUI();
         return res;
       };
+    }
+
+
+    // =========================================================================
+    // UNIFIED VECTOR SAVE-AS-PDF (ZERO TIMESTAMPS / EXACT COLORS / TINY SIZE)
+    // =========================================================================
+    function getCleanPrintFilename() {
+      if (typeof appMode !== "undefined") {
+        if (appMode === "weekly_topic" && typeof wtState !== "undefined") {
+          return (wtState.title || "Weekly_Topic_PDF").replace(/[\\/:*?"<>|]+/g, "").trim();
+        }
+        if (appMode === "magazine" && typeof magState !== "undefined") {
+          const langTag = magState.previewLang === "hi" ? "Hindi" : "English";
+          return `The_Spectrum_${(magState.monthYear || "Monthly_Magazine").replace(/\s+/g, "_")}_${langTag}`;
+        }
+      }
+      if (typeof getExportFilename === "function" && typeof state !== "undefined") {
+        return getExportFilename(state.previewLang === "hi" ? "hi" : "en").replace(/\.pdf$/i, "");
+      }
+      return "Daily_Current_Affairs";
+    }
+
+    function printCleanVectorPDF(pagesHtmlArray, customFilename) {
+      const printBox = document.getElementById("magPrintContainer");
+      if (!printBox) {
+        window.print();
+        return;
+      }
+      // Save any active QC edits before printing
+      if (typeof qcEditMode !== "undefined" && qcEditMode && typeof saveCurrentQcEdits === "function") {
+        saveCurrentQcEdits(true);
+      }
+
+      const pages = Array.isArray(pagesHtmlArray) ? pagesHtmlArray : [];
+      if (!pages.length) {
+        showToast("No pages available to print.");
+        return;
+      }
+
+      printBox.innerHTML = pages.join("");
+      // Strip any QC editing attributes/outlines from printed copy
+      printBox.querySelectorAll(".qc-editable-page").forEach(el => el.classList.remove("qc-editable-page"));
+      printBox.querySelectorAll("[contenteditable]").forEach(el => el.removeAttribute("contenteditable"));
+
+      const origTitle = document.title;
+      const cleanName = (customFilename || getCleanPrintFilename() || "Document").trim();
+      document.title = cleanName;
+
+      const cleanup = () => {
+        document.title = origTitle;
+        printBox.innerHTML = "";
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+
+      // Give browser 1 frame to layout print container & images
+      setTimeout(() => {
+        window.print();
+        // Fallback cleanup if afterprint doesn't fire on some browsers
+        setTimeout(() => {
+          if (document.title === cleanName) document.title = origTitle;
+        }, 4000);
+      }, 80);
+    }
+
+    function printDailyCurrentPDF() {
+      const lang = (typeof state !== "undefined" && state.previewLang === "hi") ? "hi" : "en";
+      const pages = typeof buildCompletePagesHTMLForLang === "function" ? buildCompletePagesHTMLForLang(lang) : [];
+      printCleanVectorPDF(pages, getCleanPrintFilename());
+    }
+
+    // Override Weekly Topic print to use crisp zero-margin vector print
+    printWeeklyTopicPDF = function() {
+      const pages = typeof buildWeeklyTopicPagesHTML === "function" ? buildWeeklyTopicPagesHTML() : [];
+      printCleanVectorPDF(pages, getCleanPrintFilename());
+    };
+
+    // Override Magazine print if present
+    printMonthlyMagazine = function() {
+      const lang = (typeof magState !== "undefined" && magState.previewLang === "hi") ? "hi" : "en";
+      const pages = typeof buildAllMagazinePages === "function" ? buildAllMagazinePages(lang) : [];
+      printCleanVectorPDF(pages, getCleanPrintFilename());
     }
 
     if (document.readyState === "loading") {
