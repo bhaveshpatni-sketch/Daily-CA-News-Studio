@@ -1691,6 +1691,39 @@
       color: #dc2626;
     }
 
+  
+    /* ======================================================================
+       UNIVERSAL LIVE QC EDIT MODE (ALL 3 STUDIOS)
+       ====================================================================== */
+    .qc-editable-page {
+      outline: 2.5px dashed rgba(245, 158, 11, 0.78) !important;
+      outline-offset: 2px;
+      cursor: text;
+    }
+    .qc-editable-page:focus-within {
+      outline: 2.5px solid #f59e0b !important;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 20px 50px rgba(0, 0, 0, 0.55) !important;
+    }
+    #qcFloatingBar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1.5px solid #f59e0b;
+      border-radius: 9999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+    }
+    #qcFloatingBar.hidden {
+      display: none !important;
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2394,6 +2427,8 @@
 
         <!-- Zoom & Print Controls -->
         <div class="flex items-center gap-2">
+          <button id="btnQcToggleDaily" onclick="toggleQcEditMode()" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition">✏️ QC Edit Mode</button>
+          <button id="btnQcResetDaily" onclick="resetQcEditsForCurrentStudio()" class="hidden px-2 py-1 rounded-md text-[11px] font-semibold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/40 transition">↺ Reset QC</button>
           <span class="text-xs text-slate-400">Zoom:</span>
           <button id="btnZoomOut" onclick="adjustZoom(-0.1)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">−</button>
           <span id="zoomValueBadge" class="text-xs font-semibold text-slate-200 min-w-[44px] text-center">75%</span>
@@ -2555,7 +2590,9 @@
           <span id="wtPageCountBadge" class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white">0 Pages</span>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="adjustWtZoom(-0.1)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">−</button>
+          <button id="btnQcToggleWt" onclick="toggleQcEditMode()" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition">✏️ QC Edit Mode</button>
+          <button id="btnQcResetWt" onclick="resetQcEditsForCurrentStudio()" class="hidden px-2 py-1 rounded-md text-[11px] font-semibold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/40 transition">↺ Reset QC</button>
+          <button onclick="adjustWtZoom(-0.1)"  class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">−</button>
           <span id="wtZoomBadge" class="text-xs font-semibold text-slate-200 min-w-[44px] text-center">75%</span>
           <button onclick="adjustWtZoom(0.1)" class="w-7 h-7 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">＋</button>
           <button onclick="wtZoom = 0.75; applyWtZoom();" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] border border-slate-700">Fit</button>
@@ -2803,7 +2840,9 @@
           </select>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="adjustMagZoom(-0.08)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">−</button>
+          <button id="btnQcToggleMag" onclick="toggleQcEditMode()" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition">✏️ QC Edit Mode</button>
+          <button id="btnQcResetMag" onclick="resetQcEditsForCurrentStudio()" class="hidden px-2 py-1 rounded-md text-[11px] font-semibold bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/40 transition">↺ Reset QC</button>
+          <button onclick="adjustMagZoom(-0.08)"  class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">−</button>
           <span id="magZoomLabel" class="text-[11px] font-mono text-slate-300 w-10 text-center">62%</span>
           <button onclick="adjustMagZoom(0.08)" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">+</button>
           <button onclick="resetMagZoom()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300">Fit</button>
@@ -9938,6 +9977,18 @@
     </div>
   </div>
 
+
+  <!-- UNIVERSAL FLOATING QC EDIT TOOLBAR -->
+  <div id="qcFloatingBar" class="hidden no-print">
+    <span class="text-[11px] font-bold text-amber-300 pr-1">✏️ QC Edit Mode ON</span>
+    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('bold')" title="Bold" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700">B</button>
+    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('italic')" title="Italic" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs italic font-serif border border-slate-700">I</button>
+    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('underline')" title="Underline" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs underline border border-slate-700">U</button>
+    <button onmousedown="event.preventDefault();" onclick="qcHighlightSelection()" title="Highlight" class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 text-[11px] font-bold border border-amber-500/40">🖍 Highlight</button>
+    <span id="qcSavedStatusPill" class="text-[10px] font-semibold text-emerald-300 px-1.5">Click any page text to edit</span>
+    <button onclick="toggleQcEditMode(false)" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow">✓ Done QC</button>
+  </div>
+
 </body>
 </html>`;
 
@@ -12650,6 +12701,244 @@
         _origSetAppModeWt(mode);
       }
     };
+
+
+    // =========================================================================
+    // UNIVERSAL LIVE QC EDIT MODE (DAILY CA + WEEKLY TOPIC + MONTHLY MAGAZINE)
+    // =========================================================================
+    let qcEditMode = false;
+    let _qcBypassCache = false;
+    let _qcSaveTimer = null;
+    const qcEditedPages = {}; // keys: daily_en, daily_hi, weekly_topic, mag_en, mag_hi
+
+    function getActiveQcKey() {
+      if (typeof appMode !== "undefined") {
+        if (appMode === "weekly_topic") return "weekly_topic";
+        if (appMode === "magazine") {
+          const ml = (typeof magState !== "undefined" && magState.previewLang === "hi") ? "hi" : "en";
+          return "mag_" + ml;
+        }
+      }
+      const dl = (typeof state !== "undefined" && state.previewLang === "hi") ? "hi" : "en";
+      return "daily_" + dl;
+    }
+
+    function getActiveQcContainer() {
+      if (typeof appMode !== "undefined") {
+        if (appMode === "weekly_topic") return document.getElementById("wtVisiblePagesContainer");
+        if (appMode === "magazine") return document.getElementById("magVisiblePagesContainer");
+      }
+      return document.getElementById("pdfVisiblePagesContainer");
+    }
+
+    function sanitizeQcPageHtml(pageEl) {
+      const clone = pageEl.cloneNode(true);
+      clone.classList.remove("qc-editable-page");
+      clone.removeAttribute("contenteditable");
+      clone.removeAttribute("spellcheck");
+      clone.querySelectorAll("[contenteditable]").forEach(el => el.removeAttribute("contenteditable"));
+      return clone.outerHTML;
+    }
+
+    function saveCurrentQcEdits(silent) {
+      const container = getActiveQcContainer();
+      const key = getActiveQcKey();
+      if (!container || !container.children.length) return;
+      qcEditedPages[key] = Array.from(container.children).map(ch => sanitizeQcPageHtml(ch));
+      const pill = document.getElementById("qcSavedStatusPill");
+      if (pill) pill.textContent = `✓ Saved (${qcEditedPages[key].length} pages)`;
+      updateQcButtonsUI();
+      if (!silent) showToast(`Saved QC edits for ${qcEditedPages[key].length} pages.`);
+    }
+
+    function bindQcContainerListeners(container) {
+      if (!container || container.dataset.qcBound === "1") return;
+      container.dataset.qcBound = "1";
+      container.addEventListener("input", () => {
+        if (!qcEditMode) return;
+        clearTimeout(_qcSaveTimer);
+        _qcSaveTimer = setTimeout(() => saveCurrentQcEdits(true), 120);
+      });
+    }
+
+    function applyQcEditableToContainer(container) {
+      if (!container) return;
+      bindQcContainerListeners(container);
+      Array.from(container.children).forEach(pageEl => {
+        if (qcEditMode) {
+          pageEl.classList.add("qc-editable-page");
+          pageEl.setAttribute("contenteditable", "true");
+          pageEl.setAttribute("spellcheck", "false");
+          pageEl.querySelectorAll("img, svg, .wt-watermark, .pdf-watermark").forEach(m => {
+            m.setAttribute("contenteditable", "false");
+          });
+        } else {
+          pageEl.classList.remove("qc-editable-page");
+          pageEl.removeAttribute("contenteditable");
+          pageEl.removeAttribute("spellcheck");
+          pageEl.querySelectorAll("[contenteditable]").forEach(m => m.removeAttribute("contenteditable"));
+        }
+      });
+    }
+
+    function updateQcButtonsUI() {
+      const dailyKey = "daily_" + ((typeof state !== "undefined" && state.previewLang === "hi") ? "hi" : "en");
+      const wtKey = "weekly_topic";
+      const magKey = "mag_" + ((typeof magState !== "undefined" && magState.previewLang === "hi") ? "hi" : "en");
+
+      const pairs = [
+        { toggle: "btnQcToggleDaily", reset: "btnQcResetDaily", has: !!(qcEditedPages[dailyKey] && qcEditedPages[dailyKey].length) },
+        { toggle: "btnQcToggleWt", reset: "btnQcResetWt", has: !!(qcEditedPages[wtKey] && qcEditedPages[wtKey].length) },
+        { toggle: "btnQcToggleMag", reset: "btnQcResetMag", has: !!(qcEditedPages[magKey] && qcEditedPages[magKey].length) }
+      ];
+
+      pairs.forEach(p => {
+        const tBtn = document.getElementById(p.toggle);
+        const rBtn = document.getElementById(p.reset);
+        if (tBtn) {
+          tBtn.textContent = qcEditMode ? "✓ Save QC" : "✏️ QC Edit Mode";
+          tBtn.className = qcEditMode
+            ? "px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500 text-slate-950 shadow transition"
+            : (p.has
+                ? "px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-600/80 hover:bg-emerald-500 text-white border border-emerald-400/50 transition"
+                : "px-2.5 py-1 rounded-md text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 transition");
+        }
+        if (rBtn) {
+          rBtn.classList.toggle("hidden", !p.has);
+        }
+      });
+
+      const bar = document.getElementById("qcFloatingBar");
+      if (bar) bar.classList.toggle("hidden", !qcEditMode);
+    }
+
+    function toggleQcEditMode(forceState) {
+      const next = typeof forceState === "boolean" ? forceState : !qcEditMode;
+      if (qcEditMode && !next) {
+        // Save before exiting QC mode
+        saveCurrentQcEdits(true);
+      }
+      qcEditMode = next;
+      const container = getActiveQcContainer();
+      applyQcEditableToContainer(container);
+      updateQcButtonsUI();
+      if (qcEditMode) {
+        const pill = document.getElementById("qcSavedStatusPill");
+        if (pill) pill.textContent = "Click any page text to edit";
+        showToast("QC Edit Mode ON — click directly on any text in the preview pages to edit.");
+      } else {
+        showToast("QC edits saved! Download PDF anytime to export your edited pages.");
+      }
+    }
+
+    function resetQcEditsForCurrentStudio() {
+      const key = getActiveQcKey();
+      delete qcEditedPages[key];
+      qcEditMode = false;
+      _qcBypassCache = true;
+      try {
+        if (key === "weekly_topic" && typeof renderWtPreview === "function") renderWtPreview();
+        else if (key.startsWith("mag_") && typeof renderMagPreview === "function") renderMagPreview();
+        else if (typeof renderPreview === "function") renderPreview();
+      } finally {
+        _qcBypassCache = false;
+      }
+      updateQcButtonsUI();
+      showToast("Reset QC edits — restored original generated pages.");
+    }
+
+    function qcExecCmd(cmd) {
+      if (!qcEditMode) return;
+      document.execCommand(cmd, false, null);
+      saveCurrentQcEdits(true);
+    }
+
+    function qcHighlightSelection() {
+      if (!qcEditMode) return;
+      document.execCommand("hiliteColor", false, "#fef08a");
+      saveCurrentQcEdits(true);
+    }
+
+    // Wrap all 3 page builders so both Live Preview AND PDF Download respect QC-edited pages!
+    if (typeof buildCompletePagesHTMLForLang === "function") {
+      const _origDailyBuilderQc = buildCompletePagesHTMLForLang;
+      buildCompletePagesHTMLForLang = function(lang) {
+        const key = "daily_" + (lang === "hi" ? "hi" : "en");
+        if (!_qcBypassCache && qcEditedPages[key] && qcEditedPages[key].length) {
+          return qcEditedPages[key];
+        }
+        return _origDailyBuilderQc.apply(this, arguments);
+      };
+    }
+
+    if (typeof buildWeeklyTopicPagesHTML === "function") {
+      const _origWtBuilderQc = buildWeeklyTopicPagesHTML;
+      buildWeeklyTopicPagesHTML = function() {
+        if (!_qcBypassCache && qcEditedPages.weekly_topic && qcEditedPages.weekly_topic.length) {
+          return qcEditedPages.weekly_topic;
+        }
+        return _origWtBuilderQc.apply(this, arguments);
+      };
+    }
+
+    if (typeof buildAllMagazinePages === "function") {
+      const _origMagBuilderQc = buildAllMagazinePages;
+      buildAllMagazinePages = function(lang) {
+        const key = "mag_" + (lang === "hi" ? "hi" : "en");
+        if (!_qcBypassCache && qcEditedPages[key] && qcEditedPages[key].length) {
+          return qcEditedPages[key];
+        }
+        return _origMagBuilderQc.apply(this, arguments);
+      };
+    }
+
+    // Keep QC editable state synced after preview re-renders or studio/language switches
+    if (typeof renderPreview === "function") {
+      const _origRenderDailyQc = renderPreview;
+      renderPreview = function() {
+        const res = _origRenderDailyQc.apply(this, arguments);
+        if (qcEditMode && getActiveQcKey().startsWith("daily_")) {
+          applyQcEditableToContainer(document.getElementById("pdfVisiblePagesContainer"));
+        }
+        updateQcButtonsUI();
+        return res;
+      };
+    }
+
+    if (typeof renderWtPreview === "function") {
+      const _origRenderWtQc = renderWtPreview;
+      renderWtPreview = function() {
+        const res = _origRenderWtQc.apply(this, arguments);
+        if (qcEditMode && getActiveQcKey() === "weekly_topic") {
+          applyQcEditableToContainer(document.getElementById("wtVisiblePagesContainer"));
+        }
+        updateQcButtonsUI();
+        return res;
+      };
+    }
+
+    if (typeof renderMagPreview === "function") {
+      const _origRenderMagQc = renderMagPreview;
+      renderMagPreview = function() {
+        const res = _origRenderMagQc.apply(this, arguments);
+        if (qcEditMode && getActiveQcKey().startsWith("mag_")) {
+          applyQcEditableToContainer(document.getElementById("magVisiblePagesContainer"));
+        }
+        updateQcButtonsUI();
+        return res;
+      };
+    }
+
+    if (typeof setAppMode === "function") {
+      const _origSetAppModeQc = setAppMode;
+      setAppMode = function(mode) {
+        if (qcEditMode) saveCurrentQcEdits(true);
+        const res = _origSetAppModeQc.apply(this, arguments);
+        if (qcEditMode) applyQcEditableToContainer(getActiveQcContainer());
+        updateQcButtonsUI();
+        return res;
+      };
+    }
 
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", initStudioApp);
