@@ -1653,7 +1653,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Author / Faculty Suffix in Filename</label>
-            <input id="inpAuthorName" type="text" value="Rajesh Kumar" oninput="updateDocMeta()" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-white" />
+            <input id="inpAuthorName" type="text" value="" placeholder="Optional (blank = no name in filename)" oninput="updateDocMeta()" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-white" />
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-400 mb-1">Hindi PDF Page Numbering Mode</label>
@@ -2469,7 +2469,7 @@
           month: "Oct",
           year: "2026",
           isoDate: "2026-10-26",
-          author: "Rajesh Kumar",
+          author: "",
           hindiPageOffset: "standard",
           includePage1: true,
           banner1: ASSETS.banner1,
@@ -2854,7 +2854,7 @@
           month: "Oct",
           year: "2026",
           isoDate: "2026-10-25",
-          author: "Rajesh Kumar",
+          author: "",
           hindiPageOffset: "standard",
           includePage1: true,
           banner1: ASSETS.banner1,
@@ -3239,7 +3239,7 @@
           month: "Oct",
           year: "2026",
           isoDate: "2026-10-24",
-          author: "Rajesh Kumar",
+          author: "",
           hindiPageOffset: "standard",
           includePage1: true,
           banner1: ASSETS.banner1,
@@ -3551,7 +3551,7 @@
           suffix: "rd",
           month: "Oct",
           year: "2026",
-          author: "Rajesh Kumar",
+          author: "",
           hindiPageOffset: "attached",
           includePage1: true,
           banner1: ASSETS.banner1,
@@ -4698,7 +4698,7 @@
       state.meta.suffix = document.getElementById("inpDocSuffix").value.trim() || "th";
       state.meta.month = document.getElementById("inpDocMonth").value.trim() || "Oct";
       state.meta.year = document.getElementById("inpDocYear").value.trim() || "2026";
-      state.meta.author = document.getElementById("inpAuthorName").value.trim() || "Rajesh Kumar";
+      state.meta.author = document.getElementById("inpAuthorName").value.trim() || "";
       state.meta.hindiPageOffset = document.getElementById("selHindiPageOffset").value;
       state.meta.ytLink = document.getElementById("inpLinkYT").value.trim();
       state.meta.tgLink = document.getElementById("inpLinkTG").value.trim();
@@ -5905,7 +5905,7 @@
     function getExportFilename(lang) {
       const langLabel = lang === "hi" ? "Hindi" : "English";
       const d = `${state.meta.day}${state.meta.suffix} ${state.meta.month}`;
-      const author = state.meta.author || "Rajesh Kumar";
+      const author = state.meta.author || "";
       return `${d}_News Article_Banking_(${langLabel})_${author}.pdf`;
     }
 
@@ -8274,7 +8274,7 @@
     initStudioApp = function() {
       _origInitStudioApp();
       loadMagState();
-      setAppMode("magazine");
+      setAppMode("daily");
       setTimeout(resetMagZoom, 150);
     };
 
@@ -9287,6 +9287,46 @@
   <div class="page-break"></div>
   <h2>${isHI ? "संकेत और समाधान (Hints &amp; Solutions)" : "Hints &amp; Solutions"}</h2>
   ${solBlocks}
+
+  <!-- MODAL: Choose Cohort (Banking / SSC) Before Processing & Translating Uploaded Daily CA File -->
+  <div id="uploadCohortModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-indigo-500/50 rounded-2xl max-w-md w-full p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-white">📄 Select Cohort Before Processing</h3>
+          <p class="text-[11px] text-slate-400">Banking ya SSC select karein — uske baad hi file process aur Hindi translate hogi.</p>
+        </div>
+        <button onclick="cancelPendingNewsUpload()" class="text-slate-400 hover:text-white text-base font-bold px-1.5">✕</button>
+      </div>
+
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
+        <span class="text-lg">📎</span>
+        <div class="min-w-0 flex-1">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Uploaded File Ready</div>
+          <div id="pendingUploadFileName" class="text-xs font-bold text-emerald-300 truncate">Daily_CA.docx</div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-200 mb-1.5">Choose Output Cohort Format (Banking / SSC)</label>
+        <select id="selModalUploadCohort" class="w-full px-3 py-2 rounded-xl bg-indigo-950 border border-indigo-400/60 text-xs font-bold text-white">
+          <option value="">-- Select Banking or SSC --</option>
+          <option value="banking">🏦 Daily CA — Banking (Banking Wallah)</option>
+          <option value="ssc">🏛️ Daily CA — SSC (SSC Wallah)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button onclick="cancelPendingNewsUpload()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
+          Cancel
+        </button>
+        <button onclick="confirmAndProcessPendingNewsUpload()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg transition">
+          ⚡ Process &amp; Translate Now
+        </button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>`;
 
@@ -10967,10 +11007,60 @@
     getExportFilename = function(lang) {
       const langLabel = lang === "hi" ? "Hindi" : "English";
       const d = `${String(state.meta.day || "8").padStart(2, "0")}${state.meta.suffix || "th"} ${state.meta.month}`;
-      const author = state.meta.author || "Rajesh Kumar";
+      const author = (state.meta.author || "").trim();
       const cohortTag = cohortConfig.cohort === "ssc" ? "SSC" : "Banking";
-      return `${d}_News Article_${cohortTag}_(${langLabel})_${author}.pdf`;
+      return author
+        ? `${d}_News Article_${cohortTag}_(${langLabel})_${author}.pdf`
+        : `${d}_News Article_${cohortTag}_(${langLabel}).pdf`;
     };
+
+
+    // Gate Upload News File so it waits for explicit Banking/SSC selection before processing & translating
+    let pendingNewsUploadFile = null;
+    const _origHandleNewsFileUpload = handleNewsFileUpload;
+    handleNewsFileUpload = async function(input) {
+      const file = input && input.files && input.files[0];
+      if (input) input.value = "";
+      if (!file) return;
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+      if (ext !== "pdf" && ext !== "docx") {
+        showToast("Please upload a .docx or .pdf file (re-save legacy .doc as .docx).");
+        return;
+      }
+      pendingNewsUploadFile = file;
+      const nameEl = document.getElementById("pendingUploadFileName");
+      const selEl = document.getElementById("selModalUploadCohort");
+      const modalEl = document.getElementById("uploadCohortModal");
+      if (nameEl) nameEl.textContent = file.name;
+      if (selEl) selEl.value = ""; // Require explicit dropdown selection (Banking or SSC)
+      if (modalEl) modalEl.classList.remove("hidden");
+    };
+
+    function cancelPendingNewsUpload() {
+      pendingNewsUploadFile = null;
+      const modalEl = document.getElementById("uploadCohortModal");
+      if (modalEl) modalEl.classList.add("hidden");
+    }
+
+    async function confirmAndProcessPendingNewsUpload() {
+      const selEl = document.getElementById("selModalUploadCohort");
+      const chosen = selEl ? selEl.value : "";
+      if (!chosen) {
+        showToast("Please select Banking or SSC from the dropdown first.");
+        return;
+      }
+      if (!pendingNewsUploadFile) {
+        cancelPendingNewsUpload();
+        return;
+      }
+      const fileToProcess = pendingNewsUploadFile;
+      pendingNewsUploadFile = null;
+      document.getElementById("uploadCohortModal")?.classList.add("hidden");
+
+      // Switch to chosen cohort before processing & translating
+      setDailyCohort(chosen);
+      await _origHandleNewsFileUpload({ files: [fileToProcess], value: "" });
+    }
 
     // Initialize SSC banner list & hyperlink rules UI on load
     const _origInitForSsc = initStudioApp;
