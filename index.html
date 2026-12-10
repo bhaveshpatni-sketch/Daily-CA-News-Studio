@@ -1049,6 +1049,205 @@
       font-weight: 600;
     }
 
+  
+    /* ======================================================================
+       SSC WALLAH DAILY CA COVER PAGE, OPTIONAL BANNERS & CLICKABLE LINKS
+       ====================================================================== */
+    .ssc-cover-sheet {
+      width: 794px;
+      height: 1123px;
+      position: relative;
+      overflow: hidden;
+      background: #4e3b8d;
+      font-family: 'Inter', 'Noto Sans Devanagari', Arial, sans-serif;
+      color: #ffffff;
+      box-sizing: border-box;
+    }
+    .ssc-cover-bg-svg {
+      position: absolute;
+      inset: 0;
+      width: 794px;
+      height: 1123px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .ssc-cover-logo-wrap {
+      position: absolute;
+      top: 22px;
+      right: 26px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .ssc-cover-pw-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e1b4b;
+      font-family: 'Tinos', Georgia, serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: -1px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+    .ssc-cover-brand-txt {
+      margin-top: 5px;
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+    .ssc-cover-title-area {
+      position: absolute;
+      top: 116px;
+      left: 295px;
+      right: 24px;
+      z-index: 5;
+    }
+    .ssc-cover-daily {
+      font-size: 74px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.0;
+      color: #ffffff;
+    }
+    .ssc-cover-ca {
+      margin-top: 8px;
+      margin-left: 42px;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #ffd64f;
+      border-bottom: 4px solid #ffffff;
+      padding-bottom: 6px;
+      display: inline-block;
+    }
+    .ssc-cover-date-day {
+      margin-top: 10px;
+      margin-left: 155px;
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 62px;
+      font-weight: 800;
+      color: #ffd64f;
+      line-height: 1.05;
+    }
+    .ssc-cover-date-month {
+      margin-top: 10px;
+      margin-left: 215px;
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 46px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+    .ssc-cover-date-year-row {
+      margin-top: 14px;
+      margin-left: 238px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .ssc-cover-date-year {
+      font-family: 'Tinos', Georgia, serif;
+      font-size: 56px;
+      font-weight: 900;
+      color: #1698d4;
+      line-height: 1.0;
+    }
+    .ssc-cover-year-bar {
+      flex: 1;
+      height: 30px;
+      background: #ffd64f;
+      margin-right: -24px;
+    }
+    .ssc-cover-topics {
+      position: absolute;
+      top: 468px;
+      left: 46px;
+      width: 440px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 21.5px;
+      font-weight: 500;
+      line-height: 1.24;
+      color: #f8fafc;
+    }
+    .ssc-cover-topic-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ssc-cover-topic-arrow {
+      color: #e2e8f0;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .ssc-cover-link-overlay {
+      position: absolute;
+      top: 20px;
+      right: 22px;
+      width: 115px;
+      height: 120px;
+      z-index: 10;
+      display: block;
+    }
+    .ssc-banner-page-inner {
+      padding: 42px 58px;
+      height: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      align-items: center;
+    }
+    .ssc-banner-slot-box {
+      width: 100%;
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 6px;
+    }
+    .ssc-banner-slot-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .pdf-inline-link {
+      color: #1d4ed8;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .pdf-header-link-wrap {
+      color: inherit;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+    }
+    .pdf-footer-link-chip {
+      color: #1d4ed8;
+      text-decoration: underline;
+      font-weight: 700;
+      margin-left: 12px;
+      font-size: 12.5px;
+    }
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1119,7 +1318,11 @@
           <span>⬇ Hindi PDF (हिंदी)</span>
         </button>
         <button id="btnExportBoth" onclick="exportBothPDFs()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white shadow-md flex items-center gap-1 transition">
-          <span>⚡ Export Both (EN + HI)</span>
+          <span>          <select id="selDailyCohort" onchange="setDailyCohort(this.value)" title="Choose Daily CA PDF Format (Banking or SSC)" class="px-2.5 py-1.5 rounded-lg bg-indigo-950 border border-indigo-400/60 text-xs font-bold text-indigo-100 hover:bg-indigo-900 transition cursor-pointer">
+            <option value="banking">🏦 Daily CA — Banking</option>
+            <option value="ssc">🏛️ Daily CA — SSC</option>
+          </select>
+⚡ Export Both (EN + HI)</span>
         </button>
       </div>
 
@@ -1373,6 +1576,49 @@
           </div>
           <img id="previewBanner2Img" src="" alt="Govt Exams Test Pass Banner" class="w-full h-40 object-contain bg-slate-950 rounded border border-slate-700 p-1" />
         </div>
+
+        <!-- Optional SSC Wallah Promo Banners (Front & Back) -->
+        <div class="bg-indigo-950/50 border border-indigo-500/40 rounded-xl p-3 flex flex-col gap-2.5 mt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold text-indigo-200">🏛️ SSC Cohort Promo Banners (Optional)</h3>
+              <p class="text-[10px] text-slate-400">SSC PDF mein banners completely optional hain. Neeche checkboxes se ON/OFF karein aur custom batch banners + clickable links add karein (3 banners per page).</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <label class="flex items-center gap-1.5 text-slate-200 cursor-pointer font-semibold">
+              <input id="chkSscFrontBanners" type="checkbox" onchange="toggleSscBannerOption('front', this.checked)" class="rounded bg-slate-800 border-slate-600" />
+              <span>Include Front SSC Banners (After Cover)</span>
+            </label>
+            <label class="flex items-center gap-1.5 text-slate-200 cursor-pointer font-semibold">
+              <input id="chkSscBackBanners" type="checkbox" onchange="toggleSscBannerOption('back', this.checked)" class="rounded bg-slate-800 border-slate-600" />
+              <span>Include Back SSC Banners (End of PDF)</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              ➕ Upload SSC Banner Image(s)
+              <input id="inpSscBannerUpload" type="file" accept="image/*" multiple onchange="handleSscBannerFilesUpload(this)" class="hidden" />
+            </label>
+            <button onclick="clearSscBanners()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-300 text-xs font-semibold border border-slate-700">
+              Clear SSC Banners
+            </button>
+          </div>
+          <div id="sscBannersListContainer" class="flex flex-col gap-2"></div>
+
+          <!-- Optional Clickable URLs for Banking Page 1 Banners -->
+          <div class="pt-2 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Banking Banner 1 Clickable URL (Optional)</label>
+              <input id="inpBanner1Link" type="text" placeholder="https://www.pw.live/..." oninput="updateCustomHyperlinks()" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Banking Banner 2 Clickable URL (Optional)</label>
+              <input id="inpBanner2Link" type="text" placeholder="https://www.pw.live/..." oninput="updateCustomHyperlinks()" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- TAB 3: DOCUMENT HEADER, NUMBERING & SOCIAL LINKS -->
@@ -1430,6 +1676,51 @@
             <input id="inpLinkFacultyTG" type="text" value="https://t.me/CAbySushmitamam" oninput="updateDocMeta()" class="w-full px-2.5 py-1.5 rounded bg-slate-800 border border-slate-700 text-xs text-white" />
           </div>
         </div>
+
+        <!-- Cohort Selector Mirror + Universal PDF Hyperlink Manager -->
+        <div class="bg-slate-950/80 border border-sky-500/40 rounded-xl p-3 flex flex-col gap-2.5 mt-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold text-sky-300">🔗 PDF Cohort &amp; Hyperlink Manager (Header, Footer &amp; Any Text)</h3>
+            <select id="selSettingsCohort" onchange="setDailyCohort(this.value)" class="px-2 py-1 rounded bg-indigo-950 border border-indigo-500/50 text-[11px] font-bold text-indigo-200">
+              <option value="banking">🏦 Banking Format</option>
+              <option value="ssc">🏛️ SSC Format</option>
+            </select>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-relaxed">
+            Kisi bhi Header, Footer, Cover Page, ya Article text mein real clickable PDF hyperlink add karein. Article pointers mein <code class="text-sky-300">[Link Text](https://...)</code> syntax bhi directly kaam karta hai!
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Header Bar Clickable URL (All Content Pages)</label>
+              <input id="inpHeaderLinkUrl" type="text" value="https://telegram.me/bankingwallahcurrentaffairs" placeholder="https://telegram.me/..." oninput="updateCustomHyperlinks()" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">SSC Cover Page Clickable URL</label>
+              <input id="inpSscCoverLinkUrl" type="text" value="https://www.pw.live/study/batches?cohortId=6365581c549c7b0018777f98" placeholder="https://www.pw.live/..." oninput="updateCustomHyperlinks()" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Footer Custom Hyperlink Text (Optional)</label>
+              <input id="inpFooterLinkText" type="text" placeholder="e.g., Join SSC Wallah Telegram" oninput="updateCustomHyperlinks()" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-0.5">Footer Custom Hyperlink URL</label>
+              <input id="inpFooterLinkUrl" type="text" placeholder="https://t.me/..." oninput="updateCustomHyperlinks()" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+            </div>
+          </div>
+
+          <!-- Inline Text / Phrase Auto-Hyperlinks -->
+          <div class="pt-2 border-t border-slate-800 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-slate-200">Text / Phrase Auto-Hyperlinks (Inside Any News Text)</span>
+              <button onclick="addTextHyperlinkRule()" class="px-2 py-0.5 rounded bg-sky-600/30 hover:bg-sky-600/50 text-sky-300 border border-sky-500/40 text-[10px] font-bold">
+                + Add Text Link
+              </button>
+            </div>
+            <div id="textHyperlinksList" class="flex flex-col gap-1.5"></div>
+          </div>
+        </div>
+
       </div>
 
       <!-- TAB 5: AUTO DAILY MCQS GENERATOR (10-15 BANKING DPP QUESTIONS + WORD .DOC & PDF) -->
@@ -5675,7 +5966,7 @@
         }
         pdf.addImage(imgData, "JPEG", 0, 0, pageW, pageH, undefined, "FAST");
 
-        if (sheet.getAttribute("data-has-links") === "true") {
+        if (sheet.querySelector("a[href]")) {
           const sheetRect = sheet.getBoundingClientRect();
           const anchors = sheet.querySelectorAll("a[href]");
           anchors.forEach(a => {
@@ -10193,6 +10484,483 @@
         if (btnWeekly) btnWeekly.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 hover:bg-slate-800 transition flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/10";
         _origSetEditorTab2(tab);
       }
+    };
+
+
+    // =========================================================================
+    // DAILY CA COHORT SWITCHER (BANKING vs SSC) + UNIVERSAL PDF HYPERLINKS
+    // =========================================================================
+    const SSC_COVER_TOPICS_EN = [
+      "National News", "International News", "Sports", "Agreements & MoUs",
+      "Schemes", "Appointments & Resignations", "Awards & Honours",
+      "Ranks & Reports", "Important Days", "Summit & Conferences",
+      "Science & Technology", "Important Committees", "Books & Authors",
+      "Person in News", "Obituary", "Environment", "Miscellaneous"
+    ];
+    const SSC_COVER_TOPICS_HI = [
+      "राष्ट्रीय समाचार", "अंतर्राष्ट्रीय समाचार", "खेल समाचार", "समझौता ज्ञापन (MoUs)",
+      "प्रमुख योजनाएँ", "नियुक्तियाँ और इस्तीफे", "पुरस्कार और सम्मान",
+      "रैंक और रिपोर्ट", "महत्वपूर्ण दिवस", "शिखर सम्मेलन",
+      "विज्ञान और प्रौद्योगिकी", "महत्वपूर्ण समितियाँ", "पुस्तकें और लेखक",
+      "चर्चित व्यक्ति", "निधन (Obituary)", "पर्यावरण", "विविध समाचार"
+    ];
+    const MONTH_FULL_EN = {
+      Jan: "January", Feb: "February", Mar: "March", Apr: "April",
+      May: "May", Jun: "June", Jul: "July", Aug: "August",
+      Sep: "September", Oct: "October", Nov: "November", Dec: "December"
+    };
+    const MONTH_FULL_HI = {
+      Jan: "जनवरी", Feb: "फ़रवरी", Mar: "मार्च", Apr: "अप्रैल",
+      May: "मई", Jun: "जून", Jul: "जुलाई", Aug: "अगस्त",
+      Sep: "सितंबर", Oct: "अक्टूबर", Nov: "नवंबर", Dec: "दिसंबर"
+    };
+
+    const cohortConfig = {
+      cohort: "banking", // "banking" | "ssc"
+      sscIncludeFrontBanners: false,
+      sscIncludeBackBanners: false,
+      sscBanners: [], // { src, url, name }
+      banner1Url: "",
+      banner2Url: "",
+      headerLinkUrl: "https://telegram.me/bankingwallahcurrentaffairs",
+      sscCoverLinkUrl: "https://www.pw.live/study/batches?cohortId=6365581c549c7b0018777f98",
+      footerLinkText: "",
+      footerLinkUrl: "",
+      textLinks: [] // { text, url }
+    };
+
+    function setDailyCohort(val) {
+      cohortConfig.cohort = val === "ssc" ? "ssc" : "banking";
+      const s1 = document.getElementById("selDailyCohort");
+      const s2 = document.getElementById("selSettingsCohort");
+      if (s1) s1.value = cohortConfig.cohort;
+      if (s2) s2.value = cohortConfig.cohort;
+      renderPDFPreview();
+      showToast(cohortConfig.cohort === "ssc"
+        ? "Switched Daily CA PDF format to SSC Wallah (EN & HI)!"
+        : "Switched Daily CA PDF format to Banking Wallah (EN & HI)!");
+    }
+
+    function toggleSscBannerOption(pos, checked) {
+      if (pos === "front") cohortConfig.sscIncludeFrontBanners = !!checked;
+      if (pos === "back") cohortConfig.sscIncludeBackBanners = !!checked;
+      renderPDFPreview();
+    }
+
+    function handleSscBannerFilesUpload(inputEl) {
+      const files = Array.from(inputEl.files || []);
+      inputEl.value = "";
+      if (!files.length) return;
+      let loaded = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          cohortConfig.sscBanners.push({ src: e.target.result, url: "", name: file.name });
+          loaded++;
+          if (loaded === files.length) {
+            if (!cohortConfig.sscIncludeFrontBanners && !cohortConfig.sscIncludeBackBanners) {
+              cohortConfig.sscIncludeFrontBanners = true;
+              const chk = document.getElementById("chkSscFrontBanners");
+              if (chk) chk.checked = true;
+            }
+            renderSscBannersList();
+            renderPDFPreview();
+            showToast(`Added ${files.length} SSC promo banner(s).`);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateSscBannerUrl(idx, url) {
+      if (cohortConfig.sscBanners[idx]) {
+        cohortConfig.sscBanners[idx].url = url.trim();
+        schedulePreviewRender();
+      }
+    }
+
+    function removeSscBanner(idx) {
+      cohortConfig.sscBanners.splice(idx, 1);
+      renderSscBannersList();
+      renderPDFPreview();
+    }
+
+    function clearSscBanners() {
+      cohortConfig.sscBanners = [];
+      renderSscBannersList();
+      renderPDFPreview();
+      showToast("Cleared SSC banners.");
+    }
+
+    function renderSscBannersList() {
+      const box = document.getElementById("sscBannersListContainer");
+      if (!box) return;
+      if (!cohortConfig.sscBanners.length) {
+        box.innerHTML = `<div class="text-[10px] text-slate-400 italic">No SSC promo banners uploaded (banners remain off unless uploaded &amp; enabled).</div>`;
+        return;
+      }
+      box.innerHTML = cohortConfig.sscBanners.map((b, i) => `
+        <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg p-1.5">
+          <img src="${b.src}" alt="" class="w-14 h-9 object-cover rounded border border-slate-700 flex-shrink-0" />
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] font-bold text-slate-200 truncate">Banner ${i + 1}: ${escapeHtml(b.name || "Image")}</div>
+            <input type="text" value="${escapeAttr(b.url || "")}" placeholder="Optional clickable URL (https://...)" oninput="updateSscBannerUrl(${i}, this.value)" class="w-full mt-0.5 px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-[10px] text-white" />
+          </div>
+          <button onclick="removeSscBanner(${i})" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-1.5">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function updateCustomHyperlinks() {
+      const g = id => (document.getElementById(id)?.value || "").trim();
+      cohortConfig.headerLinkUrl = g("inpHeaderLinkUrl");
+      cohortConfig.sscCoverLinkUrl = g("inpSscCoverLinkUrl");
+      cohortConfig.footerLinkText = g("inpFooterLinkText");
+      cohortConfig.footerLinkUrl = g("inpFooterLinkUrl");
+      cohortConfig.banner1Url = g("inpBanner1Link");
+      cohortConfig.banner2Url = g("inpBanner2Link");
+      schedulePreviewRender();
+    }
+
+    function addTextHyperlinkRule() {
+      cohortConfig.textLinks.push({ text: "", url: "" });
+      renderTextHyperlinksList();
+    }
+
+    function updateTextHyperlinkRule(idx, field, val) {
+      if (!cohortConfig.textLinks[idx]) return;
+      cohortConfig.textLinks[idx][field] = val.trim();
+      schedulePreviewRender();
+    }
+
+    function deleteTextHyperlinkRule(idx) {
+      cohortConfig.textLinks.splice(idx, 1);
+      renderTextHyperlinksList();
+      renderPDFPreview();
+    }
+
+    function renderTextHyperlinksList() {
+      const box = document.getElementById("textHyperlinksList");
+      if (!box) return;
+      if (!cohortConfig.textLinks.length) {
+        box.innerHTML = `<div class="text-[10px] text-slate-500">No keyword links added yet. Click "+ Add Text Link" or type <code class="text-sky-300">[Text](https://url)</code> inside any article.</div>`;
+        return;
+      }
+      box.innerHTML = cohortConfig.textLinks.map((r, i) => `
+        <div class="grid grid-cols-12 gap-1.5 items-center">
+          <input type="text" value="${escapeAttr(r.text)}" placeholder="Exact text/phrase" oninput="updateTextHyperlinkRule(${i}, 'text', this.value)" class="col-span-5 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+          <input type="text" value="${escapeAttr(r.url)}" placeholder="https://..." oninput="updateTextHyperlinkRule(${i}, 'url', this.value)" class="col-span-6 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] text-white" />
+          <button onclick="deleteTextHyperlinkRule(${i})" class="col-span-1 text-rose-400 hover:text-rose-300 text-xs font-bold text-center">✕</button>
+        </div>
+      `).join("");
+    }
+
+    // Format text with both [Label](https://...) markdown links AND custom textLinks rules
+    function formatRichPdfText(raw) {
+      let safe = escapeHtml(raw || "");
+      // 1. Convert [Label](https://...) to real clickable <a>
+      safe = safe.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="pdf-inline-link">${label}</a>`;
+      });
+      // 2. Apply user-defined Text/Phrase auto-hyperlinks (avoiding replacing inside existing <a> tags)
+      for (const rule of cohortConfig.textLinks) {
+        if (!rule.text || !rule.url || !/^https?:\/\//i.test(rule.url)) continue;
+        const escPhrase = escapeHtml(rule.text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(?![^<]*>)(${escPhrase})`, "gi");
+        safe = safe.replace(re, `<a href="${escapeAttr(rule.url)}" target="_blank" rel="noopener noreferrer" class="pdf-inline-link">$1</a>`);
+      }
+      return safe;
+    }
+
+    // Upgrade renderBlockHTML to support inline clickable hyperlinks in titles, bullets & Static GK
+    const _origRenderBlockHTML = renderBlockHTML;
+    renderBlockHTML = function(block) {
+      if (block.type === "header_and_image") {
+        return `
+          <div class="pdf-block-unit" data-art="${block.articleIdx}">
+            <div class="pdf-cat-bar">${escapeHtml(block.cat)}</div>
+            <div class="pdf-title-bar">
+              <span class="pdf-title-num">${block.num}.</span>
+              <span class="pdf-title-text">${formatRichPdfText(block.title)}</span>
+            </div>
+            ${
+              block.image
+                ? `<div class="pdf-article-img-wrap"><img src="${block.image}" alt="" class="pdf-article-img"${block.imageH ? ` style="height:${block.imageH}px;object-fit:contain"` : ""} /></div>`
+                : ""
+            }
+          </div>
+        `;
+      }
+      if (block.type === "bullet" || block.type === "gk_bullet") {
+        return `
+          <div class="pdf-block-unit pdf-bullet-row">
+            <span class="pdf-diamond">❖</span>
+            <span class="pdf-bullet-text">${formatRichPdfText(block.text)}</span>
+          </div>
+        `;
+      }
+      if (block.type === "static_gk_header") {
+        return `
+          <div class="pdf-block-unit">
+            <div class="pdf-static-header">${escapeHtml(block.label)}</div>
+            <div class="pdf-bullet-row">
+              <span class="pdf-diamond">❖</span>
+              <span class="pdf-bullet-text">${formatRichPdfText(block.firstGk)}</span>
+            </div>
+          </div>
+        `;
+      }
+      return _origRenderBlockHTML(block);
+    };
+
+    function buildSscCoverPageHTML(lang) {
+      const isHI = lang === "hi";
+      const dayRaw = String(state.meta.day || "8").padStart(2, "0");
+      const suffix = isHI ? "" : (state.meta.suffix || "th");
+      const monthFull = isHI
+        ? (MONTH_FULL_HI[state.meta.month] || state.meta.month || "दिसंबर")
+        : (MONTH_FULL_EN[state.meta.month] || state.meta.month || "December");
+      const year = state.meta.year || "2026";
+      const topics = isHI ? SSC_COVER_TOPICS_HI : SSC_COVER_TOPICS_EN;
+      const coverUrl = cohortConfig.sscCoverLinkUrl;
+
+      return `
+        <div class="pdf-page-sheet ssc-cover-sheet ${isHI ? "pdf-lang-hi" : "pdf-lang-en"}" data-page-type="ssc-cover" data-has-links="true">
+          <svg class="ssc-cover-bg-svg" viewBox="0 0 794 1123" xmlns="http://www.w3.org/2000/svg">
+            <!-- Base deep purple & upper indigo diagonal -->
+            <rect width="794" height="1123" fill="#35256b" />
+            <polygon points="0,0 794,0 794,452 0,452" fill="#5e449e" />
+            <polygon points="340,452 794,452 794,1123 650,1123" fill="#463182" opacity="0.55" />
+            <!-- Top-left diagonal yellow & cyan ribbons -->
+            <polygon points="52,0 112,0 526,455 526,496" fill="#ffd64f" />
+            <polygon points="0,24 0,104 374,522 374,442" fill="#44c0eb" />
+            <polygon points="0,136 0,214 252,445 318,445" fill="#ffd64f" />
+            <polygon points="0,276 0,318 96,422 96,380" fill="#44c0eb" />
+            <!-- Bottom-left yellow triangle & bottom-right cyan block -->
+            <polygon points="0,1004 126,1123 0,1123" fill="#ffd64f" />
+            <rect x="658" y="1062" width="136" height="61" fill="#44c0eb" />
+            <!-- Decorative right-side circular fan graphic -->
+            <circle cx="794" cy="790" r="295" fill="#e2e8f0" opacity="0.18" />
+            <circle cx="794" cy="790" r="245" fill="#ffffff" opacity="0.92" />
+            <path d="M 794 790 L 585 655 A 245 245 0 0 1 794 545 Z" fill="#dbeafe" />
+            <path d="M 794 790 L 549 790 A 245 245 0 0 1 585 655 Z" fill="#fef3c7" />
+            <path d="M 794 790 L 635 980 A 245 245 0 0 1 549 790 Z" fill="#e0f2fe" />
+            <circle cx="794" cy="790" r="68" fill="#5e449e" stroke="#44c0eb" stroke-width="10" />
+            <text x="692" y="690" font-size="22" font-weight="800" fill="#1e3a8a" font-family="Arial">SCIENCE</text>
+            <text x="620" y="772" font-size="22" font-weight="800" fill="#b45309" font-family="Arial">AWARDS</text>
+            <text x="642" y="882" font-size="22" font-weight="800" fill="#0369a1" font-family="Arial">SPORTS</text>
+          </svg>
+
+          <div class="ssc-cover-logo-wrap">
+            <div class="ssc-cover-pw-circle">PW</div>
+            <div class="ssc-cover-brand-txt">${isHI ? "SSC<br/>WALLAH" : "SSC<br/>WALLAH"}</div>
+          </div>
+          ${coverUrl ? `<a href="${escapeAttr(coverUrl)}" target="_blank" rel="noopener noreferrer" class="ssc-cover-link-overlay" title="Open SSC Batch Link"></a>` : ""}
+
+          <div class="ssc-cover-title-area">
+            <div class="ssc-cover-daily">${isHI ? "दैनिक" : "DAILY"}</div>
+            <div class="ssc-cover-ca">${isHI ? "समसामयिकी (CA)" : "CURRENT AFFAIRS"}</div>
+            <div class="ssc-cover-date-day">${escapeHtml(dayRaw)}<sup style="font-size:32px;">${escapeHtml(suffix)}</sup></div>
+            <div class="ssc-cover-date-month">${escapeHtml(monthFull)}</div>
+            <div class="ssc-cover-date-year-row">
+              <div class="ssc-cover-date-year">${escapeHtml(year)}</div>
+              <div class="ssc-cover-year-bar"></div>
+            </div>
+          </div>
+
+          <div class="ssc-cover-topics">
+            ${topics.map(t => `
+              <div class="ssc-cover-topic-row">
+                <span class="ssc-cover-topic-arrow">➢</span>
+                <span>${escapeHtml(t)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSscBannerPagesHTML(lang) {
+      const langClass = lang === "hi" ? "pdf-lang-hi" : "pdf-lang-en";
+      const banners = cohortConfig.sscBanners || [];
+      if (!banners.length) return [];
+      const pages = [];
+      for (let i = 0; i < banners.length; i += 3) {
+        const chunk = banners.slice(i, i + 3);
+        const slots = chunk.map(b => {
+          const img = `<img src="${b.src}" alt="SSC Promo Banner" />`;
+          return `<div class="ssc-banner-slot-box">${
+            b.url ? `<a href="${escapeAttr(b.url)}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;height:100%;">${img}</a>` : img
+          }</div>`;
+        }).join("");
+        pages.push(`
+          <div class="pdf-page-sheet ${langClass}" data-page-type="ssc-banners" data-has-links="true">
+            <div class="ssc-banner-page-inner">${slots}</div>
+          </div>
+        `);
+      }
+      return pages;
+    }
+
+    // Override buildCompletePagesHTMLForLang to support BOTH Banking & SSC formats + Universal Hyperlinks
+    const _origBuildCompletePages = buildCompletePagesHTMLForLang;
+    buildCompletePagesHTMLForLang = function(lang) {
+      const isHI = lang === "hi";
+      const isSSC = cohortConfig.cohort === "ssc";
+      const langClass = isHI ? "pdf-lang-hi" : "pdf-lang-en";
+      const contentPages = paginateBlocksForLang(lang);
+      const htmlPages = [];
+
+      // 1. Cover / Front Banner Pages
+      if (isSSC) {
+        htmlPages.push(buildSscCoverPageHTML(lang));
+        if (cohortConfig.sscIncludeFrontBanners && cohortConfig.sscBanners.length) {
+          htmlPages.push(...buildSscBannerPagesHTML(lang));
+        }
+      } else if (state.meta.includePage1) {
+        const b1Img = `<img src="${state.meta.banner1}" alt="Banking Test Pass Banner" style="width: 100%; height: 100%; object-fit: fill;" />`;
+        const b2Img = `<img src="${state.meta.banner2}" alt="Govt Exams Test Pass Banner" style="width: 100%; height: 100%; object-fit: fill;" />`;
+        htmlPages.push(`
+          <div class="pdf-page-sheet ${langClass}" data-page-type="banners" data-has-links="true">
+            <div style="padding: 46px 68px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: center;">
+              <div style="width: 100%; height: 445px; display: flex; align-items: center; justify-content: center;">
+                ${cohortConfig.banner1Url ? `<a href="${escapeAttr(cohortConfig.banner1Url)}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;height:100%;">${b1Img}</a>` : b1Img}
+              </div>
+              <div style="width: 100%; height: 420px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px;">
+                ${cohortConfig.banner2Url ? `<a href="${escapeAttr(cohortConfig.banner2Url)}" target="_blank" rel="noopener noreferrer" style="display:block;width:100%;height:100%;">${b2Img}</a>` : b2Img}
+              </div>
+            </div>
+          </div>
+        `);
+      }
+
+      // 2. Header Bar (with optional clickable Header Hyperlink)
+      const dayDisplay = isSSC ? String(state.meta.day || "8").padStart(2, "0") : escapeHtml(state.meta.day);
+      const headerInner = `
+        <img src="${ASSETS.bwLogo}" alt="PW" class="pdf-header-logo" />
+        <div class="pdf-header-title">
+          ${isHI ? `दैनिक समसामयिकी ${escapeHtml(state.meta.year)}` : `DAILY CURRENT AFFAIRS ${escapeHtml(state.meta.year)}`} (<span class="pdf-header-date">${dayDisplay}<sup style="font-size:18px;">${isHI ? "" : escapeHtml(state.meta.suffix)}</sup> ${escapeHtml(isHI ? (MONTH_FULL_HI[state.meta.month] || state.meta.month) : state.meta.month)}</span>)
+        </div>
+      `;
+      const headerHTML = `
+        <div class="pdf-header-bar">
+          ${cohortConfig.headerLinkUrl
+            ? `<a href="${escapeAttr(cohortConfig.headerLinkUrl)}" target="_blank" rel="noopener noreferrer" class="pdf-header-link-wrap">${headerInner}</a>`
+            : headerInner}
+        </div>
+      `;
+
+      // 3. Footer Builder (Page | X + optional clickable Footer Hyperlink)
+      const makeFooterHTML = (pageNumLabel) => {
+        const extraLink = (cohortConfig.footerLinkText && cohortConfig.footerLinkUrl)
+          ? `<a href="${escapeAttr(cohortConfig.footerLinkUrl)}" target="_blank" rel="noopener noreferrer" class="pdf-footer-link-chip">${escapeHtml(cohortConfig.footerLinkText)}</a>`
+          : "";
+        return `<div class="pdf-page-footer">Page | ${pageNumLabel}${extraLink}</div>`;
+      };
+
+      const socialFooterBlockHTML = `
+        <div class="pdf-social-block">
+          <div class="pdf-social-mascot-wrap">
+            <img src="${ASSETS.mascot}" alt="Mascot" style="width: 74px; height: 86px; object-fit: contain;" />
+            <img src="${ASSETS.badge}" alt="Support" style="width: 34px; height: 34px; object-fit: contain;" />
+          </div>
+          <div class="pdf-social-links">
+            <div>YT link: <a href="${escapeAttr(state.meta.ytLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(state.meta.ytLink)}</a></div>
+            <div>Telegram link: – <a href="${escapeAttr(state.meta.tgLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(state.meta.tgLink)}</a></div>
+            <div>Faculty Telegram link: – <a href="${escapeAttr(state.meta.facultyTgLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(state.meta.facultyTgLink)}</a></div>
+          </div>
+        </div>
+      `;
+
+      const getFooterPageNum = (contentIdx, isStandaloneSocialPage) => {
+        if (isSSC) return contentIdx + 1; // Matches SSC sample PDF: Page | 1, Page | 2 ...
+        const physicalPageNum = (state.meta.includePage1 ? 2 : 1) + contentIdx;
+        if (isHI && state.meta.hindiPageOffset === "attached") {
+          if (isStandaloneSocialPage) return 7;
+          return 6 + contentIdx;
+        }
+        return physicalPageNum;
+      };
+
+      const lastIdx = contentPages.length - 1;
+      const lastPage = contentPages[lastIdx];
+      const maxUsedOnLast = lastPage ? Math.max(lastPage.leftH, lastPage.rightH) : 0;
+      const canFitSocialOnLastPage = !isSSC && lastPage && maxUsedOnLast <= 360;
+
+      contentPages.forEach((pg, cIdx) => {
+        const isLast = cIdx === lastIdx;
+        const pageNumLabel = getFooterPageNum(cIdx, false);
+
+        if (isLast && canFitSocialOnLastPage) {
+          const colHeightPx = Math.max(180, Math.ceil(maxUsedOnLast) + 24);
+          htmlPages.push(`
+            <div class="pdf-page-sheet ${langClass}" data-page-type="content-final" data-has-links="true">
+              ${headerHTML}
+              <img src="${ASSETS.pwWatermark}" alt="" class="pdf-watermark" style="top: 64%;" />
+              <div class="pdf-columns-wrap" style="height: ${colHeightPx}px;">
+                <div class="pdf-col-divider"></div>
+                <div class="pdf-col">${pg.left.map(renderBlockHTML).join("")}</div>
+                <div class="pdf-col">${pg.right.map(renderBlockHTML).join("")}</div>
+              </div>
+              ${socialFooterBlockHTML}
+              ${makeFooterHTML(pageNumLabel)}
+            </div>
+          `);
+        } else {
+          htmlPages.push(`
+            <div class="pdf-page-sheet ${langClass}" data-page-type="content" data-has-links="true">
+              ${headerHTML}
+              <img src="${ASSETS.pwWatermark}" alt="" class="pdf-watermark" />
+              <div class="pdf-columns-wrap">
+                <div class="pdf-col-divider"></div>
+                <div class="pdf-col">${pg.left.map(renderBlockHTML).join("")}</div>
+                <div class="pdf-col">${pg.right.map(renderBlockHTML).join("")}</div>
+              </div>
+              ${makeFooterHTML(pageNumLabel)}
+            </div>
+          `);
+        }
+      });
+
+      // Banking social page if it didn't fit on last page
+      if (!isSSC && !canFitSocialOnLastPage) {
+        const extraPageNum = getFooterPageNum(contentPages.length, true);
+        htmlPages.push(`
+          <div class="pdf-page-sheet ${langClass}" data-page-type="social-only" data-has-links="true">
+            ${headerHTML}
+            <div style="margin-top: 28px;">
+              ${socialFooterBlockHTML}
+            </div>
+            <img src="${ASSETS.pwWatermark}" alt="" class="pdf-watermark" style="top: 56%; width: 370px; height: 370px;" />
+            ${makeFooterHTML(extraPageNum)}
+          </div>
+        `);
+      }
+
+      // Optional Back SSC Banner Pages
+      if (isSSC && cohortConfig.sscIncludeBackBanners && cohortConfig.sscBanners.length) {
+        htmlPages.push(...buildSscBannerPagesHTML(lang));
+      }
+
+      return htmlPages;
+    };
+
+    // Update exported PDF filename to reflect Banking vs SSC cohort
+    const _origGetExportFilename = getExportFilename;
+    getExportFilename = function(lang) {
+      const langLabel = lang === "hi" ? "Hindi" : "English";
+      const d = `${String(state.meta.day || "8").padStart(2, "0")}${state.meta.suffix || "th"} ${state.meta.month}`;
+      const author = state.meta.author || "Rajesh Kumar";
+      const cohortTag = cohortConfig.cohort === "ssc" ? "SSC" : "Banking";
+      return `${d}_News Article_${cohortTag}_(${langLabel})_${author}.pdf`;
+    };
+
+    // Initialize SSC banner list & hyperlink rules UI on load
+    const _origInitForSsc = initStudioApp;
+    initStudioApp = function() {
+      _origInitForSsc();
+      renderSscBannersList();
+      renderTextHyperlinksList();
     };
 
     if (document.readyState === "loading") {
