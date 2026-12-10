@@ -12203,6 +12203,8 @@
         let detectedTitle = file.name.replace(/\.(docx|pdf)$/i, "").replace(/[_]+/g, " ").trim();
 
         if (ext === "docx") {
+          statusEl.textContent = "Loading Word (.docx) parser...";
+          await loadScriptOnce(CDN + "mammoth/1.8.0/mammoth.browser.min.js");
           const result = await window.mammoth.convertToHtml(
             { arrayBuffer: buffer },
             {
