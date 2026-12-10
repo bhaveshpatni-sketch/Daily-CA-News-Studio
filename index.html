@@ -10034,56 +10034,7 @@
   <h2>${isHI ? "संकेत और समाधान (Hints &amp; Solutions)" : "Hints &amp; Solutions"}</h2>
   ${solBlocks}
 
-  <!-- MODAL: Choose Cohort (Banking / SSC) Before Processing & Translating Uploaded Daily CA File -->
-  <div id="uploadCohortModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-indigo-500/50 rounded-2xl max-w-md w-full p-5 shadow-2xl flex flex-col gap-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-        <div>
-          <h3 class="text-sm font-bold text-white">📄 Select Cohort Before Processing</h3>
-          <p class="text-[11px] text-slate-400">Banking ya SSC select karein — uske baad hi file process aur Hindi translate hogi.</p>
-        </div>
-        <button onclick="cancelPendingNewsUpload()" class="text-slate-400 hover:text-white text-base font-bold px-1.5">✕</button>
-      </div>
 
-      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
-        <span class="text-lg">📎</span>
-        <div class="min-w-0 flex-1">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Uploaded File Ready</div>
-          <div id="pendingUploadFileName" class="text-xs font-bold text-emerald-300 truncate">Daily_CA.docx</div>
-        </div>
-      </div>
-
-      <div>
-        <label class="block text-xs font-bold text-slate-200 mb-1.5">Choose Output Cohort Format (Banking / SSC)</label>
-        <select id="selModalUploadCohort" class="w-full px-3 py-2 rounded-xl bg-indigo-950 border border-indigo-400/60 text-xs font-bold text-white">
-          <option value="">-- Select Banking or SSC --</option>
-          <option value="banking">🏦 Daily CA — Banking (Banking Wallah)</option>
-          <option value="ssc">🏛️ Daily CA — SSC (SSC Wallah)</option>
-        </select>
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button onclick="cancelPendingNewsUpload()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
-          Cancel
-        </button>
-        <button onclick="confirmAndProcessPendingNewsUpload()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg transition">
-          ⚡ Process &amp; Translate Now
-        </button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- UNIVERSAL FLOATING QC EDIT TOOLBAR -->
-  <div id="qcFloatingBar" class="hidden no-print">
-    <span class="text-[11px] font-bold text-amber-300 pr-1">✏️ QC Edit Mode ON</span>
-    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('bold')" title="Bold" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700">B</button>
-    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('italic')" title="Italic" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs italic font-serif border border-slate-700">I</button>
-    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('underline')" title="Underline" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs underline border border-slate-700">U</button>
-    <button onmousedown="event.preventDefault();" onclick="qcHighlightSelection()" title="Highlight" class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 text-[11px] font-bold border border-amber-500/40">🖍 Highlight</button>
-    <span id="qcSavedStatusPill" class="text-[10px] font-semibold text-emerald-300 px-1.5">Click any page text to edit</span>
-    <button onclick="toggleQcEditMode(false)" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow">✓ Done QC</button>
-  </div>
 
 </body>
 </html>`;
@@ -13297,5 +13248,57 @@
       initStudioApp();
     }
   </script>
+
+  <!-- MODAL: Choose Cohort (Banking / SSC) Before Processing & Translating Uploaded Daily CA File -->
+  <div id="uploadCohortModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-indigo-500/50 rounded-2xl max-w-md w-full p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-white">📄 Select Cohort Before Processing</h3>
+          <p class="text-[11px] text-slate-400">Banking ya SSC select karein — uske baad hi file process aur Hindi translate hogi.</p>
+        </div>
+        <button onclick="cancelPendingNewsUpload()" class="text-slate-400 hover:text-white text-base font-bold px-1.5">✕</button>
+      </div>
+
+      <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex items-center gap-2.5">
+        <span class="text-lg">📎</span>
+        <div class="min-w-0 flex-1">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Uploaded File Ready</div>
+          <div id="pendingUploadFileName" class="text-xs font-bold text-emerald-300 truncate">Daily_CA.docx</div>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-200 mb-1.5">Choose Output Cohort Format (Banking / SSC)</label>
+        <select id="selModalUploadCohort" class="w-full px-3 py-2 rounded-xl bg-indigo-950 border border-indigo-400/60 text-xs font-bold text-white">
+          <option value="">-- Select Banking or SSC --</option>
+          <option value="banking">🏦 Daily CA — Banking (Banking Wallah)</option>
+          <option value="ssc">🏛️ Daily CA — SSC (SSC Wallah)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button onclick="cancelPendingNewsUpload()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
+          Cancel
+        </button>
+        <button onclick="confirmAndProcessPendingNewsUpload()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg transition">
+          ⚡ Process &amp; Translate Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- UNIVERSAL FLOATING QC EDIT TOOLBAR -->
+  <div id="qcFloatingBar" class="hidden no-print">
+    <span class="text-[11px] font-bold text-amber-300 pr-1">✏️ QC Edit Mode ON</span>
+    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('bold')" title="Bold" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700">B</button>
+    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('italic')" title="Italic" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs italic font-serif border border-slate-700">I</button>
+    <button onmousedown="event.preventDefault();" onclick="qcExecCmd('underline')" title="Underline" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-xs underline border border-slate-700">U</button>
+    <button onmousedown="event.preventDefault();" onclick="qcHighlightSelection()" title="Highlight" class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 text-[11px] font-bold border border-amber-500/40">🖍 Highlight</button>
+    <span id="qcSavedStatusPill" class="text-[10px] font-semibold text-emerald-300 px-1.5">Click any page text to edit</span>
+    <button onclick="toggleQcEditMode(false)" class="px-2.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow">✓ Done QC</button>
+  </div>
+
 </body>
 </html>
