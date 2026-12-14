@@ -6032,13 +6032,48 @@
     const CDN = "https://cdnjs.cloudflare.com/ajax/libs/";
     const CATEGORY_HI = {
       "banking and finance": "बैंकिंग और वित्त",
+      "banking and economy": "बैंकिंग और अर्थव्यवस्था",
       "business and economy": "व्यापार और अर्थव्यवस्था",
+      "economy and business": "अर्थव्यवस्था और व्यापार",
+      "economy": "अर्थव्यवस्था",
       "national affairs": "राष्ट्रीय परिदृश्य",
+      "national news": "राष्ट्रीय समाचार",
       "international affairs": "अंतरराष्ट्रीय परिदृश्य",
+      "international news": "अंतरराष्ट्रीय समाचार",
       "state affairs": "राज्य परिदृश्य",
+      "state news": "राज्य समाचार",
+      "defence": "रक्षा समाचार",
+      "defence news": "रक्षा समाचार",
+      "defense": "रक्षा समाचार",
+      "summits": "शिखर सम्मेलन",
+      "summits and conferences": "शिखर सम्मेलन और बैठकें",
+      "summit and conferences": "शिखर सम्मेलन और बैठकें",
       "awards and honours": "पुरस्कार और सम्मान",
+      "awards and honors": "पुरस्कार और सम्मान",
+      "appointments": "नियुक्तियाँ",
       "appointments and resignations": "नियुक्तियाँ और इस्तीफे",
-      "sports affairs": "खेल परिदृश्य"
+      "sports": "खेल समाचार",
+      "sports news": "खेल समाचार",
+      "sports affairs": "खेल परिदृश्य",
+      "science and technology": "विज्ञान और प्रौद्योगिकी",
+      "environment": "पर्यावरण",
+      "schemes": "प्रमुख योजनाएँ",
+      "government schemes": "सरकारी योजनाएँ",
+      "agreements and mous": "समझौता ज्ञापन (MoUs)",
+      "mous and agreements": "समझौता ज्ञापन (MoUs)",
+      "ranks and reports": "रैंक और रिपोर्ट",
+      "reports and indices": "रिपोर्ट और सूचकांक",
+      "important days": "महत्वपूर्ण दिवस",
+      "books and authors": "पुस्तकें और लेखक",
+      "obituary": "निधन",
+      "obituaries": "निधन",
+      "person in news": "चर्चित व्यक्ति",
+      "persons in news": "चर्चित व्यक्ति",
+      "important committees": "महत्वपूर्ण समितियाँ",
+      "polity and governance": "राजव्यवस्था और शासन",
+      "art and culture": "कला और संस्कृति",
+      "miscellaneous": "विविध समाचार",
+      "current affairs": "समसामयिकी"
     };
 
     function loadScriptOnce(src) {
@@ -6157,6 +6192,7 @@
       const doc = new DOMParser().parseFromString(html, "text/html");
       const blocks = [];
       const clean = t => t.replace(/\s+/g, " ").trim();
+      const GENERIC_TBL_HDR = /^(particulars?|information|details?|key|value|field|parameter|item|fact|description|category|topic|position|rank|sl\.?\s*no\.?|s\.?\s*no\.?|district|name|data)$/i;
 
       async function addImages(el) {
         for (const node of el.querySelectorAll("img")) {
@@ -6185,17 +6221,31 @@
           return;
         }
         if (tag === "table") {
-          for (const cell of el.querySelectorAll("td,th")) for (const child of cell.children) await walk(child);
+          const rows = [...el.querySelectorAll("tr")];
+          for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+            const row = rows[rIdx];
+            const cells = [...row.querySelectorAll(":scope > td, :scope > th")];
+            const vals = cells.map(c => clean(c.textContent)).filter(Boolean);
+            await addImages(row);
+            if (!vals.length) continue;
+            // Skip generic 2-column header rows like "Particular | Information" or "Position | District"
+            if (rIdx === 0 && vals.length === 2 && GENERIC_TBL_HDR.test(vals[0]) && GENERIC_TBL_HDR.test(vals[1])) continue;
+            const rowText = vals.length === 2
+              ? `${vals[0].replace(/:\s*$/, "")}: ${vals[1]}`
+              : vals.join(" — ");
+            blocks.push({ type: "bullet", text: rowText, fromTable: true });
+          }
           return;
         }
         // keep manual line breaks as separate lines
         const holder = el.cloneNode(true);
         holder.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
         const strong = clean([...el.querySelectorAll("strong")].map(n => n.textContent).join(""));
+        const headingTag = /^h([1-6])$/.test(tag) ? tag : "";
         holder.textContent.split("\n").map(clean).filter(Boolean).forEach(text => {
           const bm = text.match(/^[●•▪‣◦❖■○]\s*(.*)$/);
           blocks.push(bm ? { type: "bullet", text: bm[1] }
-            : { type: "text", text, strong: /^h\d$/.test(tag) || strong.length >= text.length - 2 });
+            : { type: "text", text, strong: !!headingTag || strong.length >= text.length - 2, headingTag });
         });
         await addImages(el);
       }
@@ -6203,16 +6253,60 @@
       return blocks;
     }
 
-    // Block list -> date + articles. Nothing is rewritten or added.
-    function parseNewsBlocks(blocks) {
+    // Block list -> date + articles. Robust against tables, years/numbers, spaced dates, and in-article sub-headings.
+    function parseNewsBlocks(blocks, fileName = "") {
       const numbered = /^\d{1,2}\s*[.)]\s+(.*)$/;
-      const isGkMark = t => t.length < 55 && /static\s*(gk|general\s*knowledge|points?|facts?)/i.test(t);
-      const isHeadline = i => {
-        const b = blocks[i];
-        if (!b || b.type !== "text" || isGkMark(b.text)) return false;
-        const next = blocks[i + 1];
-        return numbered.test(b.text) || (!!b.strong && !!next && (next.type === "image" || next.type === "bullet"));
+      const MONTH_LIST = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      const extractDateIso = (str, fallbackYear) => {
+        if (!str) return null;
+        const m = String(str).match(/(\d{1,2})\s*(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*,?(?:\s+(\d{4}))?/i);
+        if (!m) return null;
+        const day = parseInt(m[1], 10);
+        if (day < 1 || day > 31) return null;
+        const mi = MONTH_LIST.indexOf(m[2].slice(0, 3).toLowerCase());
+        const yr = m[3] || fallbackYear || String(new Date().getFullYear());
+        return `${yr}-${String(mi + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
       };
+
+      const isGkMark = t => t.length < 65 && /(static\s*(gk|general\s*knowledge|points?|facts?)|important\s*pointers?\s*&?\s*static\s*gk|static\s*gk\s*(and|&)\s*important)/i.test(t);
+      const isDocTitleBanner = t => t.length < 95 && /current\s*affairs/i.test(t) && (extractDateIso(t) !== null || /\b20\d{2}\b/.test(t));
+      const isSubSectionHeading = t => t.length < 75 && /^(key\s+features|key\s+highlights|highlights|salient\s+features|main\s+features|features\s+of|objectives|key\s+objectives|significance|importance|benefits|major\s+provisions|key\s+provisions|key\s+points|key\s+takeaways|background|overview|eligibility|components|impact|challenges|way\s+forward|how\s+it\s+works|what\s+is|about\s+the\s+(portal|scheme|bill|act|mission|initiative|programme|program|project|award|summit|event)|other\s+details|additional\s+details|important\s+details|note\s*:?)\b/i.test(t.trim());
+
+      const KNOWN_CAT_RE = /^(national|international|state|states|banking|finance|business|economy|economic|defence|defense|summits?|conferences?|appointments?|resignations?|sports?|awards?|honours?|honors?|science|technology|environment|ecology|schemes?|yojana|agreements?|mous?|ranks?|reports?|indices|index|important\s+days?|days?|books?|authors?|obituar(?:y|ies)|persons?\s+in\s+news|committees?|polity|governance|art\s*(?:&|and)\s*culture|agriculture|health|education|infrastructure|energy|space|miscellaneous|current\s+affairs|up\s+special|bihar\s+special|uttar\s+pradesh|bihar|राष्ट्रीय|अंतरराष्ट्रीय|अंतर्राष्ट्रीय|राज्य|बैंकिंग|वित्त|अर्थव्यवस्था|व्यापार|रक्षा|शिखर|सम्मेलन|नियुक्ति|खेल|पुरस्कार|सम्मान|विज्ञान|प्रौद्योगिकी|पर्यावरण|योजना|समझौता|रैंक|रिपोर्ट|दिवस|पुस्तक|निधन|विविध)(\s*(&|and|और|\/|-)\s*[A-Za-z\u0900-\u097F]+)*(\s+(affairs|news|updates?|events?|special|परिदृश्य|समाचार))?$/i;
+
+      const isStrictCategory = (b) => {
+        if (!b || b.type !== "text" || b.fromTable) return false;
+        const t = b.text.trim();
+        if (!t || t.length > 55 || isGkMark(t) || isDocTitleBanner(t) || isSubSectionHeading(t)) return false;
+        if (numbered.test(t)) return false;
+        // Never allow pure numbers, years (e.g. "2029"), percentages, key:value lines, or sentences ending in punctuation
+        if (/^[\d\s.,:%₹$€£–—-]+$/.test(t) || /\d/.test(t) || t.includes(":") || /[.?!]$/.test(t)) return false;
+        if (KNOWN_CAT_RE.test(t)) return true;
+        // Fallback: allow concise heading-styled category (<= 4 words, letters/& only) if explicitly H1/H2
+        const words = t.split(/\s+/);
+        if ((b.headingTag === "h1" || b.headingTag === "h2") && words.length <= 4 && /^[A-Za-z\u0900-\u097F&\s/-]+$/.test(t)) return true;
+        return false;
+      };
+
+      const hasHeadingTags = blocks.some(b => b.type === "text" && b.headingTag && !isStrictCategory(b) && !isDocTitleBanner(b));
+
+      const isHeadline = (i, curArt, isInGk) => {
+        const b = blocks[i];
+        if (!b || b.type !== "text" || b.fromTable) return false;
+        const t = b.text.trim();
+        if (!t || isGkMark(t) || isDocTitleBanner(t) || isStrictCategory(b)) return false;
+        if (isSubSectionHeading(t)) return false;
+        // Never treat a pure number/year or short key:value line as a headline
+        if (/^[\d\s.,:%₹$€£–—-]+$/.test(t)) return false;
+        if (numbered.test(t)) return true;
+        const next = blocks[i + 1];
+        if (!next || (next.type !== "image" && next.type !== "bullet")) return false;
+        // If document uses explicit Word headings (h1-h6), prefer heading tags when already inside an article
+        if (b.headingTag) return true;
+        if (hasHeadingTags && curArt && !isInGk) return false;
+        return !!b.strong && t.length >= 12;
+      };
+
       const articles = [];
       let cur = null, pendingImg = null, inGk = false, category = "Current Affairs", date = null, extraImages = 0, badImages = 0;
 
@@ -6223,26 +6317,41 @@
           return;
         }
         const text = b.text.trim();
+        if (!text) return;
+
+        // Detect document date from top title banner (e.g. "12 th December 2026 Current Affairs")
         if (!articles.length && !date) {
-          const d = text.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*,?\s+(\d{4})/i);
-          if (d) {
-            const mi = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(d[2].toLowerCase());
-            date = `${d[3]}-${String(mi + 1).padStart(2, "0")}-${d[1].padStart(2, "0")}`;
-            return;
+          const iso = extractDateIso(text);
+          if (iso) {
+            date = iso;
+            if (isDocTitleBanner(text) || text.length < 60) return;
           }
         }
+        if (!articles.length && isDocTitleBanner(text)) return;
+
         if (b.type === "text" && isGkMark(text)) { inGk = true; return; }
-        if (isHeadline(i)) {
+
+        // Check strict category BEFORE headline (so "National Affairs" H3/H1 becomes category, never an article)
+        if (isStrictCategory(b) && (isHeadline(i + 1, cur, inGk) || (blocks[i + 1] && blocks[i + 1].type === "image"))) {
+          category = text;
+          return;
+        }
+
+        if (isHeadline(i, cur, inGk)) {
           const nm = text.match(numbered);
           articles.push(cur = { title: nm ? nm[1] : text, category, bullets: [], gk: [], img: pendingImg });
           pendingImg = null;
           inGk = false;
           return;
         }
-        // a short line directly above a headline is a category
-        if (b.type === "text" && text.length < 70 && isHeadline(i + 1)) { category = text; return; }
+
         if (cur) (inGk ? cur.gk : cur.bullets).push(text);
       });
+
+      // Fallback date detection from uploaded filename (e.g. "12th december eng.docx")
+      if (!date && fileName) {
+        date = extractDateIso(fileName, (typeof state !== "undefined" && state?.meta?.year) ? state.meta.year : String(new Date().getFullYear()));
+      }
       return { date, articles, extraImages, badImages };
     }
 
@@ -6279,7 +6388,7 @@
         progress("Opening the file...", 0);
         const buffer = await file.arrayBuffer();
         const blocks = ext === "pdf" ? await readPdfBlocks(buffer, progress) : await readDocxBlocks(buffer, progress);
-        const parsed = parseNewsBlocks(blocks);
+        const parsed = parseNewsBlocks(blocks, file.name);
         if (!parsed.articles.length) {
           throw new Error("No headlines found. Number each headline (1., 2., 3.) with its pointers below it. Scanned PDFs cannot be read.");
         }
@@ -13202,7 +13311,7 @@
     // =========================================================================
     // LIVE TOOL UPDATE DETECTOR & CACHE-BUSTING HARD REFRESH
     // =========================================================================
-    const APP_BUILD_VERSION = 3;
+    const APP_BUILD_VERSION = 4;
     let latestRemoteBuildVersion = APP_BUILD_VERSION;
     let _lastUpdateCheckAt = 0;
     let _forceReloadArmedUntil = 0;
