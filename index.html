@@ -14086,6 +14086,310 @@
       showToast(`Cleared ${lang === "hi" ? "Hindi" : "English"} weekly compilation articles.`);
     }
 
+    // Dedicated Weekly CA .docx reader:
+    // 1) Layout-table-aware Mammoth pass (doesn't flatten multi-paragraph 2-col layout tables)
+    // 2) Direct OOXML (word/document.xml via JSZip) fallback for Word Text Boxes (<w:txbxContent>), Shapes, & Content Controls
+    async function readWcDocxViaOoxml(buffer, progress) {
+      progress("Reading Word XML (text boxes, shapes & tables)...", 0.45);
+      await loadScriptOnce(CDN + "jszip/3.10.1/jszip.min.js");
+      const zip = await window.JSZip.loadAsync(buffer);
+      const docXmlFile = zip.file("word/document.xml");
+      if (!docXmlFile) return [];
+
+      const docXmlStr = await docXmlFile.async("string");
+      const relsFile = zip.file("word/_rels/document.xml.rels");
+      const relMap = {};
+      if (relsFile) {
+        const relsStr = await relsFile.async("string");
+        const relDoc = new DOMParser().parseFromString(relsStr, "application/xml");
+        const rels = relDoc.getElementsByTagName("Relationship");
+        for (let i = 0; i < rels.length; i++) {
+          const id = rels[i].getAttribute("Id");
+          const target = rels[i].getAttribute("Target");
+          if (id && target) relMap[id] = target.replace(/^\/+/, "");
+        }
+      }
+
+      const xmlDoc = new DOMParser().parseFromString(docXmlStr, "application/xml");
+      const blocks = [];
+      const clean = t => String(t || "").replace(/\s+/g, " ").trim();
+      const mediaCache = new Map();
+
+      const loadMediaImage = async (rId) => {
+        if (!rId || !relMap[rId]) return null;
+        if (mediaCache.has(rId)) return mediaCache.get(rId);
+        let target = relMap[rId];
+        if (!target.startsWith("word/")) target = "word/" + target.replace(/^\.\.\//, "");
+        const f = zip.file(target);
+        if (!f) { mediaCache.set(rId, null); return null; }
+        const ext = target.split(".").pop().toLowerCase();
+        const mime = ext === "png" ? "image/png" : (ext === "webp" ? "image/webp" : (ext === "gif" ? "image/gif" : "image/jpeg"));
+        try {
+          const b64 = await f.async("base64");
+          const img = new Image();
+          img.src = `data:${mime};base64,${b64}`;
+          await img.decode();
+          if (img.naturalWidth > 75 && img.naturalHeight > 45) {
+            const shrunk = shrinkToDataUri(img, 0, 0, img.naturalWidth, img.naturalHeight);
+            mediaCache.set(rId, shrunk);
+            return shrunk;
+          }
+        } catch (e) {}
+        mediaCache.set(rId, null);
+        return null;
+      };
+
+      const localName = (node) => (node && node.localName) ? node.localName : (node && node.nodeName ? node.nodeName.split(":").pop() : "");
+
+      const extractParagraph = async (pNode) => {
+        // First collect any embedded images inside runs/drawings (outside mc:Fallback)
+        let fullText = "";
+        let boldChars = 0;
+        let totalChars = 0;
+        let headingTag = "";
+        let hasNumPr = false;
+        const imgIds = [];
+
+        // Check paragraph properties (pStyle, numPr)
+        for (const ch of pNode.childNodes) {
+          if (ch.nodeType !== 1) continue;
+          if (localName(ch) === "pPr") {
+            for (const pr of ch.childNodes) {
+              if (pr.nodeType !== 1) continue;
+              const ln = localName(pr);
+              if (ln === "pStyle") {
+                const val = pr.getAttribute("w:val") || pr.getAttribute("val") || "";
+                const hm = val.match(/^Heading([1-6])$/i);
+                if (hm) headingTag = "h" + hm[1];
+              } else if (ln === "numPr") {
+                hasNumPr = true;
+              }
+            }
+          }
+        }
+
+        const walkRunContainer = (node, inheritedBold) => {
+          for (const ch of node.childNodes) {
+            if (ch.nodeType !== 1) continue;
+            const ln = localName(ch);
+            // Skip mc:Fallback so Word text boxes aren't duplicated
+            if (ln === "Fallback") continue;
+            // Skip nested textboxes here; they are walked separately below
+            if (ln === "txbxContent") continue;
+
+            if (ln === "r") {
+              let runBold = inheritedBold;
+              for (const rc of ch.childNodes) {
+                if (rc.nodeType !== 1) continue;
+                if (localName(rc) === "rPr") {
+                  for (const rp of rc.childNodes) {
+                    if (rp.nodeType === 1 && localName(rp) === "b") {
+                      const v = rp.getAttribute("w:val") || rp.getAttribute("val");
+                      runBold = (v !== "0" && v !== "false");
+                    }
+                  }
+                }
+              }
+              walkRunContainer(ch, runBold);
+            } else if (ln === "t") {
+              const s = ch.textContent || "";
+              fullText += s;
+              const trimmedLen = s.replace(/\s+/g, "").length;
+              totalChars += trimmedLen;
+              if (inheritedBold) boldChars += trimmedLen;
+            } else if (ln === "br" || ln === "cr") {
+              fullText += "\n";
+            } else if (ln === "tab") {
+              fullText += " ";
+            } else if (ln === "blip") {
+              const rId = ch.getAttribute("r:embed") || ch.getAttribute("embed") || ch.getAttribute("r:link");
+              if (rId) imgIds.push(rId);
+            } else if (ln === "imagedata") {
+              const rId = ch.getAttribute("r:id") || ch.getAttribute("id");
+              if (rId) imgIds.push(rId);
+            } else {
+              walkRunContainer(ch, inheritedBold);
+            }
+          }
+        };
+
+        walkRunContainer(pNode, false);
+
+        const isStrong = !!headingTag || (totalChars > 0 && boldChars >= totalChars - 2);
+        fullText.split("\n").map(clean).filter(Boolean).forEach(line => {
+          const bm = line.match(/^[●•▪‣◦❖■○]\s*(.*)$/);
+          if (bm) {
+            blocks.push({ type: "bullet", text: bm[1] });
+          } else if (hasNumPr && !isStrong) {
+            blocks.push({ type: "bullet", text: line });
+          } else {
+            blocks.push({ type: "text", text: line, strong: isStrong, headingTag });
+          }
+        });
+
+        for (const rId of imgIds) {
+          const imgBlk = await loadMediaImage(rId);
+          if (imgBlk) blocks.push(imgBlk);
+        }
+
+        // Now walk any nested <w:txbxContent> inside this paragraph (skipping mc:Fallback)
+        const findTextBoxes = (node, out) => {
+          for (const ch of node.childNodes) {
+            if (ch.nodeType !== 1) continue;
+            const ln = localName(ch);
+            if (ln === "Fallback") continue;
+            if (ln === "txbxContent") {
+              out.push(ch);
+            } else {
+              findTextBoxes(ch, out);
+            }
+          }
+        };
+        const boxes = [];
+        findTextBoxes(pNode, boxes);
+        for (const box of boxes) {
+          await walkXmlNode(box);
+        }
+      };
+
+      const walkXmlNode = async (node) => {
+        for (const ch of node.childNodes) {
+          if (ch.nodeType !== 1) continue;
+          const ln = localName(ch);
+          if (ln === "Fallback" || ln === "pPr" || ln === "tblPr" || ln === "tblGrid" || ln === "sectPr") continue;
+          if (ln === "p") {
+            await extractParagraph(ch);
+          } else {
+            await walkXmlNode(ch);
+          }
+        }
+      };
+
+      const body = xmlDoc.getElementsByTagNameNS("*", "body")[0] || xmlDoc.documentElement;
+      if (body) await walkXmlNode(body);
+      return blocks;
+    }
+
+    async function readWcDocxBlocks(buffer, progress) {
+      progress("Reading Word file...", 0.25);
+      await loadScriptOnce(CDN + "mammoth/1.8.0/mammoth.browser.min.js");
+      let blocks = [];
+      try {
+        const html = (await window.mammoth.convertToHtml({ arrayBuffer: buffer })).value || "";
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const clean = t => t.replace(/\s+/g, " ").trim();
+        const GENERIC_TBL_HDR = /^(particulars?|information|details?|key|value|field|parameter|item|fact|description|category|topic|position|rank|sl\.?\s*no\.?|s\.?\s*no\.?|district|name|data)$/i;
+
+        async function addImages(el) {
+          for (const node of el.querySelectorAll("img")) {
+            const img = new Image();
+            img.src = node.getAttribute("src");
+            try {
+              await img.decode();
+              if (img.naturalWidth > 75 && img.naturalHeight > 45) blocks.push(shrinkToDataUri(img, 0, 0, img.naturalWidth, img.naturalHeight));
+            } catch (e) {
+              blocks.push({ type: "badimage" });
+            }
+          }
+        }
+
+        async function walk(el) {
+          const tag = el.tagName ? el.tagName.toLowerCase() : "";
+          if (!tag) return;
+          if (tag === "ul" || tag === "ol") {
+            for (const li of el.children) {
+              const own = li.cloneNode(true);
+              own.querySelectorAll("ul,ol").forEach(n => n.remove());
+              const text = clean(own.textContent);
+              const strong = clean([...own.querySelectorAll("strong,b")].map(n => n.textContent).join(""));
+              const isStrong = strong.length >= text.length - 2;
+              if (text) blocks.push({ type: tag === "ol" && isStrong ? "text" : "bullet", text, strong: tag === "ol" || isStrong });
+              await addImages(own);
+              for (const sub of li.children) if (/^(UL|OL)$/.test(sub.tagName)) await walk(sub);
+            }
+            return;
+          }
+          if (tag === "table") {
+            const rows = [...el.querySelectorAll(":scope > tbody > tr, :scope > thead > tr, :scope > tr")];
+            // Detect whether this is a layout table (multi-paragraph cells or long cells) vs a compact Static GK table
+            let isLayoutTable = false;
+            for (const row of rows) {
+              const cells = [...row.querySelectorAll(":scope > td, :scope > th")];
+              for (const cell of cells) {
+                const pCount = cell.querySelectorAll("p, ul, ol, h1, h2, h3, h4, h5, h6").length;
+                if (pCount >= 2 || clean(cell.textContent).length > 180) {
+                  isLayoutTable = true;
+                  break;
+                }
+              }
+              if (isLayoutTable) break;
+            }
+            if (isLayoutTable) {
+              for (const row of rows) {
+                const cells = [...row.querySelectorAll(":scope > td, :scope > th")];
+                for (const cell of cells) {
+                  if (cell.children.length > 0) {
+                    for (const ch of cell.children) await walk(ch);
+                  } else {
+                    const t = clean(cell.textContent);
+                    if (t) blocks.push({ type: "text", text: t, strong: !!cell.querySelector("strong,b"), fromTable: true });
+                    await addImages(cell);
+                  }
+                }
+              }
+              return;
+            }
+            for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+              const row = rows[rIdx];
+              const cells = [...row.querySelectorAll(":scope > td, :scope > th")];
+              const vals = cells.map(c => clean(c.textContent)).filter(Boolean);
+              await addImages(row);
+              if (!vals.length) continue;
+              if (rIdx === 0 && vals.length === 2 && GENERIC_TBL_HDR.test(vals[0]) && GENERIC_TBL_HDR.test(vals[1])) continue;
+              if (vals.length === 1) {
+                const hasStrong = !!cells[0].querySelector("strong,b,h1,h2,h3,h4,h5,h6");
+                blocks.push({ type: "text", text: vals[0], strong: hasStrong, fromTable: true });
+              } else {
+                const rowText = vals.length === 2
+                  ? `${vals[0].replace(/:\s*$/, "")}: ${vals[1]}`
+                  : vals.join(" — ");
+                blocks.push({ type: "bullet", text: rowText, fromTable: true });
+              }
+            }
+            return;
+          }
+          const holder = el.cloneNode(true);
+          holder.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+          const strong = clean([...el.querySelectorAll("strong,b")].map(n => n.textContent).join(""));
+          const headingTag = /^h([1-6])$/.test(tag) ? tag : "";
+          holder.textContent.split("\n").map(clean).filter(Boolean).forEach(text => {
+            const bm = text.match(/^[●•▪‣◦❖■○]\s*(.*)$/);
+            blocks.push(bm ? { type: "bullet", text: bm[1] }
+              : { type: "text", text, strong: !!headingTag || strong.length >= text.length - 2, headingTag });
+          });
+          await addImages(el);
+        }
+
+        for (const el of doc.body.children) await walk(el);
+      } catch (e) {
+        console.warn("Mammoth pass warning, will try OOXML fallback:", e);
+      }
+
+      const textCount = blocks.filter(b => b && (b.type === "text" || b.type === "bullet") && b.text).length;
+      if (textCount < 5) {
+        try {
+          const ooxmlBlocks = await readWcDocxViaOoxml(buffer, progress);
+          const ooxmlTextCount = ooxmlBlocks.filter(b => b && (b.type === "text" || b.type === "bullet") && b.text).length;
+          if (ooxmlTextCount > textCount) {
+            return ooxmlBlocks;
+          }
+        } catch (e) {
+          console.warn("OOXML fallback error:", e);
+        }
+      }
+      return blocks;
+    }
+
     async function handleWcFileUpload(input, lang) {
       const files = Array.from(input.files || []);
       input.value = "";
@@ -14119,12 +14423,25 @@
           const buf = await file.arrayBuffer();
           let blocks = [];
           if (ext === "docx") {
-            blocks = await readDocxBlocks(buf, (m, p) => progress(`${file.name}: ${m}`, (fIdx + (p || 0.5)) / files.length));
+            blocks = await readWcDocxBlocks(buf, (m, p) => progress(`${file.name}: ${m}`, (fIdx + (p || 0.5)) / files.length));
           } else {
             blocks = await readPdfBlocks(buf, (m, p) => progress(`${file.name}: ${m}`, (fIdx + (p || 0.5)) / files.length));
           }
 
-          const parsed = parseWeeklyCompilationBlocks(blocks, lang, file.name);
+          let parsed = parseWeeklyCompilationBlocks(blocks, lang, file.name);
+          // If Mammoth returned < 2 articles on a .docx (e.g. content inside Word Text Boxes or Shapes), run direct OOXML XML fallback!
+          if (ext === "docx" && parsed.articles.length < 2) {
+            try {
+              const ooxmlBlocks = await readWcDocxViaOoxml(buf, (m, p) => progress(`${file.name}: ${m}`, (fIdx + (p || 0.7)) / files.length));
+              const ooxmlParsed = parseWeeklyCompilationBlocks(ooxmlBlocks, lang, file.name);
+              if (ooxmlParsed.articles.length > parsed.articles.length) {
+                parsed = ooxmlParsed;
+                blocks = ooxmlBlocks;
+              }
+            } catch (e) {
+              console.warn("Secondary OOXML fallback skipped:", e);
+            }
+          }
           combined = combined.concat(parsed.articles);
 
           // Update metadata from first file if detected
@@ -14138,7 +14455,7 @@
         }
 
         if (!combined.length) {
-          showToast(`No articles detected in uploaded ${lang.toUpperCase()} file(s). Please check formatting.`);
+          showToast(`No readable text articles found in ${lang.toUpperCase()} file(s). If this .docx has scanned page images, try uploading the PDF or pasting text.`);
           return;
         }
 
@@ -14868,7 +15185,7 @@
     // =========================================================================
     // LIVE TOOL UPDATE DETECTOR & CACHE-BUSTING HARD REFRESH
     // =========================================================================
-    const APP_BUILD_VERSION = 7;
+    const APP_BUILD_VERSION = 8;
     let latestRemoteBuildVersion = APP_BUILD_VERSION;
     let _lastUpdateCheckAt = 0;
     let _forceReloadArmedUntil = 0;
