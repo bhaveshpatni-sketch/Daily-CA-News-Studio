@@ -6061,7 +6061,13 @@
       "government schemes": "सरकारी योजनाएँ",
       "agreements and mous": "समझौता ज्ञापन (MoUs)",
       "mous and agreements": "समझौता ज्ञापन (MoUs)",
+      "rbi in news": "आरबीआई समाचार (RBI in News)",
+      "sebi in news": "सेबी समाचार (SEBI in News)",
+      "banks in news": "समाचारों में बैंक",
+      "banking in news": "बैंकिंग समाचार",
       "ranks and reports": "रैंक और रिपोर्ट",
+      "ranking and reports": "रैंकिंग और रिपोर्ट",
+      "rankings and reports": "रैंकिंग और रिपोर्ट",
       "reports and indices": "रिपोर्ट और सूचकांक",
       "important days": "महत्वपूर्ण दिवस",
       "books and authors": "पुस्तकें और लेखक",
@@ -6269,12 +6275,12 @@
       };
 
       const isGkMark = t => t.length < 65 && /(static\s*(gk|general\s*knowledge|points?|facts?)|important\s*pointers?\s*&?\s*static\s*gk|static\s*gk\s*(and|&)\s*important)/i.test(t);
-      const isDocTitleBanner = t => t.length < 95 && /current\s*affairs/i.test(t) && (extractDateIso(t) !== null || /\b20\d{2}\b/.test(t));
+      const isDocTitleBanner = t => t.length < 95 && (/^(daily\s+)?current\s*affairs$/i.test(t.trim()) || (/current\s*affairs/i.test(t) && (extractDateIso(t) !== null || /\b20\d{2}\b/.test(t))) || /^दैनिक\s+समसामयिकी$/i.test(t.trim()));
       const isSubSectionHeading = t => t.length < 75 && /^(key\s+features|key\s+highlights|highlights|salient\s+features|main\s+features|features\s+of|objectives|key\s+objectives|significance|importance|benefits|major\s+provisions|key\s+provisions|key\s+points|key\s+takeaways|background|overview|eligibility|components|impact|challenges|way\s+forward|how\s+it\s+works|what\s+is|about\s+the\s+(portal|scheme|bill|act|mission|initiative|programme|program|project|award|summit|event)|other\s+details|additional\s+details|important\s+details|note\s*:?)\b/i.test(t.trim());
 
-      const KNOWN_CAT_RE = /^(national|international|state|states|banking|finance|business|economy|economic|defence|defense|summits?|conferences?|appointments?|resignations?|sports?|awards?|honours?|honors?|science|technology|environment|ecology|schemes?|yojana|agreements?|mous?|ranks?|reports?|indices|index|important\s+days?|days?|books?|authors?|obituar(?:y|ies)|persons?\s+in\s+news|committees?|polity|governance|art\s*(?:&|and)\s*culture|agriculture|health|education|infrastructure|energy|space|miscellaneous|current\s+affairs|up\s+special|bihar\s+special|uttar\s+pradesh|bihar|राष्ट्रीय|अंतरराष्ट्रीय|अंतर्राष्ट्रीय|राज्य|बैंकिंग|वित्त|अर्थव्यवस्था|व्यापार|रक्षा|शिखर|सम्मेलन|नियुक्ति|खेल|पुरस्कार|सम्मान|विज्ञान|प्रौद्योगिकी|पर्यावरण|योजना|समझौता|रैंक|रिपोर्ट|दिवस|पुस्तक|निधन|विविध)(\s*(&|and|और|\/|-)\s*[A-Za-z\u0900-\u097F]+)*(\s+(affairs|news|updates?|events?|special|परिदृश्य|समाचार))?$/i;
+      const KNOWN_CAT_RE = /^(rbi|sebi|nabard|banks?|banking|finance|business|economy|economic|national|international|state|states|defence|defense|summits?|conferences?|appointments?|resignations?|sports?|awards?|honours?|honors?|science|technology|environment|ecology|government\s+schemes?|central\s+schemes?|state\s+schemes?|schemes?|yojana|agreements?|mous?|ranks?|rankings?|reports?|indices|index|important\s+days?|days?|books?|authors?|obituar(?:y|ies)|persons?\s+in\s+news|committees?|polity|governance|art\s*(?:&|and)\s*culture|agriculture|health|education|infrastructure|energy|space|miscellaneous|up\s+special|bihar\s+special|uttar\s+pradesh|bihar|india|राष्ट्रीय|अंतरराष्ट्रीय|अंतर्राष्ट्रीय|राज्य|बैंकिंग|वित्त|अर्थव्यवस्था|व्यापार|रक्षा|शिखर|सम्मेलन|नियुक्ति|खेल|पुरस्कार|सम्मान|विज्ञान|प्रौद्योगिकी|पर्यावरण|सरकारी\s+योजनाएँ?|योजना|समझौता|रैंक|रैंकिंग|रिपोर्ट|दिवस|पुस्तक|निधन|विविध)(\s+(in\s+news|affairs|news|updates?|events?|special|परिदृश्य|समाचार)|\s*(&|and|और|\/|-)\s*[A-Za-z\u0900-\u097F]+)*(\s+(affairs|news|updates?|events?|special|परिदृश्य|समाचार))?$/i;
 
-      const isStrictCategory = (b) => {
+      const isStrictCategory = (b, nextBlock) => {
         if (!b || b.type !== "text" || b.fromTable) return false;
         const t = b.text.trim();
         if (!t || t.length > 55 || isGkMark(t) || isDocTitleBanner(t) || isSubSectionHeading(t)) return false;
@@ -6282,29 +6288,33 @@
         // Never allow pure numbers, years (e.g. "2029"), percentages, key:value lines, or sentences ending in punctuation
         if (/^[\d\s.,:%₹$€£–—-]+$/.test(t) || /\d/.test(t) || t.includes(":") || /[.?!]$/.test(t)) return false;
         if (KNOWN_CAT_RE.test(t)) return true;
-        // Fallback: allow concise heading-styled category (<= 4 words, letters/& only) if explicitly H1/H2
+        // Fallback: allow any concise bold/heading category (<= 5 words, letters/&/- only, zero digits)
+        // when it sits directly above a numbered/heading/bold headline (never above a plain bullet)
         const words = t.split(/\s+/);
-        if ((b.headingTag === "h1" || b.headingTag === "h2") && words.length <= 4 && /^[A-Za-z\u0900-\u097F&\s/-]+$/.test(t)) return true;
+        if ((b.headingTag || b.strong) && words.length <= 5 && /^[A-Za-z\u0900-\u097F&\s/-]+$/.test(t)) {
+          if (nextBlock && nextBlock.type === "text" && (numbered.test(nextBlock.text.trim()) || nextBlock.headingTag || nextBlock.strong)) {
+            return true;
+          }
+        }
         return false;
       };
-
-      const hasHeadingTags = blocks.some(b => b.type === "text" && b.headingTag && !isStrictCategory(b) && !isDocTitleBanner(b));
 
       const isHeadline = (i, curArt, isInGk) => {
         const b = blocks[i];
         if (!b || b.type !== "text" || b.fromTable) return false;
         const t = b.text.trim();
-        if (!t || isGkMark(t) || isDocTitleBanner(t) || isStrictCategory(b)) return false;
+        if (!t || isGkMark(t) || isDocTitleBanner(t) || isStrictCategory(b, blocks[i + 1])) return false;
         if (isSubSectionHeading(t)) return false;
-        // Never treat a pure number/year or short key:value line as a headline
+        // Never treat a pure number/year as a headline
         if (/^[\d\s.,:%₹$€£–—-]+$/.test(t)) return false;
         if (numbered.test(t)) return true;
         const next = blocks[i + 1];
         if (!next || (next.type !== "image" && next.type !== "bullet")) return false;
-        // If document uses explicit Word headings (h1-h6), prefer heading tags when already inside an article
         if (b.headingTag) return true;
-        if (hasHeadingTags && curArt && !isInGk) return false;
-        return !!b.strong && t.length >= 12;
+        // Bold paragraph directly followed by an image is always a new article headline
+        if (b.strong && next.type === "image" && t.length >= 10) return true;
+        // Bold paragraph followed by bullets: start a new article if not mid-article or if it looks like a full headline
+        return !!b.strong && t.length >= 15 && (!curArt || isInGk);
       };
 
       const articles = [];
@@ -6332,7 +6342,7 @@
         if (b.type === "text" && isGkMark(text)) { inGk = true; return; }
 
         // Check strict category BEFORE headline (so "National Affairs" H3/H1 becomes category, never an article)
-        if (isStrictCategory(b) && (isHeadline(i + 1, cur, inGk) || (blocks[i + 1] && blocks[i + 1].type === "image"))) {
+        if (isStrictCategory(b, blocks[i + 1]) && (isHeadline(i + 1, cur, inGk) || (blocks[i + 1] && blocks[i + 1].type === "image"))) {
           category = text;
           return;
         }
@@ -13311,7 +13321,7 @@
     // =========================================================================
     // LIVE TOOL UPDATE DETECTOR & CACHE-BUSTING HARD REFRESH
     // =========================================================================
-    const APP_BUILD_VERSION = 4;
+    const APP_BUILD_VERSION = 5;
     let latestRemoteBuildVersion = APP_BUILD_VERSION;
     let _lastUpdateCheckAt = 0;
     let _forceReloadArmedUntil = 0;
