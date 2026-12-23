@@ -1832,6 +1832,9 @@
               <button id="btnModeMagazine" onclick="setAppMode('magazine')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-orange-600 text-white shadow">
                 📘 Monthly Magazine (The Spectrum — EN &amp; HI)
               </button>
+              <button id="btnModeWeeklyCompile" onclick="setAppMode('weekly_compile')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white">
+                📅 Weekly CA Compilation
+              </button>
             </div>
           </div>
           <p id="studioSubTitle" class="text-[11px] text-slate-400">Compile Weekly CA Docs + 100 MCQs • Grammar Check • Bilingual EN &amp; HI Magazine PDFs</p>
@@ -1942,6 +1945,36 @@
         </button>
         <button onclick="exportMonthlyMagazinePDF('hi')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-sm flex items-center gap-1 transition">
           <span>⬇ HI PDF (हिंदी)</span>
+        </button>
+      </div>
+
+      <!-- Weekly CA Compilation Header Controls -->
+      <div id="weeklyCompileHeaderControls" class="hidden flex flex-wrap items-center gap-1.5">
+        <select id="wcHeaderCohortSelect" onchange="setWcCohort(this.value)" class="bg-slate-800 border border-teal-500/50 text-teal-200 text-xs font-bold rounded-lg px-2 py-1.5 focus:outline-none focus:border-teal-400" title="Select Cohort Branding &amp; Logo">
+          <option value="banking">🏦 Weekly CA — Banking</option>
+          <option value="ssc">🏛️ Weekly CA — SSC</option>
+          <option value="up">🏛️ Weekly CA — UP</option>
+          <option value="bihar">🏛️ Weekly CA — Bihar</option>
+        </select>
+        <label class="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm flex items-center gap-1 transition" title="Upload English Weekly Compilation .docx (or multiple daily .docx files)">
+          <span>📄 Upload EN Doc</span>
+          <input type="file" accept=".docx,.pdf" multiple onchange="handleWcFileUpload(this, 'en')" class="hidden" />
+        </label>
+        <label class="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-sm flex items-center gap-1 transition" title="Upload Hindi Weekly Compilation .docx (or multiple daily .docx files)">
+          <span>📄 Upload HI Doc</span>
+          <input type="file" accept=".docx,.pdf" multiple onchange="handleWcFileUpload(this, 'hi')" class="hidden" />
+        </label>
+        <button onclick="printWeeklyCompilePDF()" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1 transition" title="Vector-sharp Print / Save as PDF (fast for 30+ page weekly compilations)">
+          <span>🖨 Print</span>
+        </button>
+        <button onclick="exportWeeklyCompilePDF('en')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm flex items-center gap-1 transition">
+          <span>⬇ English PDF</span>
+        </button>
+        <button onclick="exportWeeklyCompilePDF('hi')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-sm flex items-center gap-1 transition">
+          <span>⬇ Hindi PDF (हिंदी)</span>
+        </button>
+        <button onclick="exportWeeklyCompileBothPDFs()" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm flex items-center gap-1 transition">
+          <span>⚡ Export Both</span>
         </button>
       </div>
     </div>
@@ -2952,6 +2985,238 @@
       <div id="magPreviewViewport" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 overflow-auto max-h-[calc(100vh-145px)] flex flex-col items-center">
         <div id="magPreviewScaleWrapper" class="origin-top transition-transform duration-150">
           <div id="magVisiblePagesContainer"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- WEEKLY CA COMPILATION WORKSPACE (BILINGUAL EN & HI DOCX -> PDF)       -->
+  <!-- ===================================================================== -->
+  <main id="weeklyCompileWorkspace" class="hidden no-print flex-1 max-w-[1640px] w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-4 p-3 sm:p-4">
+
+    <!-- LEFT CONTROL PANEL (5 cols) -->
+    <section class="xl:col-span-5 flex flex-col gap-3 min-w-0">
+      <!-- Sub-tab Navigation -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-1.5 flex flex-wrap items-center gap-1">
+        <button id="wcTabBtnUpload" onclick="setWcSubTab('upload')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white shadow transition">
+          1. Upload EN &amp; HI Docs
+        </button>
+        <button id="wcTabBtnEdit" onclick="setWcSubTab('edit')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          2. Edit Articles (<span id="wcTabEditCount">0 / 0</span>)
+        </button>
+        <button id="wcTabBtnSettings" onclick="setWcSubTab('settings')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          3. Header, Banners &amp; Links
+        </button>
+      </div>
+
+      <!-- SUB-TAB 1: UPLOAD EN & HI DOCS -->
+      <div id="wcPanelUpload" class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <span>📅 Weekly Daily-CA Compilation Converter</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">
+              Upload your compiled English &amp; Hindi <code class="text-teal-300">.docx</code> files (or select multiple daily <code class="text-teal-300">.docx</code> files together) to generate exact Weekly Current Affairs PDFs.
+            </p>
+          </div>
+          <label class="flex items-center gap-1.5 text-[11px] text-slate-300 bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg shrink-0 cursor-pointer" title="When checked, uploading adds articles to existing ones instead of replacing">
+            <input id="wcAppendModeChk" type="checkbox" class="accent-teal-500 rounded" />
+            <span>Append Mode</span>
+          </label>
+        </div>
+
+        <!-- Dual Upload Cards: EN & HI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- English Upload Box -->
+          <div class="bg-slate-950/70 border border-emerald-500/40 rounded-xl p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-300">🇬🇧 English Compilation</span>
+              <span id="wcEnCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0 articles</span>
+            </div>
+            <label class="cursor-pointer border-2 border-dashed border-emerald-500/40 hover:border-emerald-400 bg-emerald-950/20 hover:bg-emerald-950/35 rounded-lg p-4 text-center transition flex flex-col items-center gap-1.5">
+              <span class="text-xl">📄</span>
+              <span class="text-xs font-bold text-emerald-200">Click to Upload EN .docx</span>
+              <span class="text-[10px] text-slate-400">Single weekly .docx or multi-select daily .docx</span>
+              <input type="file" accept=".docx,.pdf" multiple onchange="handleWcFileUpload(this, 'en')" class="hidden" />
+            </label>
+            <div class="flex items-center justify-between gap-1 text-[10px] text-slate-400">
+              <span id="wcEnFileLabel" class="truncate">No EN file uploaded</span>
+              <button onclick="clearWcArticles('en')" class="text-rose-400 hover:text-rose-300 font-semibold shrink-0">Clear</button>
+            </div>
+          </div>
+
+          <!-- Hindi Upload Box -->
+          <div class="bg-slate-950/70 border border-amber-500/40 rounded-xl p-3.5 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300">🇮🇳 Hindi Compilation (हिंदी)</span>
+              <span id="wcHiCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0 articles</span>
+            </div>
+            <label class="cursor-pointer border-2 border-dashed border-amber-500/40 hover:border-amber-400 bg-amber-950/20 hover:bg-amber-950/35 rounded-lg p-4 text-center transition flex flex-col items-center gap-1.5">
+              <span class="text-xl">📄</span>
+              <span class="text-xs font-bold text-amber-200">Click to Upload HI .docx</span>
+              <span class="text-[10px] text-slate-400">Direct Hindi parsing (no re-translation!)</span>
+              <input type="file" accept=".docx,.pdf" multiple onchange="handleWcFileUpload(this, 'hi')" class="hidden" />
+            </label>
+            <div class="flex items-center justify-between gap-1 text-[10px] text-slate-400">
+              <span id="wcHiFileLabel" class="truncate">No HI file uploaded</span>
+              <button onclick="clearWcArticles('hi')" class="text-rose-400 hover:text-rose-300 font-semibold shrink-0">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Auto-Translate EN -> HI + Quick Metadata Bar -->
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-slate-300">Only have English Doc? Auto-build Hindi version:</span>
+            <button onclick="autoTranslateWcEnToHi()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
+              🌐 Auto-Translate EN → HI
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Week Date Range</label>
+              <input id="wcQuickDateRange" type="text" value="29th Nov to 05th Dec" oninput="updateWcMeta('dateRange', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-400" placeholder="e.g. 29th Nov to 05th Dec" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Year</label>
+              <input id="wcQuickYear" type="text" value="2026" oninput="updateWcMeta('year', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-400" placeholder="2026" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Author (Filename)</label>
+              <input id="wcQuickAuthor" type="text" value="Rajesh Kumar" oninput="updateWcMeta('author', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-400" placeholder="Optional author" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Paste Text Fallback -->
+        <details class="bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+          <summary class="text-xs font-bold text-slate-300 cursor-pointer select-none">📋 Paste Weekly Compilation Text (Fallback)</summary>
+          <div class="mt-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <select id="wcPasteLang" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-lg px-2.5 py-1.5">
+                <option value="en">Target: English (EN)</option>
+                <option value="hi">Target: Hindi (हिंदी)</option>
+              </select>
+              <button onclick="parseWcPastedText()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white transition">
+                Parse &amp; Load
+              </button>
+            </div>
+            <textarea id="wcPasteArea" rows="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-teal-400" placeholder="Paste category headings, numbered headlines (1. ...), ❖ bullets, and Static GK Facts here..."></textarea>
+          </div>
+        </details>
+      </div>
+
+      <!-- SUB-TAB 2: EDIT ARTICLES -->
+      <div id="wcPanelEdit" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3.5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+            <button id="wcEditLangEnBtn" onclick="setWcEditLang('en')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white">English (<span id="wcEditEnCount">0</span>)</button>
+            <button id="wcEditLangHiBtn" onclick="setWcEditLang('hi')" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white">Hindi • हिंदी (<span id="wcEditHiCount">0</span>)</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="wcEditSearch" type="text" oninput="renderWcArticlesEditor()" placeholder="Filter articles..." class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white w-36 focus:outline-none focus:border-teal-400" />
+            <button onclick="addWcArticle()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-500 text-white">+ Add</button>
+          </div>
+        </div>
+        <div id="wcArticlesEditorList" class="flex flex-col gap-2.5 max-h-[calc(100vh-250px)] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- SUB-TAB 3: HEADER, BANNERS & LINKS -->
+      <div id="wcPanelSettings" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col gap-3.5">
+        <h3 class="text-xs font-bold text-teal-300 uppercase tracking-wider">PDF Header, Cohort &amp; Layout Rules</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Cohort Branding &amp; Logo</label>
+            <select id="wcSettingsCohortSelect" onchange="setWcCohort(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="banking">Banking (BW Logo + Banking Banners)</option>
+              <option value="ssc">SSC (PW Logo + SSC Banners)</option>
+              <option value="up">UP (PW Logo + UP Banners)</option>
+              <option value="bihar">Bihar (PW Logo + Bihar Banners)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Year</label>
+            <input id="wcSetYear" type="text" value="2026" oninput="updateWcMeta('year', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Week Date Range (Red Header)</label>
+            <input id="wcSetDateRange" type="text" value="29th Nov to 05th Dec" oninput="updateWcMeta('dateRange', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-300 mb-1">Author Suffix (Export Filename)</label>
+            <input id="wcSetAuthor" type="text" value="Rajesh Kumar" oninput="updateWcMeta('author', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="wcCatOnChangeChk" type="checkbox" checked onchange="updateWcMeta('showCategoryOnChangeOnly', this.checked)" class="accent-teal-500 rounded" />
+            <span>Show Black Category Bar only when category changes (Weekly Compilation standard)</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="wcIncludePage1Chk" type="checkbox" checked onchange="updateWcMeta('includePage1', this.checked)" class="accent-teal-500 rounded" />
+            <span>Include Page 1 Promotional Banners</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input id="wcIncludeSocialChk" type="checkbox" checked onchange="updateWcMeta('includeSocial', this.checked)" class="accent-teal-500 rounded" />
+            <span>Include Final Page Social Links &amp; Mascot Block</span>
+          </label>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+          <h4 class="text-[11px] font-bold text-slate-300 uppercase">Social Links (Final Page)</h4>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">YouTube Link</label>
+            <input id="wcYtLink" type="text" oninput="updateWcMeta('ytLink', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">Telegram Link</label>
+            <input id="wcTgLink" type="text" oninput="updateWcMeta('tgLink', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-0.5">Faculty Telegram Link</label>
+            <input id="wcFacultyTgLink" type="text" oninput="updateWcMeta('facultyTgLink', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT LIVE A4 PDF PREVIEW PANEL (7 cols) -->
+    <section class="xl:col-span-7 flex flex-col gap-2.5 min-w-0">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">WEEKLY PDF PREVIEW:</span>
+          <div class="inline-flex bg-slate-950 border border-slate-800 rounded-lg p-0.5">
+            <button id="wcPrevLangEnBtn" onclick="setWcPreviewLang('en')" class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white shadow">
+              English PDF (<span id="wcEnPageCount">0</span> Pages)
+            </button>
+            <button id="wcPrevLangHiBtn" onclick="setWcPreviewLang('hi')" class="px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white">
+              Hindi PDF • हिंदी (<span id="wcHiPageCount">0</span> Pages)
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btnWcQcEditToggle" onclick="toggleQcEditMode()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 transition" title="Edit text directly inside preview pages before exporting">
+            ✏️ QC Edit Mode
+          </button>
+          <div class="inline-flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg px-1.5 py-0.5 text-xs text-slate-300">
+            <button onclick="adjustWcZoom(-0.08)" class="px-1.5 hover:text-white font-bold">−</button>
+            <span id="wcZoomLabel" class="w-10 text-center font-mono text-[11px]">68%</span>
+            <button onclick="adjustWcZoom(0.08)" class="px-1.5 hover:text-white font-bold">+</button>
+            <button onclick="fitWcZoom()" class="px-1.5 text-[11px] text-teal-300 hover:text-teal-200 font-semibold border-l border-slate-800 ml-0.5">Fit</button>
+          </div>
+          <button onclick="printWeeklyCompilePDF()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            🖨️ Print View
+          </button>
+        </div>
+      </div>
+
+      <div id="wcPreviewViewport" class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 overflow-auto max-h-[calc(100vh-145px)] flex flex-col items-center">
+        <div id="wcPreviewScaleWrapper" class="origin-top transition-transform duration-150">
+          <div id="wcVisiblePagesContainer"></div>
         </div>
       </div>
     </section>
@@ -13009,6 +13274,10 @@
     function getActiveQcKey() {
       if (typeof appMode !== "undefined") {
         if (appMode === "weekly_topic") return "weekly_topic";
+        if (appMode === "weekly_compile") {
+          const wl = (typeof wcState !== "undefined" && wcState.previewLang === "hi") ? "hi" : "en";
+          return "weekly_compile_" + wl;
+        }
         if (appMode === "magazine") {
           const ml = (typeof magState !== "undefined" && magState.previewLang === "hi") ? "hi" : "en";
           return "mag_" + ml;
@@ -13021,6 +13290,7 @@
     function getActiveQcContainer() {
       if (typeof appMode !== "undefined") {
         if (appMode === "weekly_topic") return document.getElementById("wtVisiblePagesContainer");
+        if (appMode === "weekly_compile") return document.getElementById("wcVisiblePagesContainer");
         if (appMode === "magazine") return document.getElementById("magVisiblePagesContainer");
       }
       return document.getElementById("pdfVisiblePagesContainer");
@@ -13319,9 +13589,1262 @@
 
 
     // =========================================================================
+    // WEEKLY CA COMPILATION STUDIO (BILINGUAL EN & HI DOCX -> BRANDED PDF)
+    // =========================================================================
+    const wcState = {
+      subTab: "upload",
+      previewLang: "en",
+      editLang: "en",
+      zoom: 0.68,
+      enFileName: "",
+      hiFileName: "",
+      meta: {
+        cohort: "banking",
+        dateRange: "29th Nov to 05th Dec",
+        year: "2026",
+        author: "Rajesh Kumar",
+        showCategoryOnChangeOnly: true,
+        includePage1: true,
+        includeSocial: true,
+        ytLink: "https://www.youtube.com/channel/UCg5_K50hLTKerLkSE7I1yWQ",
+        tgLink: "https://t.me/bankingwallah",
+        facultyTgLink: "https://t.me/GAbyAbhijeetSir"
+      },
+      articlesEN: [],
+      articlesHI: []
+    };
+
+    const WC_KNOWN_CATEGORIES_EN = [
+      "News Related to RBI",
+      "Banking and Financial Awareness",
+      "Banking & Financial Awareness",
+      "Banking and Finance",
+      "Banking & Finance",
+      "Business and Economy",
+      "Business & Economy",
+      "Economy and Business",
+      "National Affairs",
+      "National News",
+      "International Affairs",
+      "International News",
+      "State Affairs",
+      "State News",
+      "Defence News",
+      "Defense News",
+      "Science and Tech",
+      "Science & Tech",
+      "Science and Technology",
+      "Science & Technology",
+      "Summit and Conference",
+      "Summits and Conferences",
+      "Reports and Ranking",
+      "Reports and Indices",
+      "Reports & Indices",
+      "Awards and Honours",
+      "Awards & Honours",
+      "Awards and Honors",
+      "Appointment",
+      "Appointments",
+      "Appointments and Resignations",
+      "Obituaries",
+      "Obituary",
+      "Important Days",
+      "Sports News",
+      "Sports",
+      "Books and Authors",
+      "Books & Authors",
+      "Schemes and Committees",
+      "Government Schemes",
+      "Environment and Ecology",
+      "MoUs and Agreements",
+      "Agreements and MoUs",
+      "Miscellaneous",
+      "UP Special",
+      "Bihar Special"
+    ];
+
+    const WC_KNOWN_CATEGORIES_HI = [
+      "RBI से जुड़ी खबरें",
+      "आरबीआई से जुड़ी खबरें",
+      "बैंकिंग और वित्तीय जागरूकता",
+      "बैंकिंग एवं वित्तीय जागरूकता",
+      "बिज़नेस और अर्थव्यवस्था",
+      "व्यापार और अर्थव्यवस्था",
+      "अर्थव्यवस्था और व्यापार",
+      "राष्ट्रीय मामले",
+      "राष्ट्रीय समाचार",
+      "अंतर्राष्ट्रीय मामले",
+      "अंतर्राष्ट्रीय समाचार",
+      "अंतरराष्ट्रीय मामले",
+      "राज्य से जुड़े मामले",
+      "राज्य समाचार",
+      "रक्षा समाचार",
+      "विज्ञान और तकनीक",
+      "विज्ञान और प्रौद्योगिकी",
+      "सम्मेलन और बैठक",
+      "शिखर सम्मेलन और बैठकें",
+      "रिपोर्ट और रैंकिंग",
+      "रिपोर्ट और सूचकांक",
+      "पुरस्कार और सम्मान",
+      "नियुक्तियाँ",
+      "नियुक्तियां",
+      "नियुक्ति",
+      "निधन",
+      "महत्वपूर्ण दिन",
+      "महत्वपूर्ण दिवस",
+      "खेल समाचार",
+      "पुस्तकें और लेखक",
+      "सरकारी योजनाएं",
+      "सरकारी योजनाएँ",
+      "समझौते और एमओयू",
+      "पर्यावरण और पारिस्थितिकी",
+      "विविध"
+    ];
+
+    const WC_EN_TO_HI_CAT = {
+      "News Related to RBI": "RBI से जुड़ी खबरें",
+      "Banking and Financial Awareness": "बैंकिंग और वित्तीय जागरूकता",
+      "Banking & Financial Awareness": "बैंकिंग और वित्तीय जागरूकता",
+      "Business and Economy": "बिज़नेस और अर्थव्यवस्था",
+      "Business & Economy": "बिज़नेस और अर्थव्यवस्था",
+      "National Affairs": "राष्ट्रीय मामले",
+      "National News": "राष्ट्रीय समाचार",
+      "International Affairs": "अंतर्राष्ट्रीय मामले",
+      "International News": "अंतर्राष्ट्रीय समाचार",
+      "State Affairs": "राज्य से जुड़े मामले",
+      "State News": "राज्य समाचार",
+      "Defence News": "रक्षा समाचार",
+      "Science and Tech": "विज्ञान और तकनीक",
+      "Science and Technology": "विज्ञान और प्रौद्योगिकी",
+      "Summit and Conference": "सम्मेलन और बैठक",
+      "Reports and Ranking": "रिपोर्ट और रैंकिंग",
+      "Reports and Indices": "रिपोर्ट और सूचकांक",
+      "Awards and Honours": "पुरस्कार और सम्मान",
+      "Appointment": "नियुक्तियाँ",
+      "Appointments": "नियुक्तियाँ",
+      "Obituaries": "निधन",
+      "Important Days": "महत्वपूर्ण दिन",
+      "Sports News": "खेल समाचार",
+      "Books and Authors": "पुस्तकें और लेखक",
+      "Government Schemes": "सरकारी योजनाएँ",
+      "MoUs and Agreements": "समझौते और एमओयू"
+    };
+
+    function _wcNorm(s) {
+      return String(s || "").replace(/\s+/g, " ").trim();
+    }
+
+    function _wcCleanText(s) {
+      return String(s || "")
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/\u00A0/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function _wcStripLeadingBullet(s) {
+      return _wcCleanText(s).replace(/^[❖♦◆●•▪▫‣⁃\-–—\*➢➤►]+\s*/, "").trim();
+    }
+
+    function _wcIsNoiseLine(txt) {
+      const t = _wcCleanText(txt);
+      if (!t) return true;
+      if (/^(WEEKLY|DAILY)\s+CURRENT\s+AFFAIRS/i.test(t)) return true;
+      if (/^Page\s*\|\s*\d+$/i.test(t)) return true;
+      if (/^(YT\s*link|Telegram\s*link|Faculty\s*Telegram\s*link)\s*[:–-]/i.test(t)) return true;
+      if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be|t\.me)\//i.test(t)) return true;
+      if (/^\d{1,4}$/.test(t)) return true;
+      if (/^(BANKING\s+TEST\s+PASS|GOVT\.?\s+EXAMS?\s+TEST\s+PASS|PHYSICS\s+WALLAH|BANKING\s+WALLAH)$/i.test(t)) return true;
+      return false;
+    }
+
+    function _wcMatchStaticGkHeader(txt) {
+      const t = _wcCleanText(txt).replace(/[:：\-–—]+$/, "").trim();
+      if (!t || t.length > 55) return null;
+      if (/^(Static\s*GK(\s*Facts?)?|Static\s*Points?|Key\s*Points?|Important\s*Facts?|Extra\s*Facts?)$/i.test(t)) {
+        return _wcCleanText(txt);
+      }
+      if (/^(स्थिर\s*सामान्य\s*ज्ञान(\s*\(Static\s*GK\))?|स्टैटिक\s*(जीके|GK)(\s*तथ्य)?|स्थिर\s*बिंदु(\s*\(Static\s*Points\))?|प्रमुख\s*बिंदु|मुख्य\s*बिंदु)$/i.test(t)) {
+        return _wcCleanText(txt);
+      }
+      return null;
+    }
+
+    function _wcMatchCategory(txt, lang, isBold, nextTxt) {
+      const t = _wcCleanText(txt).replace(/[:：]+$/, "").trim();
+      if (!t || t.length < 3 || t.length > 62) return null;
+      if (/^\d+\s*[\.\)]\s+/.test(t)) return null;
+      if (/^[❖♦◆●•▪]/.test(txt.trim())) return null;
+      if (_wcMatchStaticGkHeader(t)) return null;
+
+      const low = t.toLowerCase();
+      for (const c of WC_KNOWN_CATEGORIES_EN) {
+        if (c.toLowerCase() === low) return c;
+      }
+      for (const c of WC_KNOWN_CATEGORIES_HI) {
+        if (c === t) return c;
+      }
+      // Heuristic: short bold standalone heading immediately followed by a numbered headline ("1. ...")
+      if (isBold && nextTxt && /^\d{1,3}\s*[\.\)]\s+\S/.test(_wcCleanText(nextTxt))) {
+        if (!/[।\.!?]$/.test(t) && t.split(/\s+/).length <= 7) {
+          return t;
+        }
+      }
+      return null;
+    }
+
+    function extractWcMetaFromFilename(filename) {
+      const name = String(filename || "").replace(/\.(docx|pdf)$/i, "");
+      const meta = {};
+      if (/(?:^|[^a-zA-Z])SSC(?:[^a-zA-Z]|$)/i.test(name)) meta.cohort = "ssc";
+      else if (/(?:^|[^a-zA-Z])UP(?:[^a-zA-Z]|$)/i.test(name)) meta.cohort = "up";
+      else if (/(?:^|[^a-zA-Z])Bihar(?:[^a-zA-Z]|$)/i.test(name)) meta.cohort = "bihar";
+      else if (/(?:^|[^a-zA-Z])Banking(?:[^a-zA-Z]|$)/i.test(name)) meta.cohort = "banking";
+
+      const rangeMatch = name.match(/\(([^)]*(?:\d{1,2}(?:st|nd|rd|th)?\s*[A-Za-z]+[^)]*(?:-|to|–)[^)]*\d{1,2}(?:st|nd|rd|th)?\s*[A-Za-z]+[^)]*))\)/i)
+        || name.match(/(\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\s*(?:-|to|–)\s*\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9})/i);
+      if (rangeMatch && rangeMatch[1]) {
+        meta.dateRange = rangeMatch[1].replace(/\s*[-–]\s*/g, " to ").replace(/\s+/g, " ").trim();
+      }
+
+      const yearMatch = name.match(/\b(202[4-9]|203\d)\b/);
+      if (yearMatch) meta.year = yearMatch[1];
+
+      const authorMatch = name.match(/\((?:English|Hindi)\)[_\-\s]+([A-Za-z][A-Za-z\s\.]{1,35})$/i);
+      if (authorMatch && authorMatch[1]) {
+        meta.author = authorMatch[1].replace(/_/g, " ").trim();
+      }
+      return meta;
+    }
+
+    function parseWeeklyCompilationBlocks(blocks, lang, filename) {
+      const isHI = lang === "hi";
+      const defaultCat = isHI ? "राष्ट्रीय मामले" : "National Affairs";
+      const defaultGkLabel = isHI ? "स्थिर सामान्य ज्ञान (Static GK)" : "Static GK Facts";
+
+      let currentCat = defaultCat;
+      const articles = [];
+      let cur = null;
+      let inGk = false;
+      let expectedNextNum = 1;
+
+      // Also scan early text for header date range / year
+      let detectedYear = "";
+      let detectedRange = "";
+
+      const getNextText = (idx) => {
+        for (let k = idx + 1; k < Math.min(blocks.length, idx + 4); k++) {
+          if (blocks[k] && blocks[k].type === "text" && _wcCleanText(blocks[k].text)) {
+            return blocks[k].text;
+          }
+        }
+        return "";
+      };
+
+      const flushCur = () => {
+        if (!cur) return;
+        if (cur.title && (cur.bullets.length > 0 || cur.gk.length > 0 || cur.image)) {
+          articles.push(cur);
+        }
+        cur = null;
+        inGk = false;
+      };
+
+      for (let i = 0; i < blocks.length; i++) {
+        const blk = blocks[i];
+        if (!blk) continue;
+
+        if (blk.type === "image") {
+          // Skip Page 1 promo banners that appear before the very first article
+          if (!cur) continue;
+          if (!cur.image && blk.src) {
+            cur.image = blk.src;
+          }
+          continue;
+        }
+
+        const raw = String(blk.text || "");
+        const txt = _wcCleanText(raw);
+        if (!txt) continue;
+
+        // Capture Weekly header metadata if present inside document
+        const hdrMatch = txt.match(/WEEKLY\s+CURRENT\s+AFFAIRS\s*(202\d|203\d)?\s*\(([^)]+)\)/i);
+        if (hdrMatch) {
+          if (hdrMatch[1] && !detectedYear) detectedYear = hdrMatch[1];
+          if (hdrMatch[2] && !detectedRange) {
+            detectedRange = hdrMatch[2].replace(/\s*[-–]\s*/g, " to ").replace(/\s+/g, " ").trim();
+          }
+          continue;
+        }
+
+        if (_wcIsNoiseLine(txt)) continue;
+
+        // 1. Check for Category Heading
+        const nextTxt = getNextText(i);
+        const matchedCat = _wcMatchCategory(txt, lang, !!blk.bold, nextTxt);
+        if (matchedCat) {
+          currentCat = matchedCat;
+          continue;
+        }
+
+        // 2. Check for Static GK / Static Points / Key Points Header
+        const gkHdr = _wcMatchStaticGkHeader(txt);
+        if (gkHdr && cur) {
+          inGk = true;
+          cur.gkLabel = gkHdr;
+          continue;
+        }
+
+        // 3. Check for Numbered Headline ("1. Headline..." or "12) Headline...")
+        const numMatch = txt.match(/^(\d{1,3})\s*[\.\)]\s+(.+)$/);
+        if (numMatch) {
+          const numVal = parseInt(numMatch[1], 10);
+          const titleCandidate = _wcCleanText(numMatch[2]);
+          const isExplicitBullet = /^[❖♦◆●•▪]/.test(raw.trim()) || !!blk.isList;
+          const isSequentialArticle = (numVal >= expectedNextNum && numVal <= expectedNextNum + 3);
+          const isBoldRestart = (!!blk.bold || !!blk.heading) && !inGk;
+          if (!isExplicitBullet && titleCandidate.length >= 6 && (isSequentialArticle || isBoldRestart)) {
+            flushCur();
+            expectedNextNum = numVal + 1;
+            cur = {
+              id: "wc_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
+              cat: currentCat,
+              title: titleCandidate,
+              image: "",
+              bullets: [],
+              gkLabel: defaultGkLabel,
+              gk: []
+            };
+            inGk = false;
+            continue;
+          }
+        }
+
+        // 4. Unnumbered bold headline (e.g. if SME uploaded a Daily CA .docx without numbers)
+        const hasBulletPrefix = /^[❖♦◆●•▪▫‣⁃\-–—\*➢➤►]/.test(raw.trim()) || !!blk.isList;
+        if (!hasBulletPrefix && (blk.bold || blk.heading) && !inGk) {
+          const isShortSentence = txt.length >= 12 && txt.length <= 165 && !/[।\.]$/.test(txt);
+          const curHasBody = cur && (cur.bullets.length >= 2 || cur.gk.length >= 1);
+          if ((!cur || curHasBody) && isShortSentence) {
+            flushCur();
+            cur = {
+              id: "wc_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
+              cat: currentCat,
+              title: txt,
+              image: "",
+              bullets: [],
+              gkLabel: defaultGkLabel,
+              gk: []
+            };
+            inGk = false;
+            continue;
+          }
+        }
+
+        // 5. Bullet / Body Line
+        const cleanBullet = _wcStripLeadingBullet(txt);
+        if (!cleanBullet) continue;
+        if (!cur) {
+          // Start an article if content begins directly without numbering
+          cur = {
+            id: "wc_" + Date.now() + "_" + i,
+            cat: currentCat,
+            title: cleanBullet,
+            image: "",
+            bullets: [],
+            gkLabel: defaultGkLabel,
+            gk: []
+          };
+          continue;
+        }
+        if (inGk) {
+          cur.gk.push(cleanBullet);
+        } else {
+          cur.bullets.push(cleanBullet);
+        }
+      }
+
+      flushCur();
+
+      return {
+        articles,
+        detectedYear,
+        detectedRange
+      };
+    }
+
+    function formatWcDateRangeWithSup(rangeStr) {
+      const safe = escapeHtml(String(rangeStr || "29th Nov to 05th Dec").trim());
+      return safe.replace(/(\d{1,2})(st|nd|rd|th)\b/gi, '$1<sup style="font-size:15px;">$2</sup>');
+    }
+
+    function syncWcInputsUI() {
+      const m = wcState.meta;
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && el.value !== val) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+      setVal("wcHeaderCohortSelect", m.cohort);
+      setVal("wcSettingsCohortSelect", m.cohort);
+      setVal("wcQuickDateRange", m.dateRange);
+      setVal("wcSetDateRange", m.dateRange);
+      setVal("wcQuickYear", m.year);
+      setVal("wcSetYear", m.year);
+      setVal("wcQuickAuthor", m.author);
+      setVal("wcSetAuthor", m.author);
+      setVal("wcYtLink", m.ytLink);
+      setVal("wcTgLink", m.tgLink);
+      setVal("wcFacultyTgLink", m.facultyTgLink);
+      setChk("wcCatOnChangeChk", m.showCategoryOnChangeOnly);
+      setChk("wcIncludePage1Chk", m.includePage1);
+      setChk("wcIncludeSocialChk", m.includeSocial);
+
+      const enCnt = wcState.articlesEN.length;
+      const hiCnt = wcState.articlesHI.length;
+      const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      setTxt("wcEnCountBadge", `${enCnt} article${enCnt === 1 ? "" : "s"}`);
+      setTxt("wcHiCountBadge", `${hiCnt} article${hiCnt === 1 ? "" : "s"}`);
+      setTxt("wcTabEditCount", `${enCnt} / ${hiCnt}`);
+      setTxt("wcEditEnCount", String(enCnt));
+      setTxt("wcEditHiCount", String(hiCnt));
+      setTxt("wcEnFileLabel", wcState.enFileName || "No EN file uploaded");
+      setTxt("wcHiFileLabel", wcState.hiFileName || "No HI file uploaded");
+    }
+
+    function setWcSubTab(tab) {
+      wcState.subTab = tab;
+      ["upload", "edit", "settings"].forEach(t => {
+        const panel = document.getElementById("wcPanel" + t.charAt(0).toUpperCase() + t.slice(1));
+        const btn = document.getElementById("wcTabBtn" + t.charAt(0).toUpperCase() + t.slice(1));
+        if (panel) panel.classList.toggle("hidden", t !== tab);
+        if (btn) {
+          btn.className = t === tab
+            ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white shadow transition"
+            : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition";
+        }
+      });
+      if (tab === "edit") renderWcArticlesEditor();
+      if (tab === "settings") syncWcInputsUI();
+    }
+
+    function setWcCohort(val) {
+      wcState.meta.cohort = val || "banking";
+      syncWcInputsUI();
+      clearWcQcCache();
+      renderWcPreview();
+    }
+
+    function updateWcMeta(key, val) {
+      wcState.meta[key] = val;
+      syncWcInputsUI();
+      clearWcQcCache();
+      scheduleWcPreviewRender();
+    }
+
+    function clearWcQcCache() {
+      if (typeof qcEditedPages !== "undefined") {
+        delete qcEditedPages["weekly_compile_en"];
+        delete qcEditedPages["weekly_compile_hi"];
+      }
+    }
+
+    function clearWcArticles(lang) {
+      if (lang === "hi") {
+        wcState.articlesHI = [];
+        wcState.hiFileName = "";
+        if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_hi"];
+      } else {
+        wcState.articlesEN = [];
+        wcState.enFileName = "";
+        if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_en"];
+      }
+      syncWcInputsUI();
+      renderWcArticlesEditor();
+      renderWcPreview();
+      showToast(`Cleared ${lang === "hi" ? "Hindi" : "English"} weekly compilation articles.`);
+    }
+
+    async function handleWcFileUpload(input, lang) {
+      const files = Array.from(input.files || []);
+      input.value = "";
+      if (!files.length) return;
+
+      const appendMode = !!document.getElementById("wcAppendModeChk")?.checked;
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+
+      const progress = (msg, frac) => {
+        if (titleEl) titleEl.textContent = `Parsing ${lang === "hi" ? "Hindi" : "English"} Weekly Compilation...`;
+        if (statusEl) statusEl.textContent = msg;
+        if (barEl) barEl.style.width = Math.max(8, Math.round((frac || 0) * 100)) + "%";
+        if (modal) modal.classList.remove("hidden");
+      };
+
+      try {
+        let combined = [];
+        const fileNames = [];
+        for (let fIdx = 0; fIdx < files.length; fIdx++) {
+          const file = files[fIdx];
+          fileNames.push(file.name);
+          const ext = file.name.split(".").pop().toLowerCase();
+          if (ext !== "docx" && ext !== "pdf") {
+            showToast(`Skipped ${file.name} (only .docx or .pdf supported).`);
+            continue;
+          }
+          progress(`Reading ${file.name} (${fIdx + 1}/${files.length})...`, (fIdx + 0.2) / files.length);
+          const buf = await file.arrayBuffer();
+          let blocks = [];
+          if (ext === "docx") {
+            blocks = await readDocxBlocks(buf, (m, p) => progress(`${file.name}: ${m}`, (fIdx + (p || 0.5)) / files.length));
+          } else {
+            blocks = await readPdfBlocks(buf, (m, p) => progress(`${file.name}: ${m}`, (fIdx + (p || 0.5)) / files.length));
+          }
+
+          const parsed = parseWeeklyCompilationBlocks(blocks, lang, file.name);
+          combined = combined.concat(parsed.articles);
+
+          // Update metadata from first file if detected
+          if (fIdx === 0) {
+            const fm = extractWcMetaFromFilename(file.name);
+            if (fm.cohort) wcState.meta.cohort = fm.cohort;
+            if (parsed.detectedRange || fm.dateRange) wcState.meta.dateRange = parsed.detectedRange || fm.dateRange;
+            if (parsed.detectedYear || fm.year) wcState.meta.year = parsed.detectedYear || fm.year;
+            if (fm.author) wcState.meta.author = fm.author;
+          }
+        }
+
+        if (!combined.length) {
+          showToast(`No articles detected in uploaded ${lang.toUpperCase()} file(s). Please check formatting.`);
+          return;
+        }
+
+        if (lang === "hi") {
+          wcState.articlesHI = appendMode ? wcState.articlesHI.concat(combined) : combined;
+          wcState.hiFileName = fileNames.join(", ");
+          if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_hi"];
+        } else {
+          wcState.articlesEN = appendMode ? wcState.articlesEN.concat(combined) : combined;
+          wcState.enFileName = fileNames.join(", ");
+          if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_en"];
+        }
+
+        wcState.previewLang = lang;
+        wcState.editLang = lang;
+        syncWcInputsUI();
+        renderWcArticlesEditor();
+        renderWcPreview();
+        showToast(`Loaded ${combined.length} ${lang === "hi" ? "Hindi" : "English"} articles for Weekly Compilation!`);
+      } catch (err) {
+        console.error("Weekly compilation upload error:", err);
+        showToast("Error reading file: " + (err && err.message ? err.message : "unknown error"));
+      } finally {
+        if (modal) modal.classList.add("hidden");
+      }
+    }
+
+    function parseWcPastedText() {
+      const area = document.getElementById("wcPasteArea");
+      const lang = document.getElementById("wcPasteLang")?.value || "en";
+      const raw = (area?.value || "").trim();
+      if (!raw) {
+        showToast("Please paste some text first.");
+        return;
+      }
+      const blocks = raw.split(/\r?\n/).map(line => ({
+        type: "text",
+        text: line.trim(),
+        bold: false,
+        heading: false,
+        isList: /^[❖♦◆●•▪\-–—\*]/.test(line.trim())
+      })).filter(b => b.text);
+
+      const parsed = parseWeeklyCompilationBlocks(blocks, lang, "pasted.txt");
+      if (!parsed.articles.length) {
+        showToast("Could not parse articles from pasted text.");
+        return;
+      }
+      const appendMode = !!document.getElementById("wcAppendModeChk")?.checked;
+      if (lang === "hi") {
+        wcState.articlesHI = appendMode ? wcState.articlesHI.concat(parsed.articles) : parsed.articles;
+        wcState.hiFileName = "Pasted Hindi Text";
+        if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_hi"];
+      } else {
+        wcState.articlesEN = appendMode ? wcState.articlesEN.concat(parsed.articles) : parsed.articles;
+        wcState.enFileName = "Pasted English Text";
+        if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_en"];
+      }
+      wcState.previewLang = lang;
+      wcState.editLang = lang;
+      syncWcInputsUI();
+      renderWcArticlesEditor();
+      renderWcPreview();
+      showToast(`Parsed ${parsed.articles.length} ${lang === "hi" ? "Hindi" : "English"} articles!`);
+    }
+
+    async function autoTranslateWcEnToHi() {
+      if (!wcState.articlesEN.length) {
+        showToast("Upload English compilation first before auto-translating to Hindi.");
+        return;
+      }
+      const uniqueSet = new Set();
+      wcState.articlesEN.forEach(a => {
+        if (a.cat && !WC_EN_TO_HI_CAT[a.cat]) uniqueSet.add(a.cat);
+        if (a.title) uniqueSet.add(a.title);
+        (a.bullets || []).forEach(b => b && uniqueSet.add(b));
+        (a.gk || []).forEach(g => g && uniqueSet.add(g));
+      });
+      const unique = Array.from(uniqueSet);
+      try {
+        const translated = await _translateLinesFast(unique, "Translating Weekly Compilation to Hindi...");
+        const map = new Map();
+        unique.forEach((src, i) => map.set(src, translated[i] || src));
+
+        wcState.articlesHI = wcState.articlesEN.map((a, idx) => ({
+          id: "wc_hi_" + Date.now() + "_" + idx,
+          cat: WC_EN_TO_HI_CAT[a.cat] || map.get(a.cat) || a.cat,
+          title: map.get(a.title) || a.title,
+          image: a.image || "",
+          bullets: (a.bullets || []).map(b => map.get(b) || b),
+          gkLabel: "स्थिर सामान्य ज्ञान (Static GK)",
+          gk: (a.gk || []).map(g => map.get(g) || g)
+        }));
+        wcState.hiFileName = "Auto-Translated from EN";
+        if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_hi"];
+        wcState.previewLang = "hi";
+        wcState.editLang = "hi";
+        syncWcInputsUI();
+        renderWcArticlesEditor();
+        renderWcPreview();
+        showToast(`Auto-translated ${wcState.articlesHI.length} articles to Hindi!`);
+      } catch (err) {
+        console.error("WC Translate error:", err);
+        showToast("Auto-translation failed. You can also upload the Hindi .docx directly.");
+      }
+    }
+
+    function setWcEditLang(lang) {
+      wcState.editLang = lang;
+      const enBtn = document.getElementById("wcEditLangEnBtn");
+      const hiBtn = document.getElementById("wcEditLangHiBtn");
+      if (enBtn) enBtn.className = lang === "en" ? "px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white" : "px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white";
+      if (hiBtn) hiBtn.className = lang === "hi" ? "px-2.5 py-1 rounded-md text-xs font-bold bg-amber-600 text-white" : "px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white";
+      renderWcArticlesEditor();
+    }
+
+    function addWcArticle() {
+      const lang = wcState.editLang;
+      const list = lang === "hi" ? wcState.articlesHI : wcState.articlesEN;
+      list.push({
+        id: "wc_new_" + Date.now(),
+        cat: lang === "hi" ? "राष्ट्रीय मामले" : "National Affairs",
+        title: lang === "hi" ? "नया समाचार शीर्षक" : "New Article Headline",
+        image: "",
+        bullets: [lang === "hi" ? "मुख्य बिंदु यहाँ लिखें।" : "Add key news pointer here."],
+        gkLabel: lang === "hi" ? "स्थिर सामान्य ज्ञान (Static GK)" : "Static GK Facts",
+        gk: []
+      });
+      syncWcInputsUI();
+      renderWcArticlesEditor();
+      renderWcPreview();
+    }
+
+    function updateWcArticleField(idx, field, val) {
+      const list = wcState.editLang === "hi" ? wcState.articlesHI : wcState.articlesEN;
+      if (!list[idx]) return;
+      if (field === "bullets" || field === "gk") {
+        list[idx][field] = String(val || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      } else {
+        list[idx][field] = val;
+      }
+      if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_" + wcState.editLang];
+      scheduleWcPreviewRender();
+    }
+
+    function moveWcArticle(idx, dir) {
+      const list = wcState.editLang === "hi" ? wcState.articlesHI : wcState.articlesEN;
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      const tmp = list[idx];
+      list[idx] = list[target];
+      list[target] = tmp;
+      if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_" + wcState.editLang];
+      renderWcArticlesEditor();
+      renderWcPreview();
+    }
+
+    function deleteWcArticle(idx) {
+      const list = wcState.editLang === "hi" ? wcState.articlesHI : wcState.articlesEN;
+      list.splice(idx, 1);
+      if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_" + wcState.editLang];
+      syncWcInputsUI();
+      renderWcArticlesEditor();
+      renderWcPreview();
+    }
+
+    function replaceWcArticleImage(idx, input) {
+      const file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const list = wcState.editLang === "hi" ? wcState.articlesHI : wcState.articlesEN;
+        if (list[idx]) {
+          list[idx].image = reader.result;
+          if (typeof qcEditedPages !== "undefined") delete qcEditedPages["weekly_compile_" + wcState.editLang];
+          renderWcArticlesEditor();
+          renderWcPreview();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderWcArticlesEditor() {
+      const container = document.getElementById("wcArticlesEditorList");
+      if (!container) return;
+      const list = wcState.editLang === "hi" ? wcState.articlesHI : wcState.articlesEN;
+      const q = (document.getElementById("wcEditSearch")?.value || "").trim().toLowerCase();
+
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-10 text-xs text-slate-400">No ${wcState.editLang === "hi" ? "Hindi" : "English"} articles loaded yet. Upload a .docx in Tab 1 or click <b>+ Add</b>.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((art, idx) => {
+        if (q && !art.title.toLowerCase().includes(q) && !art.cat.toLowerCase().includes(q)) return "";
+        return `
+          <details class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 group">
+            <summary class="flex items-center justify-between gap-2 cursor-pointer select-none list-none">
+              <div class="min-w-0 flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold shrink-0">#${idx + 1}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold shrink-0 max-w-[130px] truncate">${escapeHtml(art.cat)}</span>
+                <span class="text-xs font-semibold text-white truncate">${escapeHtml(art.title)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                <button onclick="moveWcArticle(${idx}, -1)" class="px-1.5 py-0.5 text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded" title="Move Up">↑</button>
+                <button onclick="moveWcArticle(${idx}, 1)" class="px-1.5 py-0.5 text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 rounded" title="Move Down">↓</button>
+                <button onclick="deleteWcArticle(${idx})" class="px-1.5 py-0.5 text-[10px] bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 rounded" title="Delete">✕</button>
+              </div>
+            </summary>
+            <div class="mt-2.5 pt-2.5 border-t border-slate-800 flex flex-col gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Category</label>
+                  <input type="text" value="${escapeAttr(art.cat)}" oninput="updateWcArticleField(${idx}, 'cat', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Headline</label>
+                  <input type="text" value="${escapeAttr(art.title)}" oninput="updateWcArticleField(${idx}, 'title', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                ${art.image ? `<img src="${art.image}" class="h-12 w-20 object-cover rounded border border-slate-700" />` : `<span class="text-[10px] text-slate-500">No image</span>`}
+                <label class="cursor-pointer px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200">
+                  ${art.image ? "Replace Image" : "+ Add Image"}
+                  <input type="file" accept="image/*" onchange="replaceWcArticleImage(${idx}, this)" class="hidden" />
+                </label>
+                ${art.image ? `<button onclick="updateWcArticleField(${idx}, 'image', ''); renderWcArticlesEditor();" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-semibold">Remove</button>` : ""}
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-0.5">Pointers (one per line)</label>
+                <textarea rows="4" oninput="updateWcArticleField(${idx}, 'bullets', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">${escapeHtml((art.bullets || []).join("\n"))}</textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Static GK Header</label>
+                  <input type="text" value="${escapeAttr(art.gkLabel || (wcState.editLang === "hi" ? "स्थिर सामान्य ज्ञान (Static GK)" : "Static GK Facts"))}" oninput="updateWcArticleField(${idx}, 'gkLabel', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[10px] text-slate-400 mb-0.5">Static GK Pointers (one per line)</label>
+                  <textarea rows="2" oninput="updateWcArticleField(${idx}, 'gk', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">${escapeHtml((art.gk || []).join("\n"))}</textarea>
+                </div>
+              </div>
+            </div>
+          </details>
+        `;
+      }).join("");
+    }
+
+    function renderWcBlockHTML(block) {
+      if (block.type === "header_and_image") {
+        return `
+          <div class="pdf-block-unit" data-art="${block.articleIdx}">
+            ${block.hideCat ? "" : `<div class="pdf-cat-bar">${escapeHtml(block.cat)}</div>`}
+            <div class="pdf-title-bar">
+              <span class="pdf-title-num">${block.num}.</span>
+              <span class="pdf-title-text">${escapeHtml(block.title)}</span>
+            </div>
+            ${
+              block.image
+                ? `<div class="pdf-article-img-wrap"><img src="${block.image}" alt="" class="pdf-article-img" style="max-height:175px;object-fit:contain;" /></div>`
+                : ""
+            }
+          </div>
+        `;
+      }
+      return renderBlockHTML(block);
+    }
+
+    function estimateWcBlockHeightPx(block, lang) {
+      const isHI = lang === "hi";
+      const charsPerLine = isHI ? 44 : 49;
+      const lineH = isHI ? 18.6 : 16.4;
+      if (block.type === "header_and_image") {
+        let h = block.hideCat ? 4 : 28;
+        const titleLines = Math.max(1, Math.ceil((block.title.length + 5) / (isHI ? 36 : 41)));
+        h += titleLines * (isHI ? 19.5 : 18) + 10;
+        if (block.image) h += 168;
+        return h + 4;
+      }
+      if (block.type === "static_gk_header") {
+        const lines = Math.max(1, Math.ceil((block.firstGk || "").length / charsPerLine));
+        return 24 + lines * lineH + 8;
+      }
+      const lines = Math.max(1, Math.ceil((block.text || "").length / charsPerLine));
+      return lines * lineH + 7;
+    }
+
+    function paginateWcBlocksForLang(lang) {
+      const articles = lang === "hi" ? wcState.articlesHI : wcState.articlesEN;
+      const blocks = [];
+      let prevCat = "";
+      const onlyOnChange = !!wcState.meta.showCategoryOnChangeOnly;
+
+      articles.forEach((art, idx) => {
+        const catStr = _wcCleanText(art.cat || (lang === "hi" ? "राष्ट्रीय मामले" : "National Affairs"));
+        const hideCat = onlyOnChange && prevCat && prevCat.toLowerCase() === catStr.toLowerCase();
+        prevCat = catStr;
+
+        blocks.push({
+          type: "header_and_image",
+          articleIdx: idx,
+          num: idx + 1,
+          cat: catStr,
+          hideCat,
+          title: art.title || "",
+          image: art.image || ""
+        });
+
+        (art.bullets || []).forEach(b => {
+          if (b && b.trim()) blocks.push({ type: "bullet", text: b.trim() });
+        });
+
+        const gkList = (art.gk || []).filter(g => g && g.trim());
+        if (gkList.length > 0) {
+          blocks.push({
+            type: "static_gk_header",
+            label: art.gkLabel || (lang === "hi" ? "स्थिर सामान्य ज्ञान (Static GK)" : "Static GK Facts"),
+            firstGk: gkList[0]
+          });
+          for (let j = 1; j < gkList.length; j++) {
+            blocks.push({ type: "gk_bullet", text: gkList[j] });
+          }
+        }
+      });
+
+      const MAX_COL_HEIGHT = 918;
+      const pages = [];
+      let curPage = { left: [], right: [], leftH: 0, rightH: 0 };
+      let inRightCol = false;
+
+      blocks.forEach((blk) => {
+        const h = estimateWcBlockHeightPx(blk, lang);
+        if (!inRightCol) {
+          if (curPage.leftH + h <= MAX_COL_HEIGHT || curPage.left.length === 0) {
+            curPage.left.push(blk);
+            curPage.leftH += h;
+          } else {
+            inRightCol = true;
+            curPage.right.push(blk);
+            curPage.rightH += h;
+          }
+        } else {
+          if (curPage.rightH + h <= MAX_COL_HEIGHT || curPage.right.length === 0) {
+            curPage.right.push(blk);
+            curPage.rightH += h;
+          } else {
+            pages.push(curPage);
+            curPage = { left: [blk], right: [], leftH: h, rightH: 0 };
+            inRightCol = false;
+          }
+        }
+      });
+
+      if (curPage.left.length > 0 || curPage.right.length > 0) {
+        pages.push(curPage);
+      }
+      return pages;
+    }
+
+    function getWcBannersForCohort(cohort) {
+      if (cohort && cohort !== "banking" && typeof cohortConfig !== "undefined" && cohortConfig.bannersByCohort && cohortConfig.bannersByCohort[cohort]) {
+        const arr = cohortConfig.bannersByCohort[cohort];
+        if (arr && arr.length >= 2) return [arr[0], arr[1]];
+        if (arr && arr.length === 1) return [arr[0], ASSETS.banner2];
+      }
+      return [ASSETS.banner1, ASSETS.banner2];
+    }
+
+    function buildWcCompletePagesHTMLForLang(lang) {
+      const isHI = lang === "hi";
+      const langClass = isHI ? "pdf-lang-hi" : "pdf-lang-en";
+      const articles = isHI ? wcState.articlesHI : wcState.articlesEN;
+      if (!articles.length) return [];
+
+      const contentPages = paginateWcBlocksForLang(lang);
+      const htmlPages = [];
+      const cohort = wcState.meta.cohort || "banking";
+      const logoSrc = (cohort === "banking") ? ASSETS.bwLogo : (ASSETS.pwLogo || ASSETS.bwLogo);
+
+      if (wcState.meta.includePage1) {
+        const [b1, b2] = getWcBannersForCohort(cohort);
+        htmlPages.push(`
+          <div class="pdf-page-sheet ${langClass}" data-page-type="banners">
+            <div style="padding: 46px 68px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: center;">
+              <div style="width: 100%; height: 445px; display: flex; align-items: center; justify-content: center;">
+                <img src="${b1}" alt="Test Pass Banner 1" style="width: 100%; height: 100%; object-fit: fill;" />
+              </div>
+              <div style="width: 100%; height: 420px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px;">
+                <img src="${b2}" alt="Test Pass Banner 2" style="width: 100%; height: 100%; object-fit: fill;" />
+              </div>
+            </div>
+          </div>
+        `);
+      }
+
+      const rangeLen = String(wcState.meta.dateRange || "").length;
+      const hdrFontSize = rangeLen > 24 ? "20.5px" : (rangeLen > 18 ? "22px" : "23.5px");
+      const headerHTML = `
+        <div class="pdf-header-bar">
+          <img src="${logoSrc}" alt="Logo" class="pdf-header-logo" />
+          <div class="pdf-header-title" style="font-size:${hdrFontSize};">
+            WEEKLY CURRENT AFFAIRS ${escapeHtml(wcState.meta.year)} (<span class="pdf-header-date">${formatWcDateRangeWithSup(wcState.meta.dateRange)}</span>)
+          </div>
+        </div>
+      `;
+
+      const socialFooterBlockHTML = wcState.meta.includeSocial ? `
+        <div class="pdf-social-block">
+          <div class="pdf-social-mascot-wrap">
+            <img src="${ASSETS.mascot}" alt="Mascot" style="width: 74px; height: 86px; object-fit: contain;" />
+            <img src="${ASSETS.badge}" alt="Support" style="width: 34px; height: 34px; object-fit: contain;" />
+          </div>
+          <div class="pdf-social-links">
+            <div>YT link: <a href="${escapeAttr(wcState.meta.ytLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(wcState.meta.ytLink)}</a></div>
+            <div>Telegram link: – <a href="${escapeAttr(wcState.meta.tgLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(wcState.meta.tgLink)}</a></div>
+            <div>Faculty Telegram link: – <a href="${escapeAttr(wcState.meta.facultyTgLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(wcState.meta.facultyTgLink)}</a></div>
+          </div>
+        </div>
+      ` : "";
+
+      const lastIdx = contentPages.length - 1;
+      const lastPage = contentPages[lastIdx];
+      const maxUsedOnLast = lastPage ? Math.max(lastPage.leftH, lastPage.rightH) : 0;
+      const canFitSocialOnLastPage = wcState.meta.includeSocial && lastPage && maxUsedOnLast <= 380;
+
+      contentPages.forEach((pg, cIdx) => {
+        const isLast = cIdx === lastIdx;
+        const pageNumLabel = cIdx + 1; // Starts at Page | 1 on first content page, matching attached Weekly PDFs
+
+        if (isLast && canFitSocialOnLastPage) {
+          const colHeightPx = Math.max(180, Math.ceil(maxUsedOnLast) + 24);
+          htmlPages.push(`
+            <div class="pdf-page-sheet ${langClass}" data-page-type="content-final" data-has-links="true">
+              ${headerHTML}
+              <img src="${ASSETS.pwWatermark}" alt="" class="pdf-watermark" style="top: 64%;" />
+              <div class="pdf-columns-wrap" style="height: ${colHeightPx}px;">
+                <div class="pdf-col-divider"></div>
+                <div class="pdf-col">${pg.left.map(renderWcBlockHTML).join("")}</div>
+                <div class="pdf-col">${pg.right.map(renderWcBlockHTML).join("")}</div>
+              </div>
+              ${socialFooterBlockHTML}
+              <div class="pdf-page-footer">Page | ${pageNumLabel}</div>
+            </div>
+          `);
+        } else {
+          htmlPages.push(`
+            <div class="pdf-page-sheet ${langClass}" data-page-type="content">
+              ${headerHTML}
+              <img src="${ASSETS.pwWatermark}" alt="" class="pdf-watermark" />
+              <div class="pdf-columns-wrap">
+                <div class="pdf-col-divider"></div>
+                <div class="pdf-col">${pg.left.map(renderWcBlockHTML).join("")}</div>
+                <div class="pdf-col">${pg.right.map(renderWcBlockHTML).join("")}</div>
+              </div>
+              <div class="pdf-page-footer">Page | ${pageNumLabel}</div>
+            </div>
+          `);
+        }
+      });
+
+      if (wcState.meta.includeSocial && !canFitSocialOnLastPage) {
+        htmlPages.push(`
+          <div class="pdf-page-sheet ${langClass}" data-page-type="social-only" data-has-links="true">
+            ${headerHTML}
+            <div style="margin-top: 28px;">
+              ${socialFooterBlockHTML}
+            </div>
+            <img src="${ASSETS.pwWatermark}" alt="" class="pdf-watermark" style="top: 56%; width: 370px; height: 370px;" />
+            <div class="pdf-page-footer">Page | ${contentPages.length + 1}</div>
+          </div>
+        `);
+      }
+
+      return htmlPages;
+    }
+
+    let __wcPreviewTimer = null;
+    function scheduleWcPreviewRender() {
+      clearTimeout(__wcPreviewTimer);
+      __wcPreviewTimer = setTimeout(renderWcPreview, 120);
+    }
+
+    function setWcPreviewLang(lang) {
+      wcState.previewLang = lang;
+      const enBtn = document.getElementById("wcPrevLangEnBtn");
+      const hiBtn = document.getElementById("wcPrevLangHiBtn");
+      if (enBtn) enBtn.className = lang === "en"
+        ? "px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white shadow"
+        : "px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white";
+      if (hiBtn) hiBtn.className = lang === "hi"
+        ? "px-2.5 py-1 rounded-md text-xs font-bold bg-amber-600 text-white shadow"
+        : "px-2.5 py-1 rounded-md text-xs font-bold text-slate-300 hover:text-white";
+      renderWcPreview();
+    }
+
+    function applyWcZoom() {
+      const wrap = document.getElementById("wcPreviewScaleWrapper");
+      const lbl = document.getElementById("wcZoomLabel");
+      if (wrap) wrap.style.transform = `scale(${wcState.zoom})`;
+      if (lbl) lbl.textContent = Math.round(wcState.zoom * 100) + "%";
+    }
+
+    function adjustWcZoom(delta) {
+      wcState.zoom = Math.max(0.35, Math.min(1.25, +(wcState.zoom + delta).toFixed(2)));
+      applyWcZoom();
+    }
+
+    function fitWcZoom() {
+      const vp = document.getElementById("wcPreviewViewport");
+      if (!vp) return;
+      const avail = Math.max(320, vp.clientWidth - 48);
+      wcState.zoom = Math.max(0.4, Math.min(1.0, +(avail / 794).toFixed(2)));
+      applyWcZoom();
+    }
+
+    function renderWcPreview() {
+      const container = document.getElementById("wcVisiblePagesContainer");
+      if (!container) return;
+
+      const enPages = buildWcCompletePagesHTMLForLang("en");
+      const hiPages = buildWcCompletePagesHTMLForLang("hi");
+
+      const enEl = document.getElementById("wcEnPageCount");
+      const hiEl = document.getElementById("wcHiPageCount");
+      if (enEl) enEl.textContent = String(enPages.length);
+      if (hiEl) hiEl.textContent = String(hiPages.length);
+
+      const lang = wcState.previewLang;
+      const qcKey = "weekly_compile_" + lang;
+      if (typeof qcEditedPages !== "undefined" && qcEditedPages[qcKey] && qcEditedPages[qcKey].length && !_qcBypassCache) {
+        container.innerHTML = qcEditedPages[qcKey].join("");
+        if (qcEditMode && typeof applyQcEditableToContainer === "function") applyQcEditableToContainer(container);
+        applyWcZoom();
+        return;
+      }
+
+      const activePages = lang === "hi" ? hiPages : enPages;
+      if (!activePages.length) {
+        container.innerHTML = `
+          <div class="w-[794px] bg-slate-900/90 border border-dashed border-slate-700 rounded-2xl p-12 text-center text-slate-300 flex flex-col items-center gap-3">
+            <div class="text-4xl">📅</div>
+            <div class="text-base font-bold text-white">No ${lang === "hi" ? "Hindi (हिंदी)" : "English"} Weekly Compilation Loaded Yet</div>
+            <p class="text-xs text-slate-400 max-w-md">
+              Upload your <b>${lang === "hi" ? "Hindi" : "English"} .docx</b> file on the left (or click <b>Upload ${lang.toUpperCase()} Doc</b> in the top bar) to preview and export your branded Weekly Current Affairs PDF.
+            </p>
+          </div>
+        `;
+        applyWcZoom();
+        return;
+      }
+
+      container.innerHTML = activePages.join("");
+      if (qcEditMode && typeof applyQcEditableToContainer === "function") applyQcEditableToContainer(container);
+      applyWcZoom();
+    }
+
+    function getWcExportFilename(lang) {
+      const cohortLabel = (wcState.meta.cohort === "ssc") ? "SSC"
+        : (wcState.meta.cohort === "up") ? "UP"
+        : (wcState.meta.cohort === "bihar") ? "Bihar"
+        : "Banking";
+      const rangeClean = String(wcState.meta.dateRange || "Weekly").replace(/\s+to\s+/gi, " - ").replace(/[\\/:*?"<>|]/g, "").trim();
+      const langLabel = lang === "hi" ? "Hindi" : "English";
+      const authorClean = String(wcState.meta.author || "").replace(/[\\/:*?"<>|]/g, "").trim();
+      return `${cohortLabel}_Weekly Current Affair_(${rangeClean})_(${langLabel})${authorClean ? "_" + authorClean : ""}.pdf`;
+    }
+
+    async function exportWeeklyCompilePDF(lang) {
+      const qcKey = "weekly_compile_" + lang;
+      const htmlPages = (typeof qcEditedPages !== "undefined" && qcEditedPages[qcKey] && qcEditedPages[qcKey].length)
+        ? qcEditedPages[qcKey]
+        : buildWcCompletePagesHTMLForLang(lang);
+
+      if (!htmlPages.length) {
+        showToast(`Please upload a ${lang === "hi" ? "Hindi" : "English"} .docx file first.`);
+        return;
+      }
+
+      const modal = document.getElementById("exportProgressModal");
+      const titleEl = document.getElementById("exportModalTitle");
+      const statusEl = document.getElementById("exportModalStatus");
+      const barEl = document.getElementById("exportProgressBar");
+      if (titleEl) titleEl.textContent = `Exporting ${lang === "hi" ? "Hindi" : "English"} Weekly CA PDF...`;
+      if (statusEl) statusEl.textContent = `Preparing ${htmlPages.length} pages...`;
+      if (barEl) barEl.style.width = "5%";
+      if (modal) modal.classList.remove("hidden");
+
+      const stage = document.createElement("div");
+      stage.style.cssText = "position:fixed; left:-9999px; top:0; width:794px; background:#fff; z-index:-1;";
+      document.body.appendChild(stage);
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
+
+        for (let i = 0; i < htmlPages.length; i++) {
+          if (statusEl) statusEl.textContent = `Rendering page ${i + 1} of ${htmlPages.length}...`;
+          if (barEl) barEl.style.width = Math.round(((i + 1) / htmlPages.length) * 95) + "%";
+
+          stage.innerHTML = htmlPages[i];
+          const sheetEl = stage.firstElementChild;
+          if (!sheetEl) continue;
+
+          // Wait for images on this page
+          const imgs = Array.from(sheetEl.querySelectorAll("img"));
+          await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })));
+
+          const canvas = await html2canvas(sheetEl, {
+            scale: 2.0,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            width: 794,
+            height: 1123,
+            windowWidth: 794,
+            windowHeight: 1123,
+            onclone: (doc) => {
+              const s = doc.createElement("style");
+              s.textContent = "img { display: inline-block; }";
+              doc.head.appendChild(s);
+            }
+          });
+
+          const imgData = canvas.toDataURL("image/jpeg", 0.92);
+          if (i > 0) pdf.addPage("a4", "portrait");
+          pdf.addImage(imgData, "JPEG", 0, 0, 210, 297, undefined, "FAST");
+
+          // Preserve clickable links on pages with social links
+          const anchors = sheetEl.querySelectorAll("a[href]");
+          if (anchors.length) {
+            const sheetRect = sheetEl.getBoundingClientRect();
+            anchors.forEach(a => {
+              const r = a.getBoundingClientRect();
+              const xMm = ((r.left - sheetRect.left) / 794) * 210;
+              const yMm = ((r.top - sheetRect.top) / 1123) * 297;
+              const wMm = (r.width / 794) * 210;
+              const hMm = (r.height / 1123) * 297;
+              if (wMm > 1 && hMm > 1) {
+                pdf.link(xMm, yMm, wMm, hMm, { url: a.getAttribute("href") });
+              }
+            });
+          }
+        }
+
+        const outName = getWcExportFilename(lang);
+        pdf.save(outName);
+        if (barEl) barEl.style.width = "100%";
+        showToast(`Saved ${outName}`);
+      } catch (err) {
+        console.error("Weekly PDF export error:", err);
+        showToast("PDF export failed: " + (err && err.message ? err.message : "unknown error"));
+      } finally {
+        stage.remove();
+        if (modal) modal.classList.add("hidden");
+      }
+    }
+
+    async function exportWeeklyCompileBothPDFs() {
+      if (!wcState.articlesEN.length && !wcState.articlesHI.length) {
+        showToast("Upload English and/or Hindi .docx files first.");
+        return;
+      }
+      if (wcState.articlesEN.length) await exportWeeklyCompilePDF("en");
+      if (wcState.articlesHI.length) await exportWeeklyCompilePDF("hi");
+    }
+
+    function printWeeklyCompilePDF() {
+      const lang = wcState.previewLang;
+      const qcKey = "weekly_compile_" + lang;
+      const htmlPages = (typeof qcEditedPages !== "undefined" && qcEditedPages[qcKey] && qcEditedPages[qcKey].length)
+        ? qcEditedPages[qcKey]
+        : buildWcCompletePagesHTMLForLang(lang);
+
+      if (!htmlPages.length) {
+        showToast(`Upload a ${lang === "hi" ? "Hindi" : "English"} .docx file first.`);
+        return;
+      }
+
+      const w = window.open("", "_blank");
+      if (!w) {
+        showToast("Please allow pop-ups to use Print View.");
+        return;
+      }
+      const styles = Array.from(document.querySelectorAll("style, link[rel='stylesheet']")).map(el => el.outerHTML).join("\n");
+      w.document.open();
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(getWcExportFilename(lang))}</title>${styles}<style>@page{size:A4 portrait;margin:0;} body{margin:0;padding:0;background:#fff;} .pdf-page-sheet{margin:0 auto !important;box-shadow:none !important;page-break-after:always;break-after:page;} .pdf-page-sheet:last-child{page-break-after:auto;break-after:auto;}</style></head><body>${htmlPages.join("")}<script>window.onload=function(){setTimeout(function(){window.print();},450);};<\/script></body></html>`);
+      w.document.close();
+    }
+
+    // Extend setAppMode cleanly to support the 4th top-level tab: "weekly_compile"
+    const _origSetAppModeWc = setAppMode;
+    setAppMode = function(mode) {
+      const wcWs = document.getElementById("weeklyCompileWorkspace");
+      const wcHdr = document.getElementById("weeklyCompileHeaderControls");
+      const wcBtn = document.getElementById("btnModeWeeklyCompile");
+      if (mode === "weekly_compile") {
+        appMode = "weekly_compile";
+        document.getElementById("dailyWorkspace")?.classList.add("hidden");
+        document.getElementById("dailyHeaderControls")?.classList.add("hidden");
+        document.getElementById("weeklyTopicWorkspace")?.classList.add("hidden");
+        document.getElementById("weeklyTopicHeaderControls")?.classList.add("hidden");
+        document.getElementById("magazineWorkspace")?.classList.add("hidden");
+        document.getElementById("magHeaderControls")?.classList.add("hidden");
+        wcWs?.classList.remove("hidden");
+        wcHdr?.classList.remove("hidden");
+
+        ["btnModeDaily", "btnModeWeeklyTopic", "btnModeMagazine"].forEach(id => {
+          const b = document.getElementById(id);
+          if (b) b.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white";
+        });
+        if (wcBtn) wcBtn.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition bg-teal-600 text-white shadow";
+
+        const sub = document.getElementById("studioSubTitle");
+        if (sub) sub.textContent = "Weekly CA Compilation • Upload English & Hindi .docx • Branded Bilingual Weekly PDFs";
+
+        syncWcInputsUI();
+        renderWcPreview();
+      } else {
+        wcWs?.classList.add("hidden");
+        wcHdr?.classList.add("hidden");
+        if (wcBtn) wcBtn.className = "px-2.5 py-1 rounded-md text-[11px] font-bold transition text-slate-300 hover:text-white";
+        _origSetAppModeWc(mode);
+      }
+    };
+
+
+    // =========================================================================
     // LIVE TOOL UPDATE DETECTOR & CACHE-BUSTING HARD REFRESH
     // =========================================================================
-    const APP_BUILD_VERSION = 5;
+    const APP_BUILD_VERSION = 6;
     let latestRemoteBuildVersion = APP_BUILD_VERSION;
     let _lastUpdateCheckAt = 0;
     let _forceReloadArmedUntil = 0;
