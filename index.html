@@ -13750,32 +13750,53 @@
       const t = _wcCleanText(txt);
       if (!t) return true;
       if (/^(WEEKLY|DAILY)\s+CURRENT\s+AFFAIRS/i.test(t)) return true;
+      if (/^(\d{1,2}\s*(?:st|nd|rd|th)?\s+)?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*,?\s+20\d{2}(\s+Current\s+Affairs)?$/i.test(t)) return true;
+      if (/^(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+20\d{2}$/i.test(t)) return true;
+      if (/^\d{1,2}\s*(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*(?:-|to|–)\s*\d{1,2}\s*(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*(\s+20\d{2})?$/i.test(t)) return true;
+      if (/^(दैनिक|साप्ताहिक)\s+समसामयिकी$/i.test(t)) return true;
       if (/^Page\s*\|\s*\d+$/i.test(t)) return true;
       if (/^(YT\s*link|Telegram\s*link|Faculty\s*Telegram\s*link)\s*[:–-]/i.test(t)) return true;
       if (/^https?:\/\/(www\.)?(youtube\.com|youtu\.be|t\.me)\//i.test(t)) return true;
-      if (/^\d{1,4}$/.test(t)) return true;
+      if (/^[\d\s.,:%₹$€£–—-]+$/.test(t)) return true;
       if (/^(BANKING\s+TEST\s+PASS|GOVT\.?\s+EXAMS?\s+TEST\s+PASS|PHYSICS\s+WALLAH|BANKING\s+WALLAH)$/i.test(t)) return true;
       return false;
     }
 
+    function _wcIsSubSectionHeading(txt) {
+      const t = _wcCleanText(txt);
+      if (!t || t.length > 80) return false;
+      return /^(key\s+features|key\s+highlights|highlights|salient\s+features|main\s+features|features\s+of|objectives|key\s+objectives|significance|importance|benefits|major\s+provisions|key\s+provisions|key\s+takeaways|background|overview|eligibility|components|impact|challenges|way\s+forward|how\s+it\s+works|what\s+is|about\s+the\s+(portal|scheme|bill|act|mission|initiative|programme|program|project|award|summit|event)|other\s+details|additional\s+details|important\s+details|note\s*:?|मुख्य\s+विशेषताएं|मुख्य\s+विशेषताएँ|प्रमुख\s+विशेषताएं|प्रमुख\s+विशेषताएँ|उद्देश्य|महत्व|पृष्ठभूमि)\b/i.test(t);
+    }
+
     function _wcMatchStaticGkHeader(txt) {
       const t = _wcCleanText(txt).replace(/[:：\-–—]+$/, "").trim();
-      if (!t || t.length > 55) return null;
-      if (/^(Static\s*GK(\s*Facts?)?|Static\s*Points?|Key\s*Points?|Important\s*Facts?|Extra\s*Facts?)$/i.test(t)) {
+      if (!t || t.length > 68) return null;
+      if (/^(Static\s*GK(\s*(Facts?|Points?|and\s+Important\s+Pointers?|&\s*Important\s+Pointers?))?|Important\s+Pointers?\s*(&|and)\s*Static\s*GK|Static\s*Points?|Key\s*Points?|Important\s*Facts?|Extra\s*Facts?)$/i.test(t)) {
         return _wcCleanText(txt);
       }
-      if (/^(स्थिर\s*सामान्य\s*ज्ञान(\s*\(Static\s*GK\))?|स्टैटिक\s*(जीके|GK)(\s*तथ्य)?|स्थिर\s*बिंदु(\s*\(Static\s*Points\))?|प्रमुख\s*बिंदु|मुख्य\s*बिंदु)$/i.test(t)) {
+      if (/^(स्थिर\s*सामान्य\s*ज्ञान(\s*\(Static\s*GK\))?|स्टैटिक\s*(जीके|GK)(\s*तथ्य|\s*एवं\s*महत्वपूर्ण\s*बिंदु)?|स्थिर\s*बिंदु(\s*\(Static\s*Points\))?|प्रमुख\s*बिंदु|मुख्य\s*बिंदु)$/i.test(t)) {
         return _wcCleanText(txt);
       }
       return null;
     }
 
-    function _wcMatchCategory(txt, lang, isBold, nextTxt) {
-      const t = _wcCleanText(txt).replace(/[:：]+$/, "").trim();
+    const WC_KNOWN_CAT_RE = /^(news\s+related\s+to\s+rbi|rbi|sebi|nabard|banks?|banking|finance|business|economy|economic|national|international|state|states|defence|defense|summits?|conferences?|appointments?|resignations?|sports?|awards?|honours?|honors?|science|technology|tech|environment|ecology|government\s+schemes?|central\s+schemes?|state\s+schemes?|schemes?|yojana|agreements?|mous?|ranks?|rankings?|reports?|indices|index|important\s+days?|days?|books?|authors?|obituar(?:y|ies)|persons?\s+in\s+news|committees?|polity|governance|art\s*(?:&|and)\s*culture|agriculture|health|education|infrastructure|energy|space|miscellaneous|up\s+special|bihar\s+special|uttar\s+pradesh|bihar|india|राष्ट्रीय|अंतरराष्ट्रीय|अंतर्राष्ट्रीय|राज्य|बैंकिंग|वित्त|वित्तीय|अर्थव्यवस्था|बिज़नेस|बिजनेस|व्यापार|रक्षा|शिखर|सम्मेलन|बैठक|नियुक्ति|नियुक्तियाँ|नियुक्तियां|खेल|पुरस्कार|सम्मान|विज्ञान|तकनीक|प्रौद्योगिकी|पर्यावरण|सरकारी\s+योजनाएँ?|योजना|समझौता|समझौते|रैंक|रैंकिंग|रिपोर्ट|सूचकांक|महत्वपूर्ण\s+दिन|महत्वपूर्ण\s+दिवस|दिवस|पुस्तकें?|निधन|विविध)(\s+(in\s+news|affairs|news|updates?|events?|special|से\s+जुड़ी\s+खबरें|से\s+जुड़े\s+मामले|परिदृश्य|समाचार|मामले|जागरूकता)|\s*(&|and|और|एवं|\/|-)\s*[A-Za-z\u0900-\u097F]+)*(\s+(affairs|news|updates?|events?|special|awareness|परिदृश्य|समाचार|मामले|जागरूकता))?$/i;
+
+    function _wcIsStrongOrHeading(blk) {
+      return !!(blk && (blk.strong || blk.bold || blk.headingTag || blk.heading));
+    }
+
+    function _wcMatchCategory(blk, lang, nextBlk) {
+      if (!blk || blk.type === "image" || blk.type === "badimage") return null;
+      // Regular bullets are never categories, UNLESS it's a 1-cell table banner (fromTable) without a colon
+      if (blk.type === "bullet" && !blk.fromTable) return null;
+      const raw = String(blk.text || "");
+      const t = _wcCleanText(raw).replace(/[:：]+$/, "").trim();
       if (!t || t.length < 3 || t.length > 62) return null;
-      if (/^\d+\s*[\.\)]\s+/.test(t)) return null;
-      if (/^[❖♦◆●•▪]/.test(txt.trim())) return null;
-      if (_wcMatchStaticGkHeader(t)) return null;
+      if (/^\d{1,3}\s*[\.\)]\s+/.test(t)) return null;
+      if (/^[❖♦◆●•▪]/.test(raw.trim())) return null;
+      if (_wcMatchStaticGkHeader(t) || _wcIsSubSectionHeading(t) || _wcIsNoiseLine(t)) return null;
+      if (/\d/.test(t) || t.includes(":") || /[।\.!?]$/.test(t)) return null;
 
       const low = t.toLowerCase();
       for (const c of WC_KNOWN_CATEGORIES_EN) {
@@ -13784,11 +13805,15 @@
       for (const c of WC_KNOWN_CATEGORIES_HI) {
         if (c === t) return c;
       }
-      // Heuristic: short bold standalone heading immediately followed by a numbered headline ("1. ...")
-      if (isBold && nextTxt && /^\d{1,3}\s*[\.\)]\s+\S/.test(_wcCleanText(nextTxt))) {
-        if (!/[।\.!?]$/.test(t) && t.split(/\s+/).length <= 7) {
-          return t;
-        }
+      if (WC_KNOWN_CAT_RE.test(t)) return t;
+
+      // Fallback: concise bold/heading/table category (<= 4 words, no apostrophe) sitting directly above a headline (never directly above an image)
+      const isStrong = _wcIsStrongOrHeading(blk) || !!blk.fromTable;
+      const words = t.split(/\s+/);
+      if (isStrong && words.length <= 4 && !/['’]/.test(t) && nextBlk && nextBlk.type === "text") {
+        const nextTxt = _wcCleanText(nextBlk.text);
+        const nextIsHeadlineLike = /^\d{1,3}\s*[\.\)]\s+\S/.test(nextTxt) || _wcIsStrongOrHeading(nextBlk);
+        if (nextIsHeadlineLike && nextTxt.length >= 12) return t;
       }
       return null;
     }
@@ -13823,22 +13848,24 @@
       const defaultGkLabel = isHI ? "स्थिर सामान्य ज्ञान (Static GK)" : "Static GK Facts";
 
       let currentCat = defaultCat;
+      let hasSeenCategory = false;
       const articles = [];
       let cur = null;
+      let pendingImg = "";
       let inGk = false;
       let expectedNextNum = 1;
 
-      // Also scan early text for header date range / year
       let detectedYear = "";
       let detectedRange = "";
 
-      const getNextText = (idx) => {
+      const getNextNonEmpty = (idx) => {
         for (let k = idx + 1; k < Math.min(blocks.length, idx + 4); k++) {
-          if (blocks[k] && blocks[k].type === "text" && _wcCleanText(blocks[k].text)) {
-            return blocks[k].text;
-          }
+          const b = blocks[k];
+          if (!b || b.type === "badimage") continue;
+          if (b.type === "image") return b;
+          if (_wcCleanText(b.text)) return b;
         }
-        return "";
+        return null;
       };
 
       const flushCur = () => {
@@ -13850,15 +13877,34 @@
         inGk = false;
       };
 
+      const startArticle = (titleText, idx) => {
+        flushCur();
+        cur = {
+          id: "wc_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+          cat: currentCat,
+          title: titleText,
+          image: pendingImg || "",
+          bullets: [],
+          gkLabel: defaultGkLabel,
+          gk: []
+        };
+        pendingImg = "";
+        inGk = false;
+      };
+
       for (let i = 0; i < blocks.length; i++) {
         const blk = blocks[i];
-        if (!blk) continue;
+        if (!blk || blk.type === "badimage") continue;
 
         if (blk.type === "image") {
-          // Skip Page 1 promo banners that appear before the very first article
-          if (!cur) continue;
-          if (!cur.image && blk.src) {
-            cur.image = blk.src;
+          const imgSrc = blk.src || blk.dataUri || "";
+          if (!imgSrc) continue;
+          // Skip Page 1 promo banners that appear before any category or article has started
+          if (!cur && !hasSeenCategory && articles.length === 0) continue;
+          if (cur && !cur.image) {
+            cur.image = imgSrc;
+          } else if (!pendingImg) {
+            pendingImg = imgSrc;
           }
           continue;
         }
@@ -13879,11 +13925,13 @@
 
         if (_wcIsNoiseLine(txt)) continue;
 
-        // 1. Check for Category Heading
-        const nextTxt = getNextText(i);
-        const matchedCat = _wcMatchCategory(txt, lang, !!blk.bold, nextTxt);
+        const nextBlk = getNextNonEmpty(i);
+
+        // 1. Check for Category / Topic Heading (works for bold paragraphs, H1-H6, known EN/HI categories, and 1-cell table banners)
+        const matchedCat = _wcMatchCategory(blk, lang, nextBlk);
         if (matchedCat) {
           currentCat = matchedCat;
+          hasSeenCategory = true;
           continue;
         }
 
@@ -13900,61 +13948,37 @@
         if (numMatch) {
           const numVal = parseInt(numMatch[1], 10);
           const titleCandidate = _wcCleanText(numMatch[2]);
-          const isExplicitBullet = /^[❖♦◆●•▪]/.test(raw.trim()) || !!blk.isList;
+          const isExplicitBullet = (blk.type === "bullet" && !blk.fromTable) || /^[❖♦◆●•▪]/.test(raw.trim()) || !!blk.isList;
+          const isStrong = _wcIsStrongOrHeading(blk);
           const isSequentialArticle = (numVal >= expectedNextNum && numVal <= expectedNextNum + 3);
-          const isBoldRestart = (!!blk.bold || !!blk.heading) && !inGk;
-          if (!isExplicitBullet && titleCandidate.length >= 6 && (isSequentialArticle || isBoldRestart)) {
-            flushCur();
+          const isBoldRestart = isStrong && !inGk;
+          if (!isExplicitBullet && titleCandidate.length >= 6 && (isSequentialArticle || isBoldRestart || blk.fromTable)) {
             expectedNextNum = numVal + 1;
-            cur = {
-              id: "wc_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
-              cat: currentCat,
-              title: titleCandidate,
-              image: "",
-              bullets: [],
-              gkLabel: defaultGkLabel,
-              gk: []
-            };
-            inGk = false;
+            startArticle(titleCandidate, i);
             continue;
           }
         }
 
-        // 4. Unnumbered bold headline (e.g. if SME uploaded a Daily CA .docx without numbers)
-        const hasBulletPrefix = /^[❖♦◆●•▪▫‣⁃\-–—\*➢➤►]/.test(raw.trim()) || !!blk.isList;
-        if (!hasBulletPrefix && (blk.bold || blk.heading) && !inGk) {
-          const isShortSentence = txt.length >= 12 && txt.length <= 165 && !/[।\.]$/.test(txt);
-          const curHasBody = cur && (cur.bullets.length >= 2 || cur.gk.length >= 1);
-          if ((!cur || curHasBody) && isShortSentence) {
-            flushCur();
-            cur = {
-              id: "wc_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
-              cat: currentCat,
-              title: txt,
-              image: "",
-              bullets: [],
-              gkLabel: defaultGkLabel,
-              gk: []
-            };
-            inGk = false;
+        // 4. Unnumbered Heading / Bold Headline (handles Word <ol><li>, H1-H6, and bold <p><strong> headlines!)
+        const isExplicitBullet = (blk.type === "bullet" && !blk.fromTable && !blk.strong) || /^[❖♦◆●•▪▫‣⁃\-–—\*➢➤►]/.test(raw.trim()) || !!blk.isList;
+        const isStrong = _wcIsStrongOrHeading(blk);
+        if (!isExplicitBullet && isStrong && !_wcIsSubSectionHeading(txt)) {
+          const looksLikeHeadline = txt.length >= 10 && txt.length <= 190 && !/[।\.]$/.test(txt);
+          const nextIsImageOrBody = nextBlk && (nextBlk.type === "image" || nextBlk.type === "bullet" || (nextBlk.type === "text" && !_wcIsStrongOrHeading(nextBlk)));
+          const isHeadingTag = !!blk.headingTag || !!blk.heading;
+          const curHasBody = cur && (cur.bullets.length >= 1 || cur.gk.length >= 1);
+          if (looksLikeHeadline && (isHeadingTag || (nextBlk && nextBlk.type === "image") || (!cur && nextIsImageOrBody) || (inGk && nextIsImageOrBody) || (curHasBody && nextIsImageOrBody))) {
+            startArticle(txt, i);
+            expectedNextNum = Math.max(expectedNextNum, articles.length + 2);
             continue;
           }
         }
 
-        // 5. Bullet / Body Line
+        // 5. Sub-section heading inside an article (e.g., "Key Features of the Portal") -> keep as clean bullet, never a new article
         const cleanBullet = _wcStripLeadingBullet(txt);
         if (!cleanBullet) continue;
         if (!cur) {
-          // Start an article if content begins directly without numbering
-          cur = {
-            id: "wc_" + Date.now() + "_" + i,
-            cat: currentCat,
-            title: cleanBullet,
-            image: "",
-            bullets: [],
-            gkLabel: defaultGkLabel,
-            gk: []
-          };
+          startArticle(cleanBullet, i);
           continue;
         }
         if (inGk) {
@@ -14844,7 +14868,7 @@
     // =========================================================================
     // LIVE TOOL UPDATE DETECTOR & CACHE-BUSTING HARD REFRESH
     // =========================================================================
-    const APP_BUILD_VERSION = 6;
+    const APP_BUILD_VERSION = 7;
     let latestRemoteBuildVersion = APP_BUILD_VERSION;
     let _lastUpdateCheckAt = 0;
     let _forceReloadArmedUntil = 0;
